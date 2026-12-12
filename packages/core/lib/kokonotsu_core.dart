@@ -3,3 +3,5 @@ library;
 
 export 'src/project.dart';
 export 'src/block.dart';
+export 'src/block_registry.dart';
+export 'src/block_type.dart';
