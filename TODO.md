@@ -5,7 +5,7 @@
 - [ ] Définir l'architecture et l'organisation des dossiers (app, serveur, CLI, MCP, code partagé)
 - [ ] Définir le modèle de données : projets, blocs, plugins
 - [ ] Définir le contrat entre le cœur et les plugins
-- [ ] Initialiser le projet Flutter (Android, Linux, Web)
+- [x] Initialiser le projet Flutter (Android, Linux, Web)
 - [ ] Initialiser le serveur Dart avec `shelf`
 - [ ] Mettre en place PostgreSQL avec Docker pour le développement
 - [ ] Mettre en place le lint et le formatage Dart

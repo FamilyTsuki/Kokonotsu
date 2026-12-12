@@ -1,0 +1,10 @@
+name: kokonotsu_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - apps/kokonotsu
+  - packages/core
+  - server
