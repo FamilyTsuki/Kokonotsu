@@ -1,0 +1,60 @@
+# TODO
+
+## Mise en place
+
+- [ ] Définir l'architecture et l'organisation des dossiers (app, serveur, CLI, MCP, code partagé)
+- [ ] Définir le modèle de données : projets, blocs, plugins
+- [ ] Définir le contrat entre le cœur et les plugins
+- [ ] Initialiser le projet Flutter (Android, Linux, Web)
+- [ ] Initialiser le serveur Dart avec `shelf`
+- [ ] Mettre en place PostgreSQL avec Docker pour le développement
+- [ ] Mettre en place le lint et le formatage Dart
+
+## Serveur
+
+- [ ] Connexion à PostgreSQL et migrations
+- [ ] Authentification par mot de passe
+- [ ] Tokens d'API pour l'IA et les scripts
+- [ ] API REST : projets
+- [ ] API REST : blocs
+- [ ] API REST : mise à jour de l'avancement
+- [ ] Webhooks entrants
+
+## Application
+
+- [ ] Écran de connexion
+- [ ] Liste des projets
+- [ ] Détail d'un projet avec ses blocs
+- [ ] Ajout et retrait de blocs sur un projet
+- [ ] Bloc tâches
+- [ ] Bloc étapes
+- [ ] Bloc journal
+
+## Hors ligne et synchronisation
+
+- [ ] Base locale sur l'appareil
+- [ ] Synchronisation avec le serveur
+- [ ] Gestion des conflits
+
+## Widget Android
+
+- [ ] Widget d'écran d'accueil avec l'avancement des projets
+- [ ] Mise à jour du widget après une synchronisation
+
+## Accès externe
+
+- [ ] CLI en Dart
+- [ ] Serveur MCP
+
+## Notifications
+
+- [ ] ntfy
+- [ ] Bureau Linux
+- [ ] Discord
+- [ ] Telegram
+
+## Déploiement
+
+- [ ] Image Docker du serveur
+- [ ] Hébergement sur la machine maison
+- [ ] Exposition via un tunnel
