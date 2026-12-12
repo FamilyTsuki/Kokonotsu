@@ -1,8 +1,10 @@
 # TODO
 
+Avancement : 2 / 35 (6 %)
+
 ## Mise en place
 
-- [ ] Définir l'architecture et l'organisation des dossiers (app, serveur, CLI, MCP, code partagé)
+- [x] Définir l'architecture et l'organisation des dossiers (app, serveur, CLI, MCP, code partagé)
 - [ ] Définir le modèle de données : projets, blocs, plugins
 - [ ] Définir le contrat entre le cœur et les plugins
 - [x] Initialiser le projet Flutter (Android, Linux, Web)
