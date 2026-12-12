@@ -1,12 +1,12 @@
 # TODO
 
-Avancement : 2 / 35 (6 %)
+Avancement : 4 / 35 (11 %)
 
 ## Mise en place
 
 - [x] Définir l'architecture et l'organisation des dossiers (app, serveur, CLI, MCP, code partagé)
-- [ ] Définir le modèle de données : projets, blocs, plugins
-- [ ] Définir le contrat entre le cœur et les plugins
+- [x] Définir le modèle de données : projets, blocs, plugins
+- [x] Définir le contrat entre le cœur et les plugins
 - [x] Initialiser le projet Flutter (Android, Linux, Web)
 - [ ] Initialiser le serveur Dart avec `shelf`
 - [ ] Mettre en place PostgreSQL avec Docker pour le développement
