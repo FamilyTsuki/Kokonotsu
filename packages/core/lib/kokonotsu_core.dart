@@ -2,3 +2,4 @@
 library;
 
 export 'src/project.dart';
+export 'src/block.dart';
