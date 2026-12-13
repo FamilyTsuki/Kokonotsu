@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
-import 'package:kokonotsu/widget/widget_project.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:kokonotsu_client/testing.dart';
 
+import '../support/recording_publisher.dart';
 import '../support/test_app.dart';
 
 ProjectsController buildController(
@@ -14,15 +14,6 @@ ProjectsController buildController(
     data: buildAppData(server),
     widgetPublisher: publisher,
   );
-}
-
-class RecordingPublisher implements WidgetPublisher {
-  List<WidgetProject> published = [];
-
-  @override
-  Future<void> publish(List<WidgetProject> projects) async {
-    published = projects;
-  }
 }
 
 void main() {
