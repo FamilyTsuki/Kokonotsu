@@ -8,8 +8,13 @@ const _portVariable = 'KOKONOTSU_PORT';
 const _defaultPort = 8080;
 
 Future<void> main() async {
+  final pool = openDatabasePool(
+    DatabaseConfig.fromEnvironment(Platform.environment),
+  );
+  await runMigrations(pool, migrations);
+
   final routes = ProjectRoutes(
-    repository: InMemoryProjectRepository(),
+    repository: PostgresProjectRepository(pool),
     generateId: generateUuidV4,
     now: currentUtcTime,
   );

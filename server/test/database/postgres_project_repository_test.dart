@@ -1,0 +1,74 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_server/kokonotsu_server.dart';
+import 'package:postgres/postgres.dart';
+import 'package:test/test.dart';
+
+import 'test_database.dart';
+
+final createdAt = DateTime.utc(2026, 12, 1, 10);
+final updatedAt = DateTime.utc(2026, 12, 2, 18, 30);
+
+Project buildProject(String id, String name, {DateTime? deletedAt}) {
+  return Project(
+    id: id,
+    name: name,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    deletedAt: deletedAt,
+  );
+}
+
+void main() {
+  final config = readTestDatabaseConfig();
+
+  group('PostgresProjectRepository', () {
+    late Pool<void> pool;
+    late PostgresProjectRepository repository;
+
+    setUp(() async {
+      pool = openDatabasePool(config!);
+      await runMigrations(pool, migrations);
+      await pool.execute('DELETE FROM projects');
+      repository = PostgresProjectRepository(pool);
+    });
+
+    tearDown(() async {
+      await pool.close();
+    });
+
+    test('a saved project can be found by its id', () async {
+      await repository.saveProject(buildProject('project-1', 'Kokonotsu'));
+
+      final project = await repository.findProject('project-1');
+
+      expect(project?.name, 'Kokonotsu');
+      expect(project?.createdAt, createdAt);
+      expect(project?.updatedAt, updatedAt);
+      expect(project?.isDeleted, isFalse);
+    });
+
+    test('an unknown project is not found', () async {
+      expect(await repository.findProject('unknown'), isNull);
+    });
+
+    test('saving a project with the same id replaces it', () async {
+      await repository.saveProject(buildProject('project-1', 'Old name'));
+      await repository.saveProject(buildProject('project-1', 'New name'));
+
+      final projects = await repository.listProjects();
+
+      expect(projects, hasLength(1));
+      expect(projects.first.name, 'New name');
+    });
+
+    test('keeps the deletion date of a project', () async {
+      await repository.saveProject(
+        buildProject('project-1', 'Kokonotsu', deletedAt: updatedAt),
+      );
+
+      final project = await repository.findProject('project-1');
+
+      expect(project?.deletedAt, updatedAt);
+    });
+  }, skip: databaseSkipReason(config));
+}
