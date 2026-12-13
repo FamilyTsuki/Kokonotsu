@@ -9,6 +9,7 @@ workspace:
   - packages/core
   - packages/blocks/tasks
   - packages/blocks/milestones
+  - packages/sync
   - packages/client
   - packages/actions
   - tools/cli
