@@ -39,6 +39,42 @@ class TaskList {
     return doneCount / tasks.length;
   }
 
+  /// Nouvelle liste avec une tâche ajoutée à la fin.
+  TaskList withNewTask(String title) {
+    final newTask = Task(
+      id: '${_highestNumericId() + 1}',
+      title: title,
+      done: false,
+    );
+    return TaskList([...tasks, newTask]);
+  }
+
+  /// Nouvelle liste où la tâche [taskId] change d'état.
+  TaskList withTaskToggled(String taskId) {
+    final updatedTasks = <Task>[];
+    for (final task in tasks) {
+      if (task.id == taskId) {
+        updatedTasks.add(
+          Task(id: task.id, title: task.title, done: !task.done),
+        );
+      } else {
+        updatedTasks.add(task);
+      }
+    }
+    return TaskList(updatedTasks);
+  }
+
+  int _highestNumericId() {
+    var highestId = 0;
+    for (final task in tasks) {
+      final numericId = int.tryParse(task.id);
+      if (numericId != null && numericId > highestId) {
+        highestId = numericId;
+      }
+    }
+    return highestId;
+  }
+
   Map<String, Object?> toData() {
     final rawTasks = <Map<String, Object?>>[];
     for (final task in tasks) {

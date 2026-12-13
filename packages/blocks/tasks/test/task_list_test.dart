@@ -61,4 +61,29 @@ void main() {
 
     expect(read, throwsFormatException);
   });
+
+  test('a new task goes at the end with the next free id', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1'), taskData('7'), taskData('ai-task')],
+    });
+
+    final updated = list.withNewTask('Écrire le README');
+
+    expect(updated.tasks, hasLength(4));
+    expect(updated.tasks.last.id, '8');
+    expect(updated.tasks.last.title, 'Écrire le README');
+    expect(updated.tasks.last.done, isFalse);
+  });
+
+  test('toggling a task only changes that task', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1'), taskData('2', done: true)],
+    });
+
+    final updated = list.withTaskToggled('2');
+
+    expect(updated.tasks.first.done, isFalse);
+    expect(updated.tasks.last.done, isFalse);
+    expect(list.tasks.last.done, isTrue);
+  });
 }
