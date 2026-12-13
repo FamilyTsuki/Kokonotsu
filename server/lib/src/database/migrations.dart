@@ -27,4 +27,20 @@ const migrations = [
       )
     ''',
   ),
+  Migration(
+    version: 3,
+    sql: '''
+      CREATE TABLE blocks (
+        id text PRIMARY KEY,
+        project_id text NOT NULL REFERENCES projects (id),
+        type text NOT NULL,
+        position integer NOT NULL,
+        schema_version integer NOT NULL,
+        data jsonb NOT NULL,
+        updated_at timestamptz NOT NULL,
+        deleted_at timestamptz
+      );
+      CREATE INDEX blocks_project_id_index ON blocks (project_id);
+    ''',
+  ),
 ];

@@ -1,0 +1,98 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:postgres/postgres.dart';
+
+import 'block_repository.dart';
+
+const _idColumn = 'id';
+const _projectIdColumn = 'project_id';
+const _typeColumn = 'type';
+const _positionColumn = 'position';
+const _schemaVersionColumn = 'schema_version';
+const _dataColumn = 'data';
+const _updatedAtColumn = 'updated_at';
+const _deletedAtColumn = 'deleted_at';
+
+const _selectColumns = '''
+  SELECT id, project_id, type, position, schema_version, data, updated_at, deleted_at
+  FROM blocks
+''';
+const _selectBlockById = '$_selectColumns WHERE id = @id';
+const _selectActiveBlocks =
+    '''
+  $_selectColumns
+  WHERE project_id = @project_id AND deleted_at IS NULL
+  ORDER BY position
+''';
+const _upsertBlock = '''
+  INSERT INTO blocks (id, project_id, type, position, schema_version, data, updated_at, deleted_at)
+  VALUES (@id, @project_id, @type, @position, @schema_version, @data, @updated_at, @deleted_at)
+  ON CONFLICT (id) DO UPDATE SET
+    position = EXCLUDED.position,
+    schema_version = EXCLUDED.schema_version,
+    data = EXCLUDED.data,
+    updated_at = EXCLUDED.updated_at,
+    deleted_at = EXCLUDED.deleted_at
+''';
+
+/// Stockage des blocs dans PostgreSQL.
+class PostgresBlockRepository implements BlockRepository {
+  PostgresBlockRepository(this._pool);
+
+  final Pool<void> _pool;
+
+  @override
+  Future<Block?> findBlock(String id) async {
+    final result = await _pool.execute(
+      Sql.named(_selectBlockById),
+      parameters: {_idColumn: id},
+    );
+    if (result.isEmpty) {
+      return null;
+    }
+    return _blockFromRow(result.first);
+  }
+
+  @override
+  Future<List<Block>> listActiveBlocks(String projectId) async {
+    final result = await _pool.execute(
+      Sql.named(_selectActiveBlocks),
+      parameters: {_projectIdColumn: projectId},
+    );
+    final blocks = <Block>[];
+    for (final row in result) {
+      blocks.add(_blockFromRow(row));
+    }
+    return blocks;
+  }
+
+  @override
+  Future<void> saveBlock(Block block) async {
+    await _pool.execute(
+      Sql.named(_upsertBlock),
+      parameters: {
+        _idColumn: block.id,
+        _projectIdColumn: block.projectId,
+        _typeColumn: block.type,
+        _positionColumn: block.position,
+        _schemaVersionColumn: block.schemaVersion,
+        _dataColumn: TypedValue(Type.jsonb, block.data),
+        _updatedAtColumn: TypedValue(Type.timestampTz, block.updatedAt),
+        _deletedAtColumn: TypedValue(Type.timestampTz, block.deletedAt),
+      },
+    );
+  }
+
+  Block _blockFromRow(ResultRow row) {
+    final columns = row.toColumnMap();
+    return Block(
+      id: columns[_idColumn] as String,
+      projectId: columns[_projectIdColumn] as String,
+      type: columns[_typeColumn] as String,
+      position: columns[_positionColumn] as int,
+      schemaVersion: columns[_schemaVersionColumn] as int,
+      data: Map<String, Object?>.from(columns[_dataColumn] as Map),
+      updatedAt: columns[_updatedAtColumn] as DateTime,
+      deletedAt: columns[_deletedAtColumn] as DateTime?,
+    );
+  }
+}
