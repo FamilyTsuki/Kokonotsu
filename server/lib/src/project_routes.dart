@@ -21,13 +21,11 @@ class ProjectRoutes {
   final String Function() generateId;
   final DateTime Function() now;
 
-  Router get router {
-    final router = Router();
+  void register(Router router) {
     router.get('/projects', _listProjects);
     router.get('/projects/<id>', _getProject);
     router.post('/projects', _createProject);
     router.delete('/projects/<id>', _deleteProject);
-    return router;
   }
 
   Future<Response> _listProjects(Request request) async {

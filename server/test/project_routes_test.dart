@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
+import 'package:shelf_router/shelf_router.dart';
 import 'package:test/test.dart';
 
 const baseUrl = 'http://localhost';
@@ -25,7 +26,9 @@ Handler buildTestHandler() {
     generateId: generateTestId,
     now: fixedNow,
   );
-  return routes.router.call;
+  final router = Router();
+  routes.register(router);
+  return router.call;
 }
 
 Future<Response> send(
