@@ -9,6 +9,15 @@ import 'package:material_ui/material_ui.dart';
 import 'support/memory_token_store.dart';
 import 'support/test_app.dart';
 
+const leaveThenComeBack = [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+  AppLifecycleState.paused,
+  AppLifecycleState.hidden,
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+];
+
 void main() {
   testWidgets('without a saved token the login screen is shown', (
     tester,
@@ -95,5 +104,27 @@ void main() {
 
     final context = tester.element(find.byType(Scaffold).first);
     expect(Theme.of(context).brightness, Brightness.dark);
+  });
+
+  testWidgets('syncs when the app comes back to the foreground', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    final session = buildSignedInSession(server);
+    await tester.pumpWidget(
+      KokonotsuApp(
+        data: buildAppData(server, session: session),
+        widgetPublisher: const NoWidgetPublisher(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final requestsBeforeLeaving = server.syncRequests.length;
+
+    for (final state in leaveThenComeBack) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+
+    expect(server.syncRequests.length, requestsBeforeLeaving + 1);
   });
 }
