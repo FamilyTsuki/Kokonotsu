@@ -26,6 +26,14 @@ class FakeBlockType implements BlockType {
   }
 
   @override
+  String? findDataError(Map<String, Object?> data) {
+    if (data[progressKey] is! double) {
+      return 'Field "$progressKey" must be a number.';
+    }
+    return null;
+  }
+
+  @override
   double? computeProgress(Map<String, Object?> data) {
     if (!measuresProgress) {
       return null;
