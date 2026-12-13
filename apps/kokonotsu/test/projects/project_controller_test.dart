@@ -9,12 +9,11 @@ Future<ProjectController> buildController(
   FakeServer server,
   String projectId,
 ) async {
-  final session = buildSignedInSession(server);
-  final projects = await session.apiClient.listProjects();
+  final data = buildAppData(server);
+  await data.syncer.sync();
   return ProjectController(
-    apiClient: session.apiClient,
-    project: projects.single,
-    session: session,
+    data: data,
+    project: (await data.store.findProject(projectId))!,
   );
 }
 
@@ -67,6 +66,7 @@ void main() {
     await controller.removeBlock(controller.blocks.single);
 
     expect(controller.blocks, isEmpty);
-    expect(server.blocksByProject[projectId], isEmpty);
+    final serverBlock = server.blocksByProject[projectId]!.single;
+    expect(serverBlock['deleted_at'], isNotNull);
   });
 }

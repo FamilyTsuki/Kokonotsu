@@ -1,12 +1,18 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'auth/secure_token_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
+import 'storage/app_data.dart';
+import 'storage/drift_local_store.dart';
+import 'storage/local_changes.dart';
+import 'storage/open_local_database.dart';
+import 'sync/syncer.dart';
 import 'widget/background_refresh.dart';
 import 'widget/home_widget_publisher.dart';
 import 'widget/widget_publisher.dart';
@@ -29,10 +35,26 @@ Future<void> main() async {
   }
 
   runApp(
-    KokonotsuApp(
-      session: session,
-      registry: buildBlockRegistry(),
-      widgetPublisher: widgetPublisher,
-    ),
+    KokonotsuApp(data: buildAppData(session), widgetPublisher: widgetPublisher),
   );
+}
+
+AppData buildAppData(Session session) {
+  final store = DriftLocalStore(openLocalDatabase());
+  final registry = buildBlockRegistry();
+  return AppData(
+    store: store,
+    changes: LocalChanges(
+      store: store,
+      registry: registry,
+      generateId: generateUuidV4,
+      now: currentUtcTime,
+    ),
+    syncer: Syncer(store: store, session: session),
+    registry: registry,
+  );
+}
+
+DateTime currentUtcTime() {
+  return DateTime.now().toUtc();
 }

@@ -1,0 +1,61 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+
+import 'local_store.dart';
+
+/// Changements faits sur l'appareil : enregistrés tout de suite dans la copie
+/// locale, et marqués en attente d'envoi au serveur.
+class LocalChanges {
+  LocalChanges({
+    required this.store,
+    required this.registry,
+    required this.generateId,
+    required this.now,
+  });
+
+  final LocalStore store;
+  final BlockRegistry registry;
+  final String Function() generateId;
+  final DateTime Function() now;
+
+  Future<Project> createProject(String name) async {
+    final createdAt = now();
+    final project = Project(
+      id: generateId(),
+      name: name.trim(),
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+    await store.saveProject(project, pending: true);
+    return project;
+  }
+
+  /// Ajoute à la fin du projet un bloc du type [typeId], avec ses données de départ.
+  Future<Block> addBlock(String projectId, String typeId) async {
+    final blockType = registry.find(typeId);
+    if (blockType == null) {
+      throw ArgumentError.value(typeId, 'typeId', 'Unknown block type');
+    }
+    final existingBlocks = await store.listBlocks(projectId);
+    final block = Block(
+      id: generateId(),
+      projectId: projectId,
+      type: blockType.id,
+      position: existingBlocks.length,
+      schemaVersion: blockType.schemaVersion,
+      data: blockType.createInitialData(),
+      updatedAt: now(),
+    );
+    await store.saveBlock(block, pending: true);
+    return block;
+  }
+
+  Future<Block> updateBlockData(Block block, Map<String, Object?> data) async {
+    final updatedBlock = block.withData(data, now());
+    await store.saveBlock(updatedBlock, pending: true);
+    return updatedBlock;
+  }
+
+  Future<void> removeBlock(Block block) async {
+    await store.saveBlock(block.delete(now()), pending: true);
+  }
+}

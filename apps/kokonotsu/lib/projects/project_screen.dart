@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../blocks/block_body.dart';
 import '../blocks/block_dialogs.dart';
 import '../blocks/block_frame.dart';
+import '../sync/sync_problem_banner.dart';
 import 'project_controller.dart';
 
 const _padding = 16.0;
@@ -60,11 +61,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   Widget _buildBody(BuildContext context, Widget? child) {
     final controller = widget.controller;
-    final errorMessage = controller.errorMessage;
-    if (errorMessage != null) {
-      return Center(child: Text(errorMessage));
-    }
-    if (controller.blocks.isEmpty && controller.isLoading) {
+    return withSyncProblem(controller.syncProblem, _buildBlocks());
+  }
+
+  Widget _buildBlocks() {
+    final controller = widget.controller;
+    if (!controller.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
     if (controller.blocks.isEmpty) {
