@@ -7,4 +7,5 @@ environment:
 workspace:
   - apps/kokonotsu
   - packages/core
+  - packages/blocks/tasks
   - server
