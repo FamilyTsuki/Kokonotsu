@@ -14,4 +14,17 @@ const migrations = [
       )
     ''',
   ),
+  Migration(
+    version: 2,
+    sql: '''
+      CREATE TABLE access_tokens (
+        id text PRIMARY KEY,
+        kind text NOT NULL,
+        name text NOT NULL,
+        secret_hash text NOT NULL UNIQUE,
+        created_at timestamptz NOT NULL,
+        revoked_at timestamptz
+      )
+    ''',
+  ),
 ];

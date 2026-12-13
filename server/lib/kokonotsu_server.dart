@@ -19,3 +19,4 @@ export 'src/auth/access_token.dart';
 export 'src/auth/token_secret.dart';
 export 'src/auth/access_token_repository.dart';
 export 'src/auth/in_memory_access_token_repository.dart';
+export 'src/auth/postgres_access_token_repository.dart';
