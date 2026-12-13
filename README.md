@@ -79,6 +79,24 @@ curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/tokens -d '{"nam
 
 Le secret n'est affiché qu'une seule fois, à la création.
 
+### Routes
+
+| Méthode | Chemin | Rôle |
+| --- | --- | --- |
+| `POST` | `/auth/login` | Se connecter |
+| `POST` | `/auth/logout` | Révoquer le token utilisé |
+| `GET` | `/tokens` | Lister les tokens d'API |
+| `POST` | `/tokens` | Créer un token d'API |
+| `DELETE` | `/tokens/<id>` | Révoquer un token d'API |
+| `GET` | `/projects` | Lister les projets |
+| `POST` | `/projects` | Créer un projet |
+| `GET` | `/projects/<id>` | Lire un projet |
+| `DELETE` | `/projects/<id>` | Supprimer un projet |
+| `GET` | `/projects/<id>/blocks` | Lister les blocs d'un projet |
+| `POST` | `/projects/<id>/blocks` | Ajouter un bloc (`{"type": "..."}`) |
+| `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
+| `DELETE` | `/blocks/<id>` | Supprimer un bloc |
+
 ## Tests
 
 ```sh
