@@ -64,6 +64,29 @@ class TaskList {
     return TaskList(updatedTasks);
   }
 
+  /// La tâche [taskId], ou `null` si elle n'existe pas.
+  Task? findTask(String taskId) {
+    for (final task in tasks) {
+      if (task.id == taskId) {
+        return task;
+      }
+    }
+    return null;
+  }
+
+  /// Nouvelle liste où la tâche [taskId] est faite ou non selon [done].
+  TaskList withTaskDone(String taskId, {required bool done}) {
+    final updatedTasks = <Task>[];
+    for (final task in tasks) {
+      if (task.id == taskId) {
+        updatedTasks.add(Task(id: task.id, title: task.title, done: done));
+      } else {
+        updatedTasks.add(task);
+      }
+    }
+    return TaskList(updatedTasks);
+  }
+
   int _highestNumericId() {
     var highestId = 0;
     for (final task in tasks) {
