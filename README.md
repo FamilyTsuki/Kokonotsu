@@ -72,6 +72,23 @@ flutter run -d linux --dart-define=KOKONOTSU_SERVER_URL=http://192.168.1.20:8080
 
 Sous Linux, le token de session est gardé dans le trousseau du système (gnome-keyring ou KWallet).
 
+## Widget Android
+
+Le widget affiche l'avancement d'un projet choisi sur l'écran d'accueil.
+
+Pour tester sur un téléphone branché en USB, avec le serveur démarré sur le PC :
+
+```sh
+adb reverse tcp:8080 tcp:8080
+cd apps/kokonotsu
+flutter run -d <téléphone>
+```
+
+1. Se connecter dans l'application : la liste des projets est envoyée au widget.
+2. Ajouter le widget « Kokonotsu » sur l'écran d'accueil, puis choisir le projet à suivre.
+
+Le widget se met à jour à chaque chargement des projets dans l'application, et en arrière-plan toutes les 15 minutes quand le réseau est disponible.
+
 ## Utiliser l'API
 
 Toutes les routes, sauf la connexion, demandent un token dans l'en-tête `Authorization`.
