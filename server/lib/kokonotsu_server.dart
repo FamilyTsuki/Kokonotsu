@@ -12,3 +12,4 @@ export 'src/database/migration.dart';
 export 'src/database/migration_runner.dart';
 export 'src/database/migrations.dart';
 export 'src/postgres_project_repository.dart';
+export 'src/secure_random.dart';
