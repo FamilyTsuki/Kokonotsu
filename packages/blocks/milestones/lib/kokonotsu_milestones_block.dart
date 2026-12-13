@@ -3,3 +3,4 @@ library;
 
 export 'src/milestone.dart';
 export 'src/milestone_list.dart';
+export 'src/milestones_block_type.dart';
