@@ -32,6 +32,7 @@ class BlockRoutes {
     router.get('/projects/<projectId>/blocks', _listBlocks);
     router.post('/projects/<projectId>/blocks', _createBlock);
     router.patch('/blocks/<id>', _updateBlock);
+    router.delete('/blocks/<id>', _deleteBlock);
   }
 
   Future<Response> _listBlocks(Request request, String projectId) async {
@@ -156,6 +157,15 @@ class BlockRoutes {
       updatedBlock = updatedBlock.withPosition(position, changedAt);
     }
     return updatedBlock;
+  }
+
+  Future<Response> _deleteBlock(Request request, String id) async {
+    final block = await _findActiveBlock(id);
+    if (block == null) {
+      return _blockNotFound(id);
+    }
+    await blockRepository.saveBlock(block.delete(now()));
+    return Response(HttpStatus.noContent);
   }
 
   Future<bool> _isActiveProject(String projectId) async {

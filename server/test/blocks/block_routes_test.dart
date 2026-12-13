@@ -219,4 +219,26 @@ void main() {
 
     expect(response.statusCode, HttpStatus.badRequest);
   });
+
+  test('a deleted block is no longer listed nor updatable', () async {
+    final handler = await buildTestHandler();
+    await createCounter(handler);
+
+    final deleteResponse = await send(handler, 'DELETE', '/blocks/block-1');
+    final listResponse = await send(
+      handler,
+      'GET',
+      '/projects/$projectId/blocks',
+    );
+    final updateResponse = await send(
+      handler,
+      'PATCH',
+      '/blocks/block-1',
+      body: {'position': 0},
+    );
+
+    expect(deleteResponse.statusCode, HttpStatus.noContent);
+    expect(await readJson(listResponse), isEmpty);
+    expect(updateResponse.statusCode, HttpStatus.notFound);
+  });
 }
