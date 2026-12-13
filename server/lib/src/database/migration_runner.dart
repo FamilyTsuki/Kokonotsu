@@ -37,7 +37,7 @@ Future<Set<int>> _readAppliedVersions(Pool<void> pool) async {
 
 Future<void> _applyMigration(Pool<void> pool, Migration migration) async {
   await pool.runTx((transaction) async {
-    await transaction.execute(migration.sql);
+    await transaction.execute(migration.sql, queryMode: QueryMode.simple);
     await transaction.execute(
       Sql.named(_insertAppliedVersion),
       parameters: {_versionParameter: migration.version},
