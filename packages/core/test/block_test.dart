@@ -41,4 +41,41 @@ void main() {
 
     expect(Block.fromJson(block.toJson()).isDeleted, isTrue);
   });
+
+  group('changes', () {
+    final changedAt = DateTime.utc(2026, 12, 3);
+    final block = Block(
+      id: 'block-1',
+      projectId: 'project-1',
+      type: 'tasks',
+      position: 0,
+      schemaVersion: 1,
+      data: {'done': 1},
+      updatedAt: updatedAt,
+    );
+
+    test('replacing the data updates the modification date', () {
+      final changed = block.withData({'done': 2}, changedAt);
+
+      expect(changed.data, {'done': 2});
+      expect(changed.updatedAt, changedAt);
+      expect(changed.position, 0);
+    });
+
+    test('moving the block keeps its data', () {
+      final changed = block.withPosition(3, changedAt);
+
+      expect(changed.position, 3);
+      expect(changed.data, {'done': 1});
+      expect(changed.updatedAt, changedAt);
+    });
+
+    test('deleting the block marks it as deleted', () {
+      final deleted = block.delete(changedAt);
+
+      expect(deleted.isDeleted, isTrue);
+      expect(deleted.deletedAt, changedAt);
+      expect(deleted.updatedAt, changedAt);
+    });
+  });
 }

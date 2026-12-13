@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
@@ -26,9 +27,19 @@ Future<void> main() async {
     algorithm: recommendedPasswordAlgorithm,
   );
 
+  final projectRepository = PostgresProjectRepository(pool);
+  final blockRegistry = BlockRegistry();
+
   final router = Router();
   ProjectRoutes(
-    repository: PostgresProjectRepository(pool),
+    repository: projectRepository,
+    generateId: generateUuidV4,
+    now: currentUtcTime,
+  ).register(router);
+  BlockRoutes(
+    projectRepository: projectRepository,
+    blockRepository: PostgresBlockRepository(pool),
+    registry: blockRegistry,
     generateId: generateUuidV4,
     now: currentUtcTime,
   ).register(router);

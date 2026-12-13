@@ -48,6 +48,36 @@ class Block {
     return deletedAt != null;
   }
 
+  Block withData(Map<String, Object?> newData, DateTime changedAt) {
+    return _copy(newData, position, changedAt, deletedAt);
+  }
+
+  Block withPosition(int newPosition, DateTime changedAt) {
+    return _copy(data, newPosition, changedAt, deletedAt);
+  }
+
+  Block delete(DateTime deletedAt) {
+    return _copy(data, position, deletedAt, deletedAt);
+  }
+
+  Block _copy(
+    Map<String, Object?> newData,
+    int newPosition,
+    DateTime newUpdatedAt,
+    DateTime? newDeletedAt,
+  ) {
+    return Block(
+      id: id,
+      projectId: projectId,
+      type: type,
+      position: newPosition,
+      schemaVersion: schemaVersion,
+      data: newData,
+      updatedAt: newUpdatedAt,
+      deletedAt: newDeletedAt,
+    );
+  }
+
   Map<String, Object?> toJson() {
     return {
       _idKey: id,
