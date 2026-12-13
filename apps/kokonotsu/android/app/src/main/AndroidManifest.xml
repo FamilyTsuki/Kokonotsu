@@ -38,6 +38,15 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/project_widget_info" />
         </receiver>
+        <activity
+            android:name=".ProjectWidgetConfigureActivity"
+            android:exported="true"
+            android:label="@string/widget_choose_project"
+            android:theme="@style/WidgetConfigureTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
