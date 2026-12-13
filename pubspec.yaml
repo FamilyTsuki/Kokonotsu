@@ -8,6 +8,7 @@ workspace:
   - apps/kokonotsu
   - packages/core
   - packages/blocks/tasks
+  - packages/blocks/milestones
   - packages/client
   - packages/actions
   - tools/cli
