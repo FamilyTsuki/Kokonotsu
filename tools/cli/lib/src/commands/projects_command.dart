@@ -20,17 +20,16 @@ class ProjectsCommand extends KokoCommand {
 
   @override
   Future<void> run() async {
-    final apiClient = context.connect();
-    final projects = await apiClient.listProjects();
-    if (projects.isEmpty) {
+    final summaries = await context.connect().listProjects();
+    if (summaries.isEmpty) {
       context.output.writeln('Aucun projet.');
       return;
     }
 
-    for (final project in projects) {
-      final blocks = await apiClient.listBlocks(project.id);
-      final progress = computeProjectProgress(blocks, context.registry);
-      final progressLabel = formatProgress(progress).padLeft(_progressWidth);
+    for (final summary in summaries) {
+      final progressLabel = formatProgress(summary.progress)
+          .padLeft(_progressWidth);
+      final project = summary.project;
       context.output.writeln(
         '$progressLabel  ${project.name}  (${project.id})',
       );

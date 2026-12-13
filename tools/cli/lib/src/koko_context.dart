@@ -1,15 +1,9 @@
-import 'package:kokonotsu_client/kokonotsu_client.dart';
-import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-/// Ce que les commandes partagent : connexion au serveur, blocs connus, sortie.
+/// Ce que les commandes partagent : accès aux projets et sortie.
 class KokoContext {
-  const KokoContext({
-    required this.connect,
-    required this.registry,
-    required this.output,
-  });
+  const KokoContext({required this.connect, required this.output});
 
-  final ApiClient Function() connect;
-  final BlockRegistry registry;
+  final ProjectActions Function() connect;
   final StringSink output;
 }
