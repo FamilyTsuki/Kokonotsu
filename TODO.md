@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 19 / 37 (51 %)
+Avancement : 20 / 37 (54 %)
 
 ## Mise en place
 
@@ -48,7 +48,7 @@ Avancement : 19 / 37 (51 %)
 ## Accès externe
 
 - [x] CLI en Dart
-- [ ] Serveur MCP
+- [x] Serveur MCP
 
 ## Notifications
 
