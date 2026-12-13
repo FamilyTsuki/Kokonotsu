@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 23 / 38 (61 %)
+Avancement : 24 / 38 (63 %)
 
 ## Mise en place
 
@@ -56,7 +56,7 @@ Avancement : 23 / 38 (61 %)
 - [ ] Bureau Linux
 - [x] Discord
 - [x] Telegram
-- [ ] Échéances sur les tâches : rappel la veille et le jour même
+- [x] Échéances sur les tâches : rappel la veille et le jour même
 
 ## Déploiement
 
