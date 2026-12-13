@@ -34,7 +34,7 @@ Le projet est en tout début de développement : rien n'est encore utilisable.
 
 Il faut Docker et le SDK Dart (fourni avec Flutter).
 
-1. Copier la configuration et changer le mot de passe :
+1. Copier la configuration et changer les deux mots de passe (base de données et `KOKONOTSU_PASSWORD`) :
 
    ```sh
    cp .env.example .env
@@ -54,6 +54,30 @@ Il faut Docker et le SDK Dart (fourni avec Flutter).
    ```
 
 Le serveur écoute sur `http://localhost:8080`. Les migrations sont appliquées au démarrage.
+
+## Utiliser l'API
+
+Toutes les routes, sauf la connexion, demandent un token dans l'en-tête `Authorization`.
+
+Se connecter avec le mot de passe défini dans `KOKONOTSU_PASSWORD` :
+
+```sh
+curl -X POST localhost:8080/auth/login -d '{"password": "..."}'
+```
+
+La réponse contient un token de session. Il s'utilise ainsi :
+
+```sh
+curl -H "Authorization: Bearer koko_..." localhost:8080/projects
+```
+
+Pour un script ou une IA, mieux vaut créer un token d'API dédié, révocable à tout moment :
+
+```sh
+curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/tokens -d '{"name": "claude"}'
+```
+
+Le secret n'est affiché qu'une seule fois, à la création.
 
 ## Tests
 
