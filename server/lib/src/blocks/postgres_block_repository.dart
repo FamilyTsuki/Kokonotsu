@@ -1,6 +1,7 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:postgres/postgres.dart';
 
+import '../sync/changes.dart';
 import 'block_repository.dart';
 
 const _idColumn = 'id';
@@ -13,6 +14,8 @@ const _updatedAtColumn = 'updated_at';
 const _deletedAtColumn = 'deleted_at';
 const _positionUpdatedAtColumn = 'position_updated_at';
 const _dataUpdatedAtColumn = 'data_updated_at';
+const _changeNumberColumn = 'change_number';
+const _sinceParameter = 'since';
 
 const _selectColumns = '''
   SELECT id, project_id, type, position, schema_version, data, updated_at,
@@ -25,6 +28,13 @@ const _selectActiveBlocks =
   $_selectColumns
   WHERE project_id = @project_id AND deleted_at IS NULL
   ORDER BY position
+''';
+const _selectBlocksChangedSince = '''
+  SELECT id, project_id, type, position, schema_version, data, updated_at,
+    deleted_at, position_updated_at, data_updated_at, change_number
+  FROM blocks
+  WHERE change_number > @since
+  ORDER BY change_number
 ''';
 const _upsertBlock = '''
   INSERT INTO blocks (id, project_id, type, position, schema_version, data,
@@ -93,6 +103,21 @@ class PostgresBlockRepository implements BlockRepository {
         _dataUpdatedAtColumn: TypedValue(Type.timestampTz, block.dataUpdatedAt),
       },
     );
+  }
+
+  @override
+  Future<Changes<Block>> listBlocksChangedSince(int changeNumber) async {
+    final result = await _pool.execute(
+      Sql.named(_selectBlocksChangedSince),
+      parameters: {_sinceParameter: changeNumber},
+    );
+    final blocks = <Block>[];
+    var lastChangeNumber = changeNumber;
+    for (final row in result) {
+      blocks.add(_blockFromRow(row));
+      lastChangeNumber = row.toColumnMap()[_changeNumberColumn] as int;
+    }
+    return Changes(blocks, lastChangeNumber);
   }
 
   Block _blockFromRow(ResultRow row) {
