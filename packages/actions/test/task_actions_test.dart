@@ -1,5 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/testing.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -57,5 +58,42 @@ void main() {
       buildActions(server).setTaskDone('Kokonotsu', '1', done: true),
       throwsA(isA<ActionException>()),
     );
+  });
+
+  test('adds a task with a due date', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+
+    await buildActions(server)
+        .addTask('Kokonotsu', 'CLI', due: const DueDate(2026, 12, 20));
+
+    expect(storedTasks(server, projectId), [
+      {'id': '1', 'title': 'CLI', 'done': false, 'due': '2026-12-20'},
+    ]);
+  });
+
+  test('sets then removes the due date of a task', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'CLI', 'done': false},
+    ]);
+    final actions = buildActions(server);
+
+    final change = await actions.setTaskDue(
+      'Kokonotsu',
+      '1',
+      const DueDate(2026, 12, 20),
+    );
+    final dueTasks = List.of(storedTasks(server, projectId));
+    await actions.setTaskDue('Kokonotsu', '1', null);
+
+    expect(change.task.due, const DueDate(2026, 12, 20));
+    expect(dueTasks, [
+      {'id': '1', 'title': 'CLI', 'done': false, 'due': '2026-12-20'},
+    ]);
+    expect(storedTasks(server, projectId), [
+      {'id': '1', 'title': 'CLI', 'done': false},
+    ]);
   });
 }
