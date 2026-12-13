@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 class FakeServer {
   final List<Map<String, Object?>> projects = [];
   final Map<String, List<Map<String, Object?>>> blocksByProject = {};
+  final List<Map<String, Object?>> notifications = [];
   var _nextId = 0;
 
   MockClient get client {
@@ -55,6 +56,12 @@ class FakeServer {
       final body = jsonDecode(request.body) as Map;
       addProject(body['name'] as String);
       return _json(projects.last, 201);
+    }
+    if (request.method == 'POST' && request.url.path == '/notifications') {
+      notifications.add(jsonDecode(request.body) as Map<String, Object?>);
+      return _json({
+        'sent': ['ntfy'],
+      }, 200);
     }
     if (request.method == 'GET' && segments.length == 3) {
       return _json(blocksByProject[segments[1]], 200);
