@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:http/http.dart' as http;
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
@@ -32,6 +33,10 @@ Future<void> main() async {
   final blockRegistry = BlockRegistry();
   blockRegistry.register(const TasksBlockType());
 
+  final notifier = Notifier(
+    buildNotificationChannels(Platform.environment, http.Client()),
+  );
+
   final router = Router();
   ProjectRoutes(
     repository: projectRepository,
@@ -56,6 +61,7 @@ Future<void> main() async {
     repository: tokenRepository,
     now: currentUtcTime,
   ).register(router);
+  NotificationRoutes(notifier).register(router);
 
   final handler = const Pipeline()
       .addMiddleware(logRequests())
@@ -68,6 +74,19 @@ Future<void> main() async {
     readPort(),
   );
   print('Kokonotsu server listening on http://localhost:${server.port}');
+  printNotificationChannels(notifier);
+}
+
+void printNotificationChannels(Notifier notifier) {
+  if (!notifier.hasChannels) {
+    print('No notification channel configured.');
+    return;
+  }
+  final names = <String>[];
+  for (final channel in notifier.channels) {
+    names.add(channel.name);
+  }
+  print('Notification channels: ${names.join(', ')}');
 }
 
 DateTime currentUtcTime() {
