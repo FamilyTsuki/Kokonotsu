@@ -4,3 +4,4 @@ library;
 export 'src/in_memory_project_repository.dart';
 export 'src/project_repository.dart';
 export 'src/uuid_generator.dart';
+export 'src/json_http.dart';
