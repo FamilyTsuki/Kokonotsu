@@ -76,16 +76,20 @@ Les plugins sont compilés avec l'application. Android ne permet pas de charger 
 
 Chaque appareil garde une copie locale des données dans SQLite. L'application lit et écrit toujours dans cette base locale, puis se synchronise avec le serveur quand le réseau est disponible.
 
-Règle de conflit : le dernier gagne, champ par champ. Chaque champ modifié garde sa date de modification. Quand deux appareils modifient le même champ, la modification la plus récente est gardée. Quand ils modifient des champs différents, les deux sont gardées.
+Règle de conflit : le dernier gagne, champ par champ. Les champs sont le nom d'un projet, la position d'un bloc et les données d'un bloc (le JSON entier). Chacun garde sa date de modification (`name_updated_at`, `position_updated_at`, `data_updated_at`). Quand deux appareils modifient le même champ, la modification la plus récente est gardée. Quand ils modifient des champs différents, les deux sont gardées.
 
-Une suppression est enregistrée comme une marque de suppression, pas comme un effacement. Elle peut ainsi se propager aux autres appareils.
+Une suppression est enregistrée comme une marque de suppression, pas comme un effacement. Elle peut ainsi se propager aux autres appareils, et elle gagne toujours : un élément supprimé le reste.
 
-Déroulement d'une synchronisation :
+La fusion se trouve dans `packages/sync/`, en Dart pur, pour que le serveur et l'application appliquent exactement la même règle.
 
-1. L'appareil envoie ses changements depuis la dernière synchronisation.
-2. Le serveur les fusionne avec la règle du dernier gagne.
-3. Le serveur renvoie les changements que l'appareil n'a pas encore.
-4. L'appareil enregistre la date de cette synchronisation.
+Le serveur donne un numéro croissant à chaque écriture d'un projet ou d'un bloc (`change_number`, une séquence PostgreSQL commune aux deux tables). Un appareil retient le dernier numéro reçu plutôt qu'une date, ce qui évite les soucis d'horloge entre appareils.
+
+Déroulement d'une synchronisation (`POST /sync`) :
+
+1. L'appareil envoie ses changements depuis la dernière synchronisation, avec le dernier numéro reçu (`since`).
+2. Le serveur vérifie les blocs avec leur type, puis fusionne chaque changement avec la version stockée.
+3. Le serveur renvoie tout ce qui a changé après `since`, suppressions comprises, et le nouveau numéro (`change_number`).
+4. L'appareil enregistre ces versions et retient le nouveau numéro.
 
 ## Authentification
 
