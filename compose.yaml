@@ -1,0 +1,17 @@
+services:
+  database:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${KOKONOTSU_DB_NAME}
+      POSTGRES_USER: ${KOKONOTSU_DB_USER}
+      POSTGRES_PASSWORD: ${KOKONOTSU_DB_PASSWORD}
+      KOKONOTSU_TEST_DB_NAME: ${KOKONOTSU_TEST_DB_NAME}
+    ports:
+      - "127.0.0.1:${KOKONOTSU_DB_PORT}:5432"
+    volumes:
+      - database-data:/var/lib/postgresql
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  database-data:
