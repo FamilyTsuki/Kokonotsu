@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
+import 'package:shelf_router/shelf_router.dart';
 
 const _portVariable = 'KOKONOTSU_PORT';
 const _defaultPort = 8080;
@@ -13,14 +14,16 @@ Future<void> main() async {
   );
   await runMigrations(pool, migrations);
 
-  final routes = ProjectRoutes(
+  final router = Router();
+  ProjectRoutes(
     repository: PostgresProjectRepository(pool),
     generateId: generateUuidV4,
     now: currentUtcTime,
-  );
+  ).register(router);
+
   final handler = const Pipeline()
       .addMiddleware(logRequests())
-      .addHandler(routes.router.call);
+      .addHandler(router.call);
 
   final server = await shelf_io.serve(
     handler,
