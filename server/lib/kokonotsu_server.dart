@@ -14,3 +14,4 @@ export 'src/database/migrations.dart';
 export 'src/postgres_project_repository.dart';
 export 'src/secure_random.dart';
 export 'src/auth/constant_time.dart';
+export 'src/auth/password_check.dart';
