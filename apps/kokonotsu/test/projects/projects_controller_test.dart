@@ -10,12 +10,9 @@ ProjectsController buildController(
   FakeServer server, {
   WidgetPublisher publisher = const NoWidgetPublisher(),
 }) {
-  final session = buildSignedInSession(server);
   return ProjectsController(
-    apiClient: session.apiClient,
-    registry: buildRegistry(),
+    data: buildAppData(server),
     widgetPublisher: publisher,
-    session: session,
   );
 }
 
@@ -42,7 +39,7 @@ void main() {
 
     expect(controller.projects.single.project.name, 'Kokonotsu');
     expect(controller.projects.single.progress, 0.5);
-    expect(controller.errorMessage, isNull);
+    expect(controller.syncProblem, isNull);
   });
 
   test('a project without measured blocks has no progress', () async {
@@ -55,13 +52,26 @@ void main() {
     expect(controller.projects.single.progress, isNull);
   });
 
-  test('creating a project reloads the list', () async {
+  test('creating a project reloads the list and sends it', () async {
     final server = FakeServer();
     final controller = buildController(server);
 
     await controller.createProject('Site perso');
 
     expect(controller.projects.single.project.name, 'Site perso');
+    expect(server.projects.single['name'], 'Site perso');
+  });
+
+  test('creating a project offline keeps it on the device', () async {
+    final server = FakeServer();
+    server.offline = true;
+    final controller = buildController(server);
+
+    await controller.createProject('Site perso');
+
+    expect(controller.projects.single.project.name, 'Site perso');
+    expect(controller.syncProblem, contains('Hors ligne'));
+    expect(server.projects, isEmpty);
   });
 
   test('loading projects sends them to the widget', () async {
