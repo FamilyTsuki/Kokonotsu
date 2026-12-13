@@ -1,3 +1,4 @@
+import 'due_date.dart';
 import 'task.dart';
 
 const _tasksKey = 'tasks';
@@ -40,11 +41,12 @@ class TaskList {
   }
 
   /// Nouvelle liste avec une tâche ajoutée à la fin.
-  TaskList withNewTask(String title) {
+  TaskList withNewTask(String title, {DueDate? due}) {
     final newTask = Task(
       id: '${_highestNumericId() + 1}',
       title: title,
       done: false,
+      due: due,
     );
     return TaskList([...tasks, newTask]);
   }
@@ -54,9 +56,7 @@ class TaskList {
     final updatedTasks = <Task>[];
     for (final task in tasks) {
       if (task.id == taskId) {
-        updatedTasks.add(
-          Task(id: task.id, title: task.title, done: !task.done),
-        );
+        updatedTasks.add(task.withDone(!task.done));
       } else {
         updatedTasks.add(task);
       }
@@ -79,7 +79,20 @@ class TaskList {
     final updatedTasks = <Task>[];
     for (final task in tasks) {
       if (task.id == taskId) {
-        updatedTasks.add(Task(id: task.id, title: task.title, done: done));
+        updatedTasks.add(task.withDone(done));
+      } else {
+        updatedTasks.add(task);
+      }
+    }
+    return TaskList(updatedTasks);
+  }
+
+  /// Nouvelle liste où la tâche [taskId] a l'échéance [due] (ou aucune).
+  TaskList withTaskDue(String taskId, DueDate? due) {
+    final updatedTasks = <Task>[];
+    for (final task in tasks) {
+      if (task.id == taskId) {
+        updatedTasks.add(task.withDue(due));
       } else {
         updatedTasks.add(task);
       }

@@ -2,6 +2,8 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'task_row.dart';
+
 const _padding = 16.0;
 
 /// Affichage d'un bloc tâches : cases à cocher et ajout de tâche.
@@ -36,6 +38,10 @@ class _TasksBlockViewState extends State<TasksBlockView> {
 
   Future<void> _toggleTask(String taskId) async {
     await widget.onDataChanged(_taskList.withTaskToggled(taskId).toData());
+  }
+
+  Future<void> _setTaskDue(String taskId, DueDate? due) async {
+    await widget.onDataChanged(_taskList.withTaskDue(taskId, due).toData());
   }
 
   Future<void> _addTask() async {
@@ -77,19 +83,23 @@ class _TasksBlockViewState extends State<TasksBlockView> {
   }
 
   List<Widget> _buildTaskRows(TaskList taskList) {
+    final today = DueDate.fromDateTime(DateTime.now());
     final rows = <Widget>[];
     for (final task in taskList.tasks) {
-      void toggle(bool? checked) {
+      void toggle() {
         _toggleTask(task.id);
       }
 
+      void changeDue(DueDate? due) {
+        _setTaskDue(task.id, due);
+      }
+
       rows.add(
-        CheckboxListTile(
-          value: task.done,
-          title: Text(task.title),
-          onChanged: toggle,
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
+        TaskRow(
+          task: task,
+          today: today,
+          onToggle: toggle,
+          onDueChanged: changeDue,
         ),
       );
     }

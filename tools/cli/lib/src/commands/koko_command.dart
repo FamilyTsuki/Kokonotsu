@@ -1,4 +1,5 @@
 import 'package:args/command_runner.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import '../koko_context.dart';
 
@@ -24,5 +25,17 @@ abstract class KokoCommand extends Command<void> {
       throw UsageException('Argument <$argumentName> manquant.', usage);
     }
     return arguments.sublist(index).join(' ');
+  }
+
+  /// Lit une date `AAAA-MM-JJ`, ou une erreur d'usage si elle est mal écrite.
+  DueDate parseDueDate(String text) {
+    try {
+      return DueDate.parse(text);
+    } on FormatException {
+      throw UsageException(
+        'Date « $text » invalide : utiliser le format 2026-12-31.',
+        usage,
+      );
+    }
   }
 }
