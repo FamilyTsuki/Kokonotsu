@@ -1,0 +1,83 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:postgres/postgres.dart';
+
+import 'project_repository.dart';
+
+const _idColumn = 'id';
+const _nameColumn = 'name';
+const _createdAtColumn = 'created_at';
+const _updatedAtColumn = 'updated_at';
+const _deletedAtColumn = 'deleted_at';
+
+const _selectAllProjects = '''
+  SELECT id, name, created_at, updated_at, deleted_at
+  FROM projects
+  ORDER BY created_at
+''';
+const _selectProjectById = '''
+  SELECT id, name, created_at, updated_at, deleted_at
+  FROM projects
+  WHERE id = @id
+''';
+const _upsertProject = '''
+  INSERT INTO projects (id, name, created_at, updated_at, deleted_at)
+  VALUES (@id, @name, @created_at, @updated_at, @deleted_at)
+  ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    updated_at = EXCLUDED.updated_at,
+    deleted_at = EXCLUDED.deleted_at
+''';
+
+/// Stockage des projets dans PostgreSQL.
+class PostgresProjectRepository implements ProjectRepository {
+  PostgresProjectRepository(this._pool);
+
+  final Pool<void> _pool;
+
+  @override
+  Future<List<Project>> listProjects() async {
+    final result = await _pool.execute(_selectAllProjects);
+    final projects = <Project>[];
+    for (final row in result) {
+      projects.add(_projectFromRow(row));
+    }
+    return projects;
+  }
+
+  @override
+  Future<Project?> findProject(String id) async {
+    final result = await _pool.execute(
+      Sql.named(_selectProjectById),
+      parameters: {_idColumn: id},
+    );
+    if (result.isEmpty) {
+      return null;
+    }
+    return _projectFromRow(result.first);
+  }
+
+  @override
+  Future<void> saveProject(Project project) async {
+    await _pool.execute(
+      Sql.named(_upsertProject),
+      parameters: {
+        _idColumn: project.id,
+        _nameColumn: project.name,
+        _createdAtColumn: TypedValue(Type.timestampTz, project.createdAt),
+        _updatedAtColumn: TypedValue(Type.timestampTz, project.updatedAt),
+        _deletedAtColumn: TypedValue(Type.timestampTz, project.deletedAt),
+      },
+    );
+  }
+
+  Project _projectFromRow(ResultRow row) {
+    final columns = row.toColumnMap();
+    return Project(
+      id: columns[_idColumn] as String,
+      name: columns[_nameColumn] as String,
+      createdAt: columns[_createdAtColumn] as DateTime,
+      updatedAt: columns[_updatedAtColumn] as DateTime,
+      deletedAt: columns[_deletedAtColumn] as DateTime?,
+    );
+  }
+}

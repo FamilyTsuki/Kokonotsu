@@ -11,3 +11,4 @@ export 'src/database/database_pool.dart';
 export 'src/database/migration.dart';
 export 'src/database/migration_runner.dart';
 export 'src/database/migrations.dart';
+export 'src/postgres_project_repository.dart';
