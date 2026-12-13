@@ -14,6 +14,7 @@ tools/
 packages/
   core/               Modèles partagés et contrat des blocs
   client/             Client de l'API REST, partagé par l'app, la CLI et le MCP
+  actions/            Actions sur les projets, partagées par la CLI et le MCP
   sync/               Protocole de synchronisation
   blocks/
     tasks/            Bloc tâches
@@ -103,4 +104,5 @@ Il n'y a qu'un seul utilisateur.
 | Widget Android | `home_widget` |
 | Mise à jour du widget en arrière-plan | `workmanager` |
 | Arguments de la CLI | `args` |
+| Serveur MCP | `dart_mcp` |
 | Notifications bureau | `flutter_local_notifications` |
