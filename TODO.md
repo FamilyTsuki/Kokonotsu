@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 4 / 35 (11 %)
+Avancement : 6 / 35 (17 %)
 
 ## Mise en place
 
@@ -8,7 +8,7 @@ Avancement : 4 / 35 (11 %)
 - [x] Définir le modèle de données : projets, blocs, plugins
 - [x] Définir le contrat entre le cœur et les plugins
 - [x] Initialiser le projet Flutter (Android, Linux, Web)
-- [ ] Initialiser le serveur Dart avec `shelf`
+- [x] Initialiser le serveur Dart avec `shelf`
 - [ ] Mettre en place PostgreSQL avec Docker pour le développement
 - [ ] Mettre en place le lint et le formatage Dart
 
@@ -17,7 +17,7 @@ Avancement : 4 / 35 (11 %)
 - [ ] Connexion à PostgreSQL et migrations
 - [ ] Authentification par mot de passe
 - [ ] Tokens d'API pour l'IA et les scripts
-- [ ] API REST : projets
+- [x] API REST : projets
 - [ ] API REST : blocs
 - [ ] API REST : mise à jour de l'avancement
 - [ ] Webhooks entrants
