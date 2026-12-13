@@ -1,0 +1,102 @@
+# Architecture
+
+## Vue d'ensemble
+
+Kokonotsu est un monorepo Dart. L'application, le serveur, la CLI et le serveur MCP partagent les mêmes modèles de données, ce qui évite de les écrire plusieurs fois.
+
+```text
+apps/
+  kokonotsu/          Application Flutter (Android, Linux, Web)
+server/               API REST avec shelf, connectée à PostgreSQL
+tools/
+  cli/                Commande koko
+  mcp/                Serveur MCP
+packages/
+  core/               Modèles partagés et contrat des blocs
+  sync/               Protocole de synchronisation
+  blocks/
+    tasks/            Bloc tâches
+    milestones/       Bloc étapes
+    journal/          Bloc journal
+docs/                 Documentation
+```
+
+Les paquets sont reliés avec les workspaces Dart (`workspace:` dans le `pubspec.yaml` racine).
+
+## Qui parle à qui
+
+```text
+  Application Flutter ──┐
+  CLI koko ─────────────┤
+  Serveur MCP ──────────┼──> API REST (server/) ──> PostgreSQL
+  Webhooks entrants ────┘            │
+                                     └──> Notifications (ntfy, Discord, Telegram)
+```
+
+Seul le serveur parle à la base de données. La CLI et le serveur MCP passent par l'API REST, avec un token.
+
+Les notifications bureau Linux sont affichées par l'application elle-même.
+
+## Projets et blocs
+
+Un projet n'a presque rien en propre : un identifiant, un nom, une date de création. Tout le reste vient des blocs qu'on lui ajoute.
+
+Un bloc est une instance d'un type de bloc (tâches, étapes, journal...) rattachée à un projet. Ses données sont stockées en JSON, avec le numéro de version du format, pour que chaque type de bloc puisse faire évoluer ses données sans toucher au schéma de la base.
+
+```text
+project
+  id, name, created_at, updated_at
+
+block
+  id, project_id, type, position, schema_version, data (JSONB), updated_at
+```
+
+Chaque bloc peut fournir un avancement entre 0 et 1. L'avancement d'un projet est calculé à partir de celui de ses blocs.
+
+## Plugins
+
+Un type de bloc est un paquet Dart dans `packages/blocks/`. Il implémente l'interface définie dans `packages/core/` :
+
+- son identifiant de type (`tasks`, `journal`...)
+- la lecture et l'écriture de ses données JSON
+- le calcul de son avancement
+- son affichage dans l'application
+- les actions qu'il expose à l'API, à la CLI et au MCP
+
+Au démarrage, l'application et le serveur enregistrent les blocs disponibles dans un registre. Ajouter un bloc revient à créer un paquet et à l'enregistrer : le cœur ne change pas.
+
+Les plugins sont compilés avec l'application. Android ne permet pas de charger du code Dart téléchargé après coup.
+
+## Synchronisation hors ligne
+
+Chaque appareil garde une copie locale des données dans SQLite. L'application lit et écrit toujours dans cette base locale, puis se synchronise avec le serveur quand le réseau est disponible.
+
+Règle de conflit : le dernier gagne, champ par champ. Chaque champ modifié garde sa date de modification. Quand deux appareils modifient le même champ, la modification la plus récente est gardée. Quand ils modifient des champs différents, les deux sont gardées.
+
+Une suppression est enregistrée comme une marque de suppression, pas comme un effacement. Elle peut ainsi se propager aux autres appareils.
+
+Déroulement d'une synchronisation :
+
+1. L'appareil envoie ses changements depuis la dernière synchronisation.
+2. Le serveur les fusionne avec la règle du dernier gagne.
+3. Le serveur renvoie les changements que l'appareil n'a pas encore.
+4. L'appareil enregistre la date de cette synchronisation.
+
+## Authentification
+
+Il n'y a qu'un seul utilisateur.
+
+- L'application se connecte avec un mot de passe et reçoit un token de session.
+- L'IA, la CLI, le MCP et les webhooks utilisent des tokens d'API, créés et révoqués depuis l'application.
+
+## Dépendances envisagées
+
+À valider avant de les ajouter.
+
+| Usage | Paquet |
+| --- | --- |
+| Serveur HTTP | `shelf`, `shelf_router` |
+| PostgreSQL | `postgres` |
+| Base locale (Android, Linux, Web) | `drift` |
+| Widget Android | `home_widget` |
+| Notifications bureau | `flutter_local_notifications` |
