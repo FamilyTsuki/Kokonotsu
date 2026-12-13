@@ -37,6 +37,21 @@ void main() {
     expect(find.text('Tâches · —'), findsOneWidget);
   });
 
+  testWidgets('adds a milestones block and shows it', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    await openProjectScreen(tester, server);
+
+    await tester.tap(find.text('Ajouter un bloc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Étapes').last);
+    await tester.pumpAndSettle();
+
+    expect(server.blocksByProject[projectId]!.single['type'], 'milestones');
+    expect(find.text('Étapes · —'), findsOneWidget);
+    expect(find.text('Nouvelle étape'), findsOneWidget);
+  });
+
   testWidgets('removes a block after confirmation', (tester) async {
     final server = FakeServer();
     final projectId = server.addProject('Kokonotsu');

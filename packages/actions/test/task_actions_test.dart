@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/testing.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';

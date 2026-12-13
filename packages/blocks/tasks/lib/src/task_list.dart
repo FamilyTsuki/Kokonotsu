@@ -1,4 +1,5 @@
-import 'due_date.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+
 import 'task.dart';
 
 const _tasksKey = 'tasks';

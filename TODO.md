@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 25 / 38 (66 %)
+Avancement : 26 / 38 (68 %)
 
 ## Mise en place
 
@@ -30,7 +30,7 @@ Avancement : 25 / 38 (66 %)
 - [x] Ajout et retrait de blocs sur un projet
 - [x] Bloc tâches : données et avancement
 - [x] Bloc tâches : affichage
-- [ ] Bloc étapes
+- [x] Bloc étapes
 - [ ] Bloc journal
 - [x] Thème sombre qui suit le système
 
