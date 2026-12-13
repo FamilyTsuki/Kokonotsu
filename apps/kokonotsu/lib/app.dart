@@ -5,6 +5,7 @@ import 'auth/session.dart';
 import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
 import 'storage/app_data.dart';
+import 'sync/sync_timer.dart';
 import 'theme.dart';
 import 'widget/widget_publisher.dart';
 
@@ -31,6 +32,8 @@ class KokonotsuApp extends StatefulWidget {
 
 class _KokonotsuAppState extends State<KokonotsuApp> {
   late final ProjectsController _projectsController;
+  late final SyncTimer _syncTimer;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
@@ -39,13 +42,25 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
       data: widget.data,
       widgetPublisher: widget.widgetPublisher,
     );
+    _syncTimer = SyncTimer(syncer: widget.data.syncer);
+    _syncTimer.start();
+    _lifecycleListener = AppLifecycleListener(onResume: _syncOnResume);
     widget.session.restore();
   }
 
   @override
   void dispose() {
+    _lifecycleListener.dispose();
+    _syncTimer.stop();
     _projectsController.dispose();
     super.dispose();
+  }
+
+  void _syncOnResume() {
+    if (widget.session.status != SessionStatus.signedIn) {
+      return;
+    }
+    widget.data.syncer.sync();
   }
 
   @override
