@@ -17,3 +17,5 @@ export 'src/auth/constant_time.dart';
 export 'src/auth/password_check.dart';
 export 'src/auth/access_token.dart';
 export 'src/auth/token_secret.dart';
+export 'src/auth/access_token_repository.dart';
+export 'src/auth/in_memory_access_token_repository.dart';
