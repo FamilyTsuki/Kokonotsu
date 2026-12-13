@@ -26,3 +26,4 @@ export 'src/auth/auth_routes.dart';
 export 'src/auth/token_routes.dart';
 export 'src/blocks/block_repository.dart';
 export 'src/blocks/in_memory_block_repository.dart';
+export 'src/blocks/postgres_block_repository.dart';
