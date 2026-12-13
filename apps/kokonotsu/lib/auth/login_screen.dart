@@ -1,0 +1,125 @@
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+
+import '../api/api_error_message.dart';
+import '../api/api_exception.dart';
+import 'session.dart';
+
+const _formMaxWidth = 360.0;
+const _spacing = 16.0;
+
+/// Écran de connexion avec le mot de passe du serveur.
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key, required this.session});
+
+  final Session session;
+
+  @override
+  State<LoginScreen> createState() {
+    return _LoginScreenState();
+  }
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _passwordController = TextEditingController();
+  bool _isSubmitting = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(_startSubmitting);
+
+    String? errorMessage;
+    try {
+      await widget.session.login(_passwordController.text);
+    } on ApiException catch (error) {
+      errorMessage = describeApiError(error);
+    } on http.ClientException catch (error) {
+      errorMessage = describeApiError(error);
+    }
+
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isSubmitting = false;
+      _errorMessage = errorMessage;
+    });
+  }
+
+  void _startSubmitting() {
+    _isSubmitting = true;
+    _errorMessage = null;
+  }
+
+  void _submitFromKeyboard(String password) {
+    _submit();
+  }
+
+  VoidCallback? _submitAction() {
+    if (_isSubmitting) {
+      return null;
+    }
+    return _submit;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _formMaxWidth),
+          child: Padding(
+            padding: const EdgeInsets.all(_spacing),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _buildFormChildren(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildFormChildren(BuildContext context) {
+    final children = <Widget>[
+      Text(
+        'Kokonotsu',
+        style: Theme.of(context).textTheme.headlineMedium,
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: _spacing),
+      TextField(
+        controller: _passwordController,
+        obscureText: true,
+        autofocus: true,
+        decoration: const InputDecoration(labelText: 'Mot de passe'),
+        onSubmitted: _submitFromKeyboard,
+      ),
+      const SizedBox(height: _spacing),
+      FilledButton(
+        onPressed: _submitAction(),
+        child: const Text('Se connecter'),
+      ),
+    ];
+
+    final errorMessage = _errorMessage;
+    if (errorMessage != null) {
+      children.add(const SizedBox(height: _spacing));
+      children.add(
+        Text(
+          errorMessage,
+          style: TextStyle(color: Theme.of(context).colorScheme.error),
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return children;
+  }
+}

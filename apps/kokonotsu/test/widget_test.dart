@@ -1,11 +1,70 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kokonotsu/main.dart';
+import 'package:kokonotsu/api/api_client.dart';
+import 'package:kokonotsu/app.dart';
+import 'package:kokonotsu/auth/session.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_server.dart';
+import 'support/memory_token_store.dart';
+import 'support/test_app.dart';
 
 void main() {
-  testWidgets('shows the empty home screen', (tester) async {
-    await tester.pumpWidget(const KokonotsuApp());
+  testWidgets('without a saved token the login screen is shown', (
+    tester,
+  ) async {
+    final session = Session(
+      apiClient: ApiClient(
+        baseUrl: Uri.parse('http://localhost:8080'),
+        httpClient: FakeServer().client,
+      ),
+      tokenStore: MemoryTokenStore(),
+    );
+
+    await tester.pumpWidget(
+      KokonotsuApp(session: session, registry: buildRegistry()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Se connecter'), findsOneWidget);
+  });
+
+  testWidgets('a signed in user sees projects with their progress', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'Serveur', 'done': true},
+      {'id': '2', 'title': 'App', 'done': false},
+    ]);
+    final session = buildSignedInSession(server);
+
+    await tester.pumpWidget(
+      KokonotsuApp(session: session, registry: buildRegistry()),
+    );
+    await tester.pumpAndSettle();
 
     expect(find.text('Kokonotsu'), findsOneWidget);
-    expect(find.text('Aucun projet pour le moment.'), findsOneWidget);
+    expect(find.text('50 %'), findsOneWidget);
+  });
+
+  testWidgets('checking a task updates the project', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'Serveur', 'done': false},
+    ]);
+    final session = buildSignedInSession(server);
+    await tester.pumpWidget(
+      KokonotsuApp(session: session, registry: buildRegistry()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Kokonotsu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tâches · 100 %'), findsOneWidget);
   });
 }
