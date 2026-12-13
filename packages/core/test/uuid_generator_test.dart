@@ -1,4 +1,4 @@
-import 'package:kokonotsu_server/kokonotsu_server.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:test/test.dart';
 
 final uuidV4Pattern = RegExp(

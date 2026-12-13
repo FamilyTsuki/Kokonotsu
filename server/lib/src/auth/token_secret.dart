@@ -1,8 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
-
-import '../secure_random.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 const _secretLength = 32;
 const _secretPrefix = 'koko_';
