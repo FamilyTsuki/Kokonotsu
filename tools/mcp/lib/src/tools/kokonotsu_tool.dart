@@ -28,6 +28,21 @@ class ToolArguments {
     }
     return value;
   }
+
+  /// Argument texte facultatif, ou `null` s'il est absent ou vide.
+  String? readOptionalString(String name) {
+    final value = _values[name];
+    if (value == null) {
+      return null;
+    }
+    if (value is! String) {
+      throw ToolArgumentException('Argument "$name" doit être un texte.');
+    }
+    if (value.isEmpty) {
+      return null;
+    }
+    return value;
+  }
 }
 
 /// Un outil MCP : sa description pour l'IA et l'action qu'il lance.

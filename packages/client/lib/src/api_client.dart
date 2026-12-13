@@ -13,6 +13,9 @@ const _nameField = 'name';
 const _typeField = 'type';
 const _dataField = 'data';
 const _errorField = 'error';
+const _titleField = 'title';
+const _messageField = 'message';
+const _sentField = 'sent';
 
 /// Client de l'API REST du serveur Kokonotsu.
 class ApiClient {
@@ -77,6 +80,23 @@ class ApiClient {
       body: {_dataField: data},
     );
     return Block.fromJson(body as Map<String, Object?>);
+  }
+
+  /// Envoie une notification sur les canaux du serveur et renvoie ceux qui l'ont reçue.
+  Future<List<String>> sendNotification({
+    required String message,
+    String? title,
+  }) async {
+    final body = <String, Object?>{_messageField: message};
+    if (title != null) {
+      body[_titleField] = title;
+    }
+    final response = await _send('POST', '/notifications', body: body);
+    final sentChannels = <String>[];
+    for (final channel in (response as Map)[_sentField] as List) {
+      sentChannels.add(channel as String);
+    }
+    return sentChannels;
   }
 
   Future<Object?> _send(String method, String path, {Object? body}) async {

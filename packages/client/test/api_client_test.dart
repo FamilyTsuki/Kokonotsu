@@ -67,4 +67,22 @@ void main() {
       ),
     );
   });
+
+  test('sends a notification and returns the channels used', () async {
+    final httpClient = MockClient((request) async {
+      expect(request.url.path, '/notifications');
+      expect(jsonDecode(request.body), {'message': 'Salut', 'title': 'IA'});
+      return http.Response(
+        jsonEncode({
+          'sent': ['ntfy', 'discord'],
+        }),
+        200,
+      );
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    final sent = await client.sendNotification(message: 'Salut', title: 'IA');
+
+    expect(sent, ['ntfy', 'discord']);
+  });
 }
