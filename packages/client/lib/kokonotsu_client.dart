@@ -1,0 +1,5 @@
+/// Client de l'API REST de Kokonotsu.
+library;
+
+export 'src/api_client.dart';
+export 'src/api_exception.dart';

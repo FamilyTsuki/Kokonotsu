@@ -6,3 +6,4 @@ export 'src/block.dart';
 export 'src/block_registry.dart';
 export 'src/block_type.dart';
 export 'src/project_progress.dart';
+export 'src/progress_label.dart';

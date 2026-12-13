@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 import '../auth/session.dart';
 import 'api_error_message.dart';
-import 'api_exception.dart';
 
 /// Base des écrans qui appellent le serveur : chargement, erreurs, session expirée.
 abstract class ApiController extends ChangeNotifier {
