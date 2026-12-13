@@ -109,6 +109,11 @@ class BlockRoutes {
       return validationError;
     }
 
+    final dataError = _findDataError(block, body);
+    if (dataError != null) {
+      return errorResponse(HttpStatus.badRequest, dataError);
+    }
+
     final updatedBlock = _applyUpdate(block, body, now());
     await blockRepository.saveBlock(updatedBlock);
     return jsonResponse(HttpStatus.ok, updatedBlock.toJson());
@@ -131,6 +136,18 @@ class BlockRoutes {
       );
     }
     return null;
+  }
+
+  String? _findDataError(Block block, Map<String, Object?> body) {
+    final data = body[_dataField];
+    if (data is! Map<String, Object?>) {
+      return null;
+    }
+    final blockType = registry.find(block.type);
+    if (blockType == null) {
+      return 'Block type "${block.type}" is not available on this server.';
+    }
+    return blockType.findDataError(data);
   }
 
   bool _isValidPosition(Object? position) {
