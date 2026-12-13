@@ -23,8 +23,29 @@ class ProjectRoutes {
 
   Router get router {
     final router = Router();
+    router.get('/projects', _listProjects);
+    router.get('/projects/<id>', _getProject);
     router.post('/projects', _createProject);
     return router;
+  }
+
+  Future<Response> _listProjects(Request request) async {
+    final projectsJson = <Map<String, Object?>>[];
+    for (final project in await repository.listProjects()) {
+      if (project.isDeleted) {
+        continue;
+      }
+      projectsJson.add(project.toJson());
+    }
+    return jsonResponse(HttpStatus.ok, projectsJson);
+  }
+
+  Future<Response> _getProject(Request request, String id) async {
+    final project = await _findActiveProject(id);
+    if (project == null) {
+      return _projectNotFound(id);
+    }
+    return jsonResponse(HttpStatus.ok, project.toJson());
   }
 
   Future<Response> _createProject(Request request) async {
@@ -53,5 +74,20 @@ class ProjectRoutes {
     );
     await repository.saveProject(project);
     return jsonResponse(HttpStatus.created, project.toJson());
+  }
+
+  Future<Project?> _findActiveProject(String id) async {
+    final project = await repository.findProject(id);
+    if (project == null) {
+      return null;
+    }
+    if (project.isDeleted) {
+      return null;
+    }
+    return project;
+  }
+
+  Response _projectNotFound(String id) {
+    return errorResponse(HttpStatus.notFound, 'Project "$id" does not exist.');
   }
 }

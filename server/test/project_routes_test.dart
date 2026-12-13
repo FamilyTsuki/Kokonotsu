@@ -90,4 +90,35 @@ void main() {
 
     expect(response.statusCode, HttpStatus.badRequest);
   });
+
+  test('lists created projects', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+    await send(handler, 'POST', '/projects', body: {'name': 'Site perso'});
+
+    final response = await send(handler, 'GET', '/projects');
+
+    expect(response.statusCode, HttpStatus.ok);
+    final projects = await readJson(response) as List;
+    expect(projects, hasLength(2));
+  });
+
+  test('returns a project by its id', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(handler, 'GET', '/projects/project-1');
+
+    expect(response.statusCode, HttpStatus.ok);
+    final project = await readJson(response) as Map;
+    expect(project['name'], 'Kokonotsu');
+  });
+
+  test('an unknown project returns 404', () async {
+    final handler = buildTestHandler();
+
+    final response = await send(handler, 'GET', '/projects/unknown');
+
+    expect(response.statusCode, HttpStatus.notFound);
+  });
 }
