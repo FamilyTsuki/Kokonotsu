@@ -4,6 +4,7 @@ import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 import 'commands/create_command.dart';
+import 'commands/milestone_command.dart';
 import 'commands/notify_command.dart';
 import 'commands/projects_command.dart';
 import 'commands/show_command.dart';
@@ -53,6 +54,7 @@ CommandRunner<void> _buildRunner(KokoContext context) {
   runner.addCommand(ShowCommand(context));
   runner.addCommand(CreateCommand(context));
   runner.addCommand(TaskCommand(context));
+  runner.addCommand(MilestoneCommand(context));
   runner.addCommand(NotifyCommand(context));
   return runner;
 }
