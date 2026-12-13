@@ -28,6 +28,7 @@ void main() {
     setUp(() async {
       pool = openDatabasePool(config!);
       await runMigrations(pool, migrations);
+      await pool.execute('DELETE FROM blocks');
       await pool.execute('DELETE FROM projects');
       repository = PostgresProjectRepository(pool);
     });
