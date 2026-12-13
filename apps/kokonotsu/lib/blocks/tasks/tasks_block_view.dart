@@ -2,8 +2,6 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../projects/progress_label.dart';
-
 const _padding = 16.0;
 
 /// Affichage d'un bloc tâches : cases à cocher et ajout de tâche.
