@@ -3,5 +3,6 @@ library;
 
 export 'src/action_exception.dart';
 export 'src/block_registry.dart';
+export 'src/milestone_actions.dart';
 export 'src/project_actions.dart';
 export 'src/project_details.dart';

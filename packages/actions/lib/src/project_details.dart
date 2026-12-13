@@ -32,3 +32,11 @@ class TaskChange {
   final Project project;
   final Task task;
 }
+
+/// Une étape qui vient d'être ajoutée ou modifiée.
+class MilestoneChange {
+  const MilestoneChange({required this.project, required this.milestone});
+
+  final Project project;
+  final Milestone milestone;
+}
