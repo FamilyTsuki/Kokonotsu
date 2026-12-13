@@ -171,4 +171,52 @@ void main() {
     expect(response.statusCode, HttpStatus.ok);
     expect(await readJson(response), hasLength(2));
   });
+
+  test('updates the data and the position of a block', () async {
+    final handler = await buildTestHandler();
+    await createCounter(handler);
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/blocks/block-1',
+      body: {
+        'data': {'count': 5},
+        'position': 3,
+      },
+    );
+
+    expect(response.statusCode, HttpStatus.ok);
+    final block = await readJson(response) as Map;
+    expect(block['data'], {'count': 5});
+    expect(block['position'], 3);
+  });
+
+  test('rejects data that is not an object', () async {
+    final handler = await buildTestHandler();
+    await createCounter(handler);
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/blocks/block-1',
+      body: {'data': 5},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+  });
+
+  test('rejects a negative position', () async {
+    final handler = await buildTestHandler();
+    await createCounter(handler);
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/blocks/block-1',
+      body: {'position': -1},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+  });
 }
