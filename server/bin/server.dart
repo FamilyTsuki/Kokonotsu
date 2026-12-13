@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
+import 'package:shelf_router/shelf_router.dart';
 
 const _portVariable = 'KOKONOTSU_PORT';
+const _passwordVariable = 'KOKONOTSU_PASSWORD';
 const _defaultPort = 8080;
 
 Future<void> main() async {
@@ -13,14 +15,39 @@ Future<void> main() async {
   );
   await runMigrations(pool, migrations);
 
-  final routes = ProjectRoutes(
-    repository: PostgresProjectRepository(pool),
+  final tokenRepository = PostgresAccessTokenRepository(pool);
+  final tokenIssuer = TokenIssuer(
+    repository: tokenRepository,
     generateId: generateUuidV4,
     now: currentUtcTime,
   );
+  final passwordCheck = await PasswordCheck.fromPassword(
+    readPassword(),
+    algorithm: recommendedPasswordAlgorithm,
+  );
+
+  final router = Router();
+  ProjectRoutes(
+    repository: PostgresProjectRepository(pool),
+    generateId: generateUuidV4,
+    now: currentUtcTime,
+  ).register(router);
+  AuthRoutes(
+    passwordCheck: passwordCheck,
+    tokenIssuer: tokenIssuer,
+    repository: tokenRepository,
+    now: currentUtcTime,
+  ).register(router);
+  TokenRoutes(
+    tokenIssuer: tokenIssuer,
+    repository: tokenRepository,
+    now: currentUtcTime,
+  ).register(router);
+
   final handler = const Pipeline()
       .addMiddleware(logRequests())
-      .addHandler(routes.router.call);
+      .addMiddleware(AccessTokenGuard(tokenRepository).call)
+      .addHandler(router.call);
 
   final server = await shelf_io.serve(
     handler,
@@ -32,6 +59,14 @@ Future<void> main() async {
 
 DateTime currentUtcTime() {
   return DateTime.now().toUtc();
+}
+
+String readPassword() {
+  final password = Platform.environment[_passwordVariable];
+  if (password == null || password.isEmpty) {
+    throw StateError('Environment variable $_passwordVariable is missing.');
+  }
+  return password;
 }
 
 int readPort() {
