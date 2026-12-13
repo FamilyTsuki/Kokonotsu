@@ -22,6 +22,7 @@ void main() {
         'add_task',
         'complete_task',
         'reopen_task',
+        'set_task_due',
         'notify',
       ]),
     );
@@ -31,8 +32,8 @@ void main() {
     final fakeServer = FakeServer();
     final projectId = fakeServer.addProject('Kokonotsu');
     fakeServer.addTasksBlock(projectId, [
-      {'id': '1', 'title': 'Serveur', 'done': true},
-      {'id': '2', 'title': 'MCP', 'done': false},
+      {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
+      {'id': '2', 'title': 'MCP', 'done': false, 'due': null},
     ]);
     final connection = await connectTo(fakeServer);
 
@@ -47,7 +48,7 @@ void main() {
     final fakeServer = FakeServer();
     final projectId = fakeServer.addProject('Kokonotsu');
     fakeServer.addTasksBlock(projectId, [
-      {'id': '1', 'title': 'Serveur', 'done': true},
+      {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
     ]);
     final connection = await connectTo(fakeServer);
 
@@ -60,7 +61,7 @@ void main() {
       'name': 'Kokonotsu',
       'progress_percent': 100,
       'tasks': [
-        {'id': '1', 'title': 'Serveur', 'done': true},
+        {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
       ],
     });
   });
