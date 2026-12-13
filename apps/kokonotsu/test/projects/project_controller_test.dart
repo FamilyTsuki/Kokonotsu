@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/projects/project_controller.dart';
+import 'package:kokonotsu_client/testing.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import '../support/fake_server.dart';
 import '../support/test_app.dart';
 
 Future<ProjectController> buildController(
