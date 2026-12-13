@@ -1,0 +1,22 @@
+name: kokonotsu_mcp
+description: Serveur MCP de Kokonotsu, pour qu'une IA suive et mette à jour les projets.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+executables:
+  kokonotsu_mcp:
+
+dependencies:
+  dart_mcp: ^0.5.2
+  http: ^1.7.0
+  kokonotsu_actions: any
+  kokonotsu_client: any
+  kokonotsu_tasks_block: any
+
+dev_dependencies:
+  lints: ^6.0.0
+  stream_channel: ^2.1.4
+  test: ^1.25.6
