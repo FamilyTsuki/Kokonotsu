@@ -1,4 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 const _percentFactor = 100;
@@ -24,11 +26,16 @@ Map<String, Object?> projectDetailsJson(ProjectDetails details) {
   for (final task in details.tasks) {
     tasks.add(taskJson(task));
   }
+  final milestones = <Map<String, Object?>>[];
+  for (final milestone in details.milestones) {
+    milestones.add(milestoneJson(milestone));
+  }
   return {
     'id': details.project.id,
     'name': details.project.name,
     'progress_percent': progressPercent(details.progress),
     'tasks': tasks,
+    'milestones': milestones,
   };
 }
 
@@ -37,7 +44,7 @@ Map<String, Object?> taskJson(Task task) {
     'id': task.id,
     'title': task.title,
     'done': task.done,
-    'due': _dueText(task),
+    'due': _dateText(task.due),
   };
 }
 
@@ -45,10 +52,18 @@ Map<String, Object?> taskChangeJson(TaskChange change) {
   return {'project': change.project.name, 'task': taskJson(change.task)};
 }
 
-String? _dueText(Task task) {
-  final due = task.due;
-  if (due == null) {
+Map<String, Object?> milestoneJson(Milestone milestone) {
+  return {
+    'id': milestone.id,
+    'title': milestone.title,
+    'reached': milestone.reached,
+    'target': _dateText(milestone.target),
+  };
+}
+
+String? _dateText(DueDate? date) {
+  if (date == null) {
     return null;
   }
-  return due.toIso();
+  return date.toIso();
 }
