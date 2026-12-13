@@ -66,7 +66,7 @@ Un type de bloc est un paquet Dart dans `packages/blocks/`. Il implémente l'int
 
 Au démarrage, l'application et le serveur enregistrent les blocs disponibles dans un registre. Ajouter un bloc revient à créer un paquet et à l'enregistrer : le cœur ne change pas.
 
-Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
+Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. Ce qu'ils ont en commun, comme les dates sans heure (`DueDate`), se trouve dans `packages/core/`, pour qu'un bloc ne dépende jamais d'un autre. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
 
 L'application propose d'ajouter tous les types du registre. Pour qu'un nouveau type s'affiche, il suffit de brancher sa vue dans `apps/kokonotsu/lib/blocks/block_body.dart` ; le cadre commun (nom, avancement, retrait) est fourni par `BlockFrame`.
 
