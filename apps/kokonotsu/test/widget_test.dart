@@ -67,4 +67,18 @@ void main() {
 
     expect(find.text('Tâches · 100 %'), findsOneWidget);
   });
+
+  testWidgets('follows the dark mode of the system', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    final session = buildSignedInSession(FakeServer());
+
+    await tester.pumpWidget(
+      KokonotsuApp(session: session, registry: buildRegistry()),
+    );
+    await tester.pumpAndSettle();
+
+    final context = tester.element(find.byType(Scaffold).first);
+    expect(Theme.of(context).brightness, Brightness.dark);
+  });
 }
