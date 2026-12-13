@@ -49,6 +49,11 @@ class AuthTestServer {
       repository: repository,
       now: fixedNow,
     ).register(router);
+    TokenRoutes(
+      tokenIssuer: issuer,
+      repository: repository,
+      now: fixedNow,
+    ).register(router);
 
     final handler = const Pipeline()
         .addMiddleware(AccessTokenGuard(repository).call)

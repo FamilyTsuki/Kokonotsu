@@ -23,3 +23,4 @@ export 'src/auth/postgres_access_token_repository.dart';
 export 'src/auth/token_issuer.dart';
 export 'src/auth/access_token_guard.dart';
 export 'src/auth/auth_routes.dart';
+export 'src/auth/token_routes.dart';
