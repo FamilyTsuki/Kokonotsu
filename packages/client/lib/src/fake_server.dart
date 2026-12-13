@@ -70,6 +70,10 @@ class FakeServer {
       final id = addTasksBlock(segments[1], []);
       return _json(_findBlock(id), 201);
     }
+    if (request.method == 'DELETE' && segments.first == 'blocks') {
+      _removeBlock(segments[1]);
+      return http.Response('', 204);
+    }
     if (request.method == 'PATCH') {
       final block = _findBlock(segments[1]);
       final body = jsonDecode(request.body) as Map;
@@ -79,12 +83,29 @@ class FakeServer {
     return _json({'error': 'Not found.'}, 404);
   }
 
+  void _removeBlock(String id) {
+    for (final blocks in blocksByProject.values) {
+      blocks.remove(_findBlockIn(blocks, id));
+    }
+  }
+
+  Map<String, Object?>? _findBlockIn(
+    List<Map<String, Object?>> blocks,
+    String id,
+  ) {
+    for (final block in blocks) {
+      if (block['id'] == id) {
+        return block;
+      }
+    }
+    return null;
+  }
+
   Map<String, Object?> _findBlock(String id) {
     for (final blocks in blocksByProject.values) {
-      for (final block in blocks) {
-        if (block['id'] == id) {
-          return block;
-        }
+      final block = _findBlockIn(blocks, id);
+      if (block != null) {
+        return block;
       }
     }
     throw StateError('Unknown block $id');
