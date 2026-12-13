@@ -43,4 +43,17 @@ const migrations = [
       CREATE INDEX blocks_project_id_index ON blocks (project_id);
     ''',
   ),
+  Migration(
+    version: 4,
+    sql: '''
+      CREATE TABLE sent_reminders (
+        block_id text NOT NULL,
+        task_id text NOT NULL,
+        due_date text NOT NULL,
+        kind text NOT NULL,
+        sent_at timestamptz NOT NULL,
+        PRIMARY KEY (block_id, task_id, due_date, kind)
+      )
+    ''',
+  ),
 ];
