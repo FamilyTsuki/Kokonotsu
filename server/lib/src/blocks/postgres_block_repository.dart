@@ -11,9 +11,12 @@ const _schemaVersionColumn = 'schema_version';
 const _dataColumn = 'data';
 const _updatedAtColumn = 'updated_at';
 const _deletedAtColumn = 'deleted_at';
+const _positionUpdatedAtColumn = 'position_updated_at';
+const _dataUpdatedAtColumn = 'data_updated_at';
 
 const _selectColumns = '''
-  SELECT id, project_id, type, position, schema_version, data, updated_at, deleted_at
+  SELECT id, project_id, type, position, schema_version, data, updated_at,
+    deleted_at, position_updated_at, data_updated_at
   FROM blocks
 ''';
 const _selectBlockById = '$_selectColumns WHERE id = @id';
@@ -24,14 +27,19 @@ const _selectActiveBlocks =
   ORDER BY position
 ''';
 const _upsertBlock = '''
-  INSERT INTO blocks (id, project_id, type, position, schema_version, data, updated_at, deleted_at)
-  VALUES (@id, @project_id, @type, @position, @schema_version, @data, @updated_at, @deleted_at)
+  INSERT INTO blocks (id, project_id, type, position, schema_version, data,
+    updated_at, deleted_at, position_updated_at, data_updated_at)
+  VALUES (@id, @project_id, @type, @position, @schema_version, @data,
+    @updated_at, @deleted_at, @position_updated_at, @data_updated_at)
   ON CONFLICT (id) DO UPDATE SET
     position = EXCLUDED.position,
     schema_version = EXCLUDED.schema_version,
     data = EXCLUDED.data,
     updated_at = EXCLUDED.updated_at,
-    deleted_at = EXCLUDED.deleted_at
+    deleted_at = EXCLUDED.deleted_at,
+    position_updated_at = EXCLUDED.position_updated_at,
+    data_updated_at = EXCLUDED.data_updated_at,
+    change_number = nextval('change_numbers')
 ''';
 
 /// Stockage des blocs dans PostgreSQL.
@@ -78,6 +86,11 @@ class PostgresBlockRepository implements BlockRepository {
         _dataColumn: TypedValue(Type.jsonb, block.data),
         _updatedAtColumn: TypedValue(Type.timestampTz, block.updatedAt),
         _deletedAtColumn: TypedValue(Type.timestampTz, block.deletedAt),
+        _positionUpdatedAtColumn: TypedValue(
+          Type.timestampTz,
+          block.positionUpdatedAt,
+        ),
+        _dataUpdatedAtColumn: TypedValue(Type.timestampTz, block.dataUpdatedAt),
       },
     );
   }
@@ -93,6 +106,8 @@ class PostgresBlockRepository implements BlockRepository {
       data: Map<String, Object?>.from(columns[_dataColumn] as Map),
       updatedAt: columns[_updatedAtColumn] as DateTime,
       deletedAt: columns[_deletedAtColumn] as DateTime?,
+      positionUpdatedAt: columns[_positionUpdatedAtColumn] as DateTime,
+      dataUpdatedAt: columns[_dataUpdatedAtColumn] as DateTime,
     );
   }
 }
