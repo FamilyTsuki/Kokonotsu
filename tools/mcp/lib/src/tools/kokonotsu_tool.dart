@@ -1,0 +1,65 @@
+import 'dart:convert';
+
+import 'package:dart_mcp/server.dart';
+import 'package:http/http.dart' as http;
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
+
+/// Ce que fait un outil : à partir des arguments, un résultat à encoder en JSON.
+typedef ToolAction = Future<Object?> Function(ToolArguments arguments);
+
+/// Argument manquant ou mal formé.
+class ToolArgumentException implements Exception {
+  const ToolArgumentException(this.message);
+
+  final String message;
+}
+
+/// Arguments reçus par un outil.
+class ToolArguments {
+  const ToolArguments(this._values);
+
+  final Map<String, Object?> _values;
+
+  String readString(String name) {
+    final value = _values[name];
+    if (value is! String || value.isEmpty) {
+      throw ToolArgumentException('Argument "$name" manquant.');
+    }
+    return value;
+  }
+}
+
+/// Un outil MCP : sa description pour l'IA et l'action qu'il lance.
+class KokonotsuTool {
+  const KokonotsuTool({required this.definition, required this.action});
+
+  final Tool definition;
+  final ToolAction action;
+
+  /// Lance l'action et renvoie son résultat en JSON, ou l'erreur en texte.
+  Future<CallToolResult> call(CallToolRequest request) async {
+    var values = <String, Object?>{};
+    final receivedValues = request.arguments;
+    if (receivedValues != null) {
+      values = receivedValues;
+    }
+
+    try {
+      final result = await action(ToolArguments(values));
+      return CallToolResult(content: [TextContent(text: jsonEncode(result))]);
+    } on ToolArgumentException catch (error) {
+      return _errorResult(error.message);
+    } on ActionException catch (error) {
+      return _errorResult(error.message);
+    } on ApiException catch (error) {
+      return _errorResult('Erreur du serveur : ${error.message}');
+    } on http.ClientException catch (error) {
+      return _errorResult('Serveur injoignable : ${error.message}');
+    }
+  }
+
+  CallToolResult _errorResult(String message) {
+    return CallToolResult(content: [TextContent(text: message)], isError: true);
+  }
+}

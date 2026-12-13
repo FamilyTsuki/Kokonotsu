@@ -159,6 +159,24 @@ dart pub global activate --source path tools/cli
 
 Un projet se désigne par son id ou par son nom, sans tenir compte des majuscules.
 
+## Brancher une IA avec MCP
+
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task` et `reopen_task`.
+
+Il se lance en local et parle par stdio. Le compiler une fois :
+
+```sh
+dart compile exe tools/mcp/bin/kokonotsu_mcp.dart -o ~/.local/bin/kokonotsu_mcp
+```
+
+Puis l'ajouter à Claude Code, avec un token d'API dédié :
+
+```sh
+claude mcp add kokonotsu -e KOKONOTSU_TOKEN=koko_... -- ~/.local/bin/kokonotsu_mcp
+```
+
+Comme pour la CLI, `KOKONOTSU_SERVER_URL` change l'adresse du serveur.
+
 ## Tests
 
 ```sh
@@ -166,7 +184,9 @@ set -a; . ./.env; set +a
 dart test packages/core
 dart test packages/blocks/tasks
 dart test packages/client
+dart test packages/actions
 dart test tools/cli
+dart test tools/mcp
 (cd server && dart test)
 (cd apps/kokonotsu && flutter test)
 ```

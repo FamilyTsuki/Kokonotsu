@@ -1,20 +1,21 @@
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_cli/kokonotsu_cli.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 Future<void> main(List<String> arguments) async {
   final httpClient = http.Client();
 
-  ApiClient connect() {
-    final config = CliConfig.fromEnvironment(Platform.environment);
+  ProjectActions connect() {
+    final config = ClientConfig.fromEnvironment(Platform.environment);
     final apiClient = ApiClient(
       baseUrl: config.serverUrl,
       httpClient: httpClient,
     );
     apiClient.token = config.token;
-    return apiClient;
+    return ProjectActions(apiClient: apiClient, registry: buildBlockRegistry());
   }
 
   exitCode = await runKoko(

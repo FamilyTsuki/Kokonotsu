@@ -1,8 +1,5 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
-import '../project_lookup.dart';
-import '../tasks_block_lookup.dart';
 import 'koko_command.dart';
 
 const _doneMark = '[x]';
@@ -29,26 +26,17 @@ class ShowCommand extends KokoCommand {
 
   @override
   Future<void> run() async {
-    final apiClient = context.connect();
-    final project = await findProject(apiClient, readArgument(0, 'projet'));
-    final blocks = await apiClient.listBlocks(project.id);
-    final progress = computeProjectProgress(blocks, context.registry);
-    context.output.writeln('${project.name} : ${formatProgress(progress)}');
+    final details = await context.connect().getProject(
+      readArgument(0, 'projet'),
+    );
+    final progressLabel = formatProgress(details.progress);
+    context.output.writeln('${details.project.name} : $progressLabel');
 
-    final tasksBlock = findTasksBlock(blocks);
-    if (tasksBlock == null) {
+    if (details.tasks.isEmpty) {
       context.output.writeln('Aucune tâche.');
       return;
     }
-    _writeTasks(TaskList.fromData(tasksBlock.data));
-  }
-
-  void _writeTasks(TaskList taskList) {
-    if (taskList.tasks.isEmpty) {
-      context.output.writeln('Aucune tâche.');
-      return;
-    }
-    for (final task in taskList.tasks) {
+    for (final task in details.tasks) {
       var mark = _todoMark;
       if (task.done) {
         mark = _doneMark;
