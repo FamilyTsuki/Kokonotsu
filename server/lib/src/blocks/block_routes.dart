@@ -9,6 +9,8 @@ import '../project_repository.dart';
 import 'block_repository.dart';
 
 const _typeField = 'type';
+const _dataField = 'data';
+const _positionField = 'position';
 
 /// Routes de l'API pour les blocs d'un projet.
 class BlockRoutes {
@@ -29,6 +31,7 @@ class BlockRoutes {
   void register(Router router) {
     router.get('/projects/<projectId>/blocks', _listBlocks);
     router.post('/projects/<projectId>/blocks', _createBlock);
+    router.patch('/blocks/<id>', _updateBlock);
   }
 
   Future<Response> _listBlocks(Request request, String projectId) async {
@@ -89,12 +92,89 @@ class BlockRoutes {
     );
   }
 
+  Future<Response> _updateBlock(Request request, String id) async {
+    final block = await _findActiveBlock(id);
+    if (block == null) {
+      return _blockNotFound(id);
+    }
+
+    final body = await readJsonObject(request);
+    if (body == null) {
+      return _bodyMustBeObject();
+    }
+
+    final validationError = _validateUpdate(body);
+    if (validationError != null) {
+      return validationError;
+    }
+
+    final updatedBlock = _applyUpdate(block, body, now());
+    await blockRepository.saveBlock(updatedBlock);
+    return jsonResponse(HttpStatus.ok, updatedBlock.toJson());
+  }
+
+  Response? _validateUpdate(Map<String, Object?> body) {
+    final data = body[_dataField];
+    if (body.containsKey(_dataField) && data is! Map<String, Object?>) {
+      return errorResponse(
+        HttpStatus.badRequest,
+        'Field "$_dataField" must be a JSON object.',
+      );
+    }
+
+    final position = body[_positionField];
+    if (body.containsKey(_positionField) && !_isValidPosition(position)) {
+      return errorResponse(
+        HttpStatus.badRequest,
+        'Field "$_positionField" must be a positive integer.',
+      );
+    }
+    return null;
+  }
+
+  bool _isValidPosition(Object? position) {
+    if (position is! int) {
+      return false;
+    }
+    return position >= 0;
+  }
+
+  Block _applyUpdate(
+    Block block,
+    Map<String, Object?> body,
+    DateTime changedAt,
+  ) {
+    var updatedBlock = block;
+
+    final data = body[_dataField];
+    if (data is Map<String, Object?>) {
+      updatedBlock = updatedBlock.withData(data, changedAt);
+    }
+
+    final position = body[_positionField];
+    if (position is int) {
+      updatedBlock = updatedBlock.withPosition(position, changedAt);
+    }
+    return updatedBlock;
+  }
+
   Future<bool> _isActiveProject(String projectId) async {
     final project = await projectRepository.findProject(projectId);
     if (project == null) {
       return false;
     }
     return !project.isDeleted;
+  }
+
+  Future<Block?> _findActiveBlock(String id) async {
+    final block = await blockRepository.findBlock(id);
+    if (block == null) {
+      return null;
+    }
+    if (block.isDeleted) {
+      return null;
+    }
+    return block;
   }
 
   Response _bodyMustBeObject() {
@@ -109,5 +189,9 @@ class BlockRoutes {
       HttpStatus.notFound,
       'Project "$projectId" does not exist.',
     );
+  }
+
+  Response _blockNotFound(String id) {
+    return errorResponse(HttpStatus.notFound, 'Block "$id" does not exist.');
   }
 }
