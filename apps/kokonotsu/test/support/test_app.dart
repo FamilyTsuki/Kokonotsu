@@ -1,15 +1,13 @@
 import 'package:kokonotsu/api/api_client.dart';
 import 'package:kokonotsu/auth/session.dart';
+import 'package:kokonotsu/config.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'fake_server.dart';
 import 'memory_token_store.dart';
 
 BlockRegistry buildRegistry() {
-  final registry = BlockRegistry();
-  registry.register(const TasksBlockType());
-  return registry;
+  return buildBlockRegistry();
 }
 
 Session buildSignedInSession(FakeServer server) {

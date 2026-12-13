@@ -1,0 +1,24 @@
+import 'package:flutter/foundation.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
+
+/// Adresse du serveur, changeable avec `--dart-define=KOKONOTSU_SERVER_URL=...`.
+const serverUrl = String.fromEnvironment(
+  'KOKONOTSU_SERVER_URL',
+  defaultValue: 'http://localhost:8080',
+);
+
+/// Types de blocs que l'app sait lire.
+BlockRegistry buildBlockRegistry() {
+  final registry = BlockRegistry();
+  registry.register(const TasksBlockType());
+  return registry;
+}
+
+/// Le widget d'écran d'accueil n'existe que sur Android.
+bool get supportsHomeWidget {
+  if (kIsWeb) {
+    return false;
+  }
+  return defaultTargetPlatform == TargetPlatform.android;
+}
