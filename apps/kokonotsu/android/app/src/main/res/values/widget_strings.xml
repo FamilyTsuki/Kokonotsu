@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Avancement d\'un projet Kokonotsu</string>
+    <string name="widget_choose_project">Choisir un projet</string>
+    <string name="widget_no_project_chosen">Aucun projet choisi</string>
+    <string name="widget_project_missing">Projet introuvable</string>
+    <string name="widget_open_app_first">Ouvre d\'abord Kokonotsu pour charger tes projets.</string>
+    <string name="widget_progress_with_tasks">%1$s · %2$d/%3$d tâches</string>
+    <string name="widget_progress_without_tasks">%1$s · aucune tâche</string>
+    <string name="widget_updated_at">Mis à jour à %1$s</string>
+    <string name="widget_no_progress">—</string>
+</resources>
