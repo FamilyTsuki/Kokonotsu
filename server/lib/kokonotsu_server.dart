@@ -10,3 +10,4 @@ export 'src/database/database_config.dart';
 export 'src/database/database_pool.dart';
 export 'src/database/migration.dart';
 export 'src/database/migration_runner.dart';
+export 'src/database/migrations.dart';
