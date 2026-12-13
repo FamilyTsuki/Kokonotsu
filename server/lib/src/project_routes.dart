@@ -26,6 +26,7 @@ class ProjectRoutes {
     router.get('/projects', _listProjects);
     router.get('/projects/<id>', _getProject);
     router.post('/projects', _createProject);
+    router.delete('/projects/<id>', _deleteProject);
     return router;
   }
 
@@ -74,6 +75,24 @@ class ProjectRoutes {
     );
     await repository.saveProject(project);
     return jsonResponse(HttpStatus.created, project.toJson());
+  }
+
+  Future<Response> _deleteProject(Request request, String id) async {
+    final project = await _findActiveProject(id);
+    if (project == null) {
+      return _projectNotFound(id);
+    }
+
+    final deletedAt = now();
+    final deletedProject = Project(
+      id: project.id,
+      name: project.name,
+      createdAt: project.createdAt,
+      updatedAt: deletedAt,
+      deletedAt: deletedAt,
+    );
+    await repository.saveProject(deletedProject);
+    return Response(HttpStatus.noContent);
   }
 
   Future<Project?> _findActiveProject(String id) async {

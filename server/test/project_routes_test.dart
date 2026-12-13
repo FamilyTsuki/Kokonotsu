@@ -121,4 +121,17 @@ void main() {
 
     expect(response.statusCode, HttpStatus.notFound);
   });
+
+  test('a deleted project is no longer listed nor found', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final deleteResponse = await send(handler, 'DELETE', '/projects/project-1');
+    final listResponse = await send(handler, 'GET', '/projects');
+    final getResponse = await send(handler, 'GET', '/projects/project-1');
+
+    expect(deleteResponse.statusCode, HttpStatus.noContent);
+    expect(await readJson(listResponse), isEmpty);
+    expect(getResponse.statusCode, HttpStatus.notFound);
+  });
 }
