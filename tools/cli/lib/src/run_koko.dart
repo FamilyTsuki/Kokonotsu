@@ -5,7 +5,9 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'cli_exception.dart';
+import 'commands/create_command.dart';
 import 'commands/projects_command.dart';
+import 'commands/show_command.dart';
 import 'koko_context.dart';
 
 const successExitCode = 0;
@@ -50,6 +52,8 @@ CommandRunner<void> _buildRunner(KokoContext context) {
     'Suivre l\'avancement des projets Kokonotsu.',
   );
   runner.addCommand(ProjectsCommand(context));
+  runner.addCommand(ShowCommand(context));
+  runner.addCommand(CreateCommand(context));
   return runner;
 }
 
