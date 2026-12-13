@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 10 / 35 (29 %)
+Avancement : 11 / 35 (31 %)
 
 ## Mise en place
 
@@ -18,7 +18,7 @@ Avancement : 10 / 35 (29 %)
 - [x] Authentification par mot de passe
 - [x] Tokens d'API pour l'IA et les scripts
 - [x] API REST : projets
-- [ ] API REST : blocs
+- [x] API REST : blocs
 - [ ] API REST : mise à jour de l'avancement
 - [ ] Webhooks entrants
 
