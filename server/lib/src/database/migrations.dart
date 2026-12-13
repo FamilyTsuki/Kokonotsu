@@ -56,4 +56,26 @@ const migrations = [
       )
     ''',
   ),
+  Migration(
+    version: 5,
+    sql: '''
+      CREATE SEQUENCE change_numbers;
+
+      ALTER TABLE projects ADD COLUMN name_updated_at timestamptz;
+      UPDATE projects SET name_updated_at = updated_at;
+      ALTER TABLE projects ALTER COLUMN name_updated_at SET NOT NULL;
+      ALTER TABLE projects
+        ADD COLUMN change_number bigint NOT NULL DEFAULT nextval('change_numbers');
+      CREATE INDEX projects_change_number_index ON projects (change_number);
+
+      ALTER TABLE blocks ADD COLUMN position_updated_at timestamptz;
+      ALTER TABLE blocks ADD COLUMN data_updated_at timestamptz;
+      UPDATE blocks SET position_updated_at = updated_at, data_updated_at = updated_at;
+      ALTER TABLE blocks ALTER COLUMN position_updated_at SET NOT NULL;
+      ALTER TABLE blocks ALTER COLUMN data_updated_at SET NOT NULL;
+      ALTER TABLE blocks
+        ADD COLUMN change_number bigint NOT NULL DEFAULT nextval('change_numbers');
+      CREATE INDEX blocks_change_number_index ON blocks (change_number);
+    ''',
+  ),
 ];

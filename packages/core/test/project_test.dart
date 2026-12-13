@@ -36,4 +36,28 @@ void main() {
     expect(restored.isDeleted, isTrue);
     expect(restored.deletedAt, updatedAt);
   });
+
+  test('keeps the date of the name through json', () {
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      nameUpdatedAt: createdAt,
+    );
+
+    expect(Project.fromJson(project.toJson()).nameUpdatedAt, createdAt);
+  });
+
+  test('a project without name date uses its modification date', () {
+    final json = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    ).toJson();
+    json.remove('name_updated_at');
+
+    expect(Project.fromJson(json).nameUpdatedAt, updatedAt);
+  });
 }

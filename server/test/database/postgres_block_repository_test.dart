@@ -47,6 +47,31 @@ void main() {
       expect(block?.updatedAt, blockUpdatedAt);
     });
 
+    test('keeps the date of each field', () async {
+      final block = buildBlock('block-1', 'project-1', 0);
+      final movedAt = DateTime.utc(2026, 12, 5);
+      await repository.saveBlock(block.withPosition(1, movedAt));
+
+      final saved = await repository.findBlock('block-1');
+
+      expect(saved?.positionUpdatedAt, movedAt);
+      expect(saved?.dataUpdatedAt, blockUpdatedAt);
+    });
+
+    test('lists the blocks changed after a number', () async {
+      await repository.saveBlock(buildBlock('block-1', 'project-1', 0));
+      final before = await repository.listBlocksChangedSince(0);
+      await repository.saveBlock(
+        buildBlock('block-1', 'project-1', 0).delete(blockUpdatedAt),
+      );
+
+      final changes = await repository.listBlocksChangedSince(
+        before.lastChangeNumber,
+      );
+
+      expect(changes.items.single.isDeleted, isTrue);
+    });
+
     test('saving a block again replaces its data', () async {
       final block = buildBlock('block-1', 'project-1', 0);
       await repository.saveBlock(block);

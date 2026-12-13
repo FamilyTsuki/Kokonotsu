@@ -1,10 +1,16 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
+import '../sync/changes.dart';
+import '../sync/in_memory_changes.dart';
 import 'block_repository.dart';
 
 /// Stockage des blocs en mémoire, pour les tests.
 class InMemoryBlockRepository implements BlockRepository {
+  InMemoryBlockRepository({ChangeCounter? changeCounter})
+    : _changes = InMemoryChanges(changeCounter ?? ChangeCounter());
+
   final Map<String, Block> _blocksById = {};
+  final InMemoryChanges _changes;
 
   @override
   Future<Block?> findBlock(String id) async {
@@ -29,6 +35,16 @@ class InMemoryBlockRepository implements BlockRepository {
   @override
   Future<void> saveBlock(Block block) async {
     _blocksById[block.id] = block;
+    _changes.recordChange(block.id);
+  }
+
+  @override
+  Future<Changes<Block>> listBlocksChangedSince(int changeNumber) async {
+    final blocks = <Block>[];
+    for (final id in _changes.idsChangedSince(changeNumber)) {
+      blocks.add(_blocksById[id]!);
+    }
+    return Changes(blocks, _changes.lastNumberSince(changeNumber));
   }
 }
 
