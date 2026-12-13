@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kokonotsu/api/api_client.dart';
 import 'package:kokonotsu/auth/session.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 import '../support/memory_token_store.dart';
 

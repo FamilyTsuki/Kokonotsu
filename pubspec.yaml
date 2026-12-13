@@ -8,4 +8,5 @@ workspace:
   - apps/kokonotsu
   - packages/core
   - packages/blocks/tasks
+  - packages/client
   - server

@@ -1,6 +1,6 @@
-import 'package:kokonotsu/api/api_client.dart';
 import 'package:kokonotsu/auth/session.dart';
 import 'package:kokonotsu/config.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 import 'fake_server.dart';

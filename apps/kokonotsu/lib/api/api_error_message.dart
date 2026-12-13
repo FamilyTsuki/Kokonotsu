@@ -1,6 +1,5 @@
 import 'package:http/http.dart' as http;
-
-import 'api_exception.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 const _unreachableServerMessage = 'Serveur injoignable.';
 
