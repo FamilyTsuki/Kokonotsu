@@ -8,7 +8,7 @@ Future<void> main(List<String> arguments) async {
   final httpClient = http.Client();
 
   ApiClient connect() {
-    final config = CliConfig.fromEnvironment(Platform.environment);
+    final config = ClientConfig.fromEnvironment(Platform.environment);
     final apiClient = ApiClient(
       baseUrl: config.serverUrl,
       httpClient: httpClient,
