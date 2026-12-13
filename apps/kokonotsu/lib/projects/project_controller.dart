@@ -30,6 +30,15 @@ class ProjectController extends ApiController {
     await runApiCall(addThenLoad);
   }
 
+  Future<void> removeBlock(Block block) async {
+    Future<void> removeThenLoad() async {
+      await apiClient.deleteBlock(block.id);
+      await _loadBlocks();
+    }
+
+    await runApiCall(removeThenLoad);
+  }
+
   Future<void> updateBlockData(Block block, Map<String, Object?> data) async {
     Future<void> update() async {
       final updatedBlock = await apiClient.updateBlockData(block.id, data);
