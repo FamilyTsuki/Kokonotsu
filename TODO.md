@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 8 / 35 (23 %)
+Avancement : 10 / 35 (29 %)
 
 ## Mise en place
 
@@ -15,8 +15,8 @@ Avancement : 8 / 35 (23 %)
 ## Serveur
 
 - [x] Connexion à PostgreSQL et migrations
-- [ ] Authentification par mot de passe
-- [ ] Tokens d'API pour l'IA et les scripts
+- [x] Authentification par mot de passe
+- [x] Tokens d'API pour l'IA et les scripts
 - [x] API REST : projets
 - [ ] API REST : blocs
 - [ ] API REST : mise à jour de l'avancement
