@@ -6,6 +6,7 @@ import 'auth/session.dart';
 import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
 import 'theme.dart';
+import 'widget/widget_publisher.dart';
 
 /// Racine de l'app : connexion, puis liste des projets.
 class KokonotsuApp extends StatefulWidget {
@@ -13,10 +14,12 @@ class KokonotsuApp extends StatefulWidget {
     super.key,
     required this.session,
     required this.registry,
+    required this.widgetPublisher,
   });
 
   final Session session;
   final BlockRegistry registry;
+  final WidgetPublisher widgetPublisher;
 
   @override
   State<KokonotsuApp> createState() {
@@ -33,6 +36,7 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
     _projectsController = ProjectsController(
       apiClient: widget.session.apiClient,
       registry: widget.registry,
+      widgetPublisher: widget.widgetPublisher,
       session: widget.session,
     );
     widget.session.restore();

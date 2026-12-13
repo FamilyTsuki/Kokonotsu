@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
@@ -14,3 +15,10 @@ BlockRegistry buildBlockRegistry() {
   return registry;
 }
 
+/// Le widget d'écran d'accueil n'existe que sur Android.
+bool get supportsHomeWidget {
+  if (kIsWeb) {
+    return false;
+  }
+  return defaultTargetPlatform == TargetPlatform.android;
+}

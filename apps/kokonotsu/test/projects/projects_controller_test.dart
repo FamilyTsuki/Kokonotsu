@@ -1,17 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/projects/progress_label.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
+import 'package:kokonotsu/widget/widget_project.dart';
+import 'package:kokonotsu/widget/widget_publisher.dart';
 
 import '../support/fake_server.dart';
 import '../support/test_app.dart';
 
-ProjectsController buildController(FakeServer server) {
+ProjectsController buildController(
+  FakeServer server, {
+  WidgetPublisher publisher = const NoWidgetPublisher(),
+}) {
   final session = buildSignedInSession(server);
   return ProjectsController(
     apiClient: session.apiClient,
     registry: buildRegistry(),
+    widgetPublisher: publisher,
     session: session,
   );
+}
+
+class RecordingPublisher implements WidgetPublisher {
+  List<WidgetProject> published = [];
+
+  @override
+  Future<void> publish(List<WidgetProject> projects) async {
+    published = projects;
+  }
 }
 
 void main() {
@@ -53,5 +68,20 @@ void main() {
   test('formats progress as a percentage', () {
     expect(formatProgress(0.425), '43 %');
     expect(formatProgress(null), '—');
+  });
+
+  test('loading projects sends them to the widget', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'Serveur', 'done': true},
+    ]);
+    final publisher = RecordingPublisher();
+    final controller = buildController(server, publisher: publisher);
+
+    await controller.load();
+
+    expect(publisher.published.single.name, 'Kokonotsu');
+    expect(publisher.published.single.tasksDone, 1);
   });
 }
