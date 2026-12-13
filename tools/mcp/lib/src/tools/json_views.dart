@@ -61,6 +61,13 @@ Map<String, Object?> milestoneJson(Milestone milestone) {
   };
 }
 
+Map<String, Object?> milestoneChangeJson(MilestoneChange change) {
+  return {
+    'project': change.project.name,
+    'milestone': milestoneJson(change.milestone),
+  };
+}
+
 String? _dateText(DueDate? date) {
   if (date == null) {
     return null;

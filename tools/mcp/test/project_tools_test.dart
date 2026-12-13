@@ -23,6 +23,10 @@ void main() {
         'complete_task',
         'reopen_task',
         'set_task_due',
+        'add_milestone',
+        'reach_milestone',
+        'reopen_milestone',
+        'set_milestone_target',
         'notify',
       ]),
     );
