@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 27 / 38 (71 %)
+Avancement : 28 / 38 (74 %)
 
 ## Mise en place
 
@@ -36,7 +36,7 @@ Avancement : 27 / 38 (71 %)
 
 ## Hors ligne et synchronisation
 
-- [ ] Base locale sur l'appareil
+- [x] Base locale sur l'appareil
 - [ ] Synchronisation avec le serveur
 - [x] Gestion des conflits
 
