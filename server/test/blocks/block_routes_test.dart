@@ -33,6 +33,14 @@ class CounterBlockType implements BlockType {
   }
 
   @override
+  String? findDataError(Map<String, Object?> data) {
+    if (data['count'] is! int) {
+      return 'Field "count" must be an integer.';
+    }
+    return null;
+  }
+
+  @override
   double? computeProgress(Map<String, Object?> data) {
     return null;
   }
@@ -204,6 +212,24 @@ void main() {
     );
 
     expect(response.statusCode, HttpStatus.badRequest);
+  });
+
+  test('rejects data refused by the block type', () async {
+    final handler = await buildTestHandler();
+    await createCounter(handler);
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/blocks/block-1',
+      body: {
+        'data': {'count': 'five'},
+      },
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+    final body = await readJson(response) as Map;
+    expect(body['error'], 'Field "count" must be an integer.');
   });
 
   test('rejects a negative position', () async {
