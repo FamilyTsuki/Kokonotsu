@@ -63,7 +63,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       return;
     }
     await widget.controller.addTask(overview.project.id, title);
-    _confirmQuickAdd('Tâche ajoutée à « ${overview.project.name} »');
+    _showMessage('Tâche ajoutée à « ${overview.project.name} »');
   }
 
   Future<void> _writeNote(ProjectOverview overview) async {
@@ -72,10 +72,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       return;
     }
     await widget.controller.writeJournalEntry(overview.project.id, draft);
-    _confirmQuickAdd('Note ajoutée à « ${overview.project.name} »');
+    _showMessage('Note ajoutée à « ${overview.project.name} »');
   }
 
-  void _confirmQuickAdd(String message) {
+  void _showMessage(String message) {
     if (!mounted) {
       return;
     }
