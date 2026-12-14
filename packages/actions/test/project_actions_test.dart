@@ -46,6 +46,31 @@ void main() {
     expect(details.progress, 0.5);
   });
 
+  test('gives the journal of a project, newest entries first', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addJournalBlock(projectId, [
+      {
+        'id': '1',
+        'title': 'Début',
+        'text': '',
+        'written_at': '2026-12-14T09:00:00.000Z',
+      },
+      {
+        'id': '2',
+        'title': 'Serveur prêt',
+        'text': 'La route de synchro marche.',
+        'written_at': '2026-12-15T09:00:00.000Z',
+      },
+    ]);
+
+    final details = await buildActions(server).getProject('Kokonotsu');
+
+    expect(details.journal.first.title, 'Serveur prêt');
+    expect(details.journal.last.title, 'Début');
+    expect(details.progress, isNull);
+  });
+
   test('finds a project by its id', () async {
     final server = FakeServer();
     final projectId = server.addProject('Kokonotsu');
