@@ -1,6 +1,6 @@
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
-import 'date_json.dart';
+import '../../progress/date_json.dart';
 
 Map<String, Object?> taskJson(Task task) {
   return {
