@@ -11,6 +11,7 @@ const _authorizationHeader = 'authorization';
 const _bearerPrefix = 'Bearer ';
 const _accessTokenContextKey = 'kokonotsu.access_token';
 const _publicPaths = {'auth/login'};
+const _publicPathPrefixes = ['hooks/'];
 
 /// Middleware qui exige un token valide sur toutes les routes non publiques.
 class AccessTokenGuard {
@@ -27,7 +28,7 @@ class AccessTokenGuard {
   }
 
   Future<Response> _handle(Request request, Handler innerHandler) async {
-    if (_publicPaths.contains(request.url.path)) {
+    if (_isPublic(request.url.path)) {
       return innerHandler(request);
     }
 
@@ -49,6 +50,19 @@ class AccessTokenGuard {
       context: {_accessTokenContextKey: token},
     );
     return innerHandler(authenticatedRequest);
+  }
+
+  /// Vrai pour la connexion et pour les webhooks, qui ont leur propre secret.
+  bool _isPublic(String path) {
+    if (_publicPaths.contains(path)) {
+      return true;
+    }
+    for (final prefix in _publicPathPrefixes) {
+      if (path.startsWith(prefix)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   String? _readBearerSecret(Request request) {

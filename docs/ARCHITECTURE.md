@@ -105,7 +105,8 @@ Côté application (`apps/kokonotsu/lib/storage/` et `lib/sync/`) :
 Il n'y a qu'un seul utilisateur.
 
 - L'application se connecte avec un mot de passe et reçoit un token de session.
-- L'IA, la CLI, le MCP et les webhooks utilisent des tokens d'API, créés et révoqués depuis l'application.
+- L'IA, la CLI et le MCP utilisent des tokens d'API, créés et révoqués depuis l'application.
+- Chaque webhook entrant a son propre secret, qui ne permet que d'écrire dans le journal de son projet.
 
 ## Dépendances envisagées
 
