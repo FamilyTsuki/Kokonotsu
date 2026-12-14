@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 16 / 36 (44 %)
+Avancement : 17 / 37 (46 %)
 
 ## Mise en place
 
@@ -32,6 +32,7 @@ Avancement : 16 / 36 (44 %)
 - [x] Bloc tâches : affichage
 - [ ] Bloc étapes
 - [ ] Bloc journal
+- [x] Thème sombre qui suit le système
 
 ## Hors ligne et synchronisation
 
