@@ -288,6 +288,7 @@ dart pub global activate --source path tools/cli
 | Commande | Rôle |
 | --- | --- |
 | `koko projects` | Lister les projets avec leur avancement |
+| `koko next [--limit <nombre>] [--all]` | Afficher les prochaines tâches de tous les projets, les plus urgentes d'abord (15 par défaut) |
 | `koko show <projet>` | Afficher l'avancement, les tâches, les étapes, les liens et le journal d'un projet |
 | `koko create <nom>` | Créer un projet |
 | `koko rename <projet> <nouveau nom>` | Renommer un projet |
@@ -309,7 +310,7 @@ Un projet se désigne par son id ou par son nom, sans tenir compte des majuscule
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `get_next_tasks`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 
