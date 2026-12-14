@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kokonotsu/app.dart';
 import 'package:kokonotsu/auth/session.dart';
 import 'package:kokonotsu/settings/settings_screen.dart';
 import 'package:kokonotsu/storage/app_data.dart';
+import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +47,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Hors ligne'), findsOneWidget);
+  });
+
+  testWidgets('logging out goes back to the login screen', (tester) async {
+    final server = FakeServer();
+    final data = buildAppData(server);
+    await tester.pumpWidget(
+      KokonotsuApp(data: data, widgetPublisher: const NoWidgetPublisher()),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Se déconnecter'));
+    await tester.pumpAndSettle();
+
+    expect(data.session.status, SessionStatus.signedOut);
+    expect(find.text('Se connecter'), findsOneWidget);
+    expect(find.text('Réglages'), findsNothing);
   });
 
   testWidgets('stays signed in when the server cannot be reached', (

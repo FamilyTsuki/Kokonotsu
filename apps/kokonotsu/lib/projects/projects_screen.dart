@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../layout/screen_layout.dart';
+import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
@@ -95,8 +96,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await widget.controller.load();
   }
 
-  Future<void> _logout() async {
-    await widget.controller.data.session.logout();
+  Future<void> _openSettings() async {
+    Widget buildSettingsScreen(BuildContext context) {
+      return SettingsScreen(data: widget.controller.data);
+    }
+
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: buildSettingsScreen));
   }
 
   @override
@@ -129,9 +135,9 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         title: const Text('Projets'),
         actions: [
           IconButton(
-            tooltip: 'Se déconnecter',
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
+            tooltip: 'Réglages',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: _openSettings,
           ),
         ],
       ),
