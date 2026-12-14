@@ -37,6 +37,7 @@ export 'src/notifications/notification_routes.dart';
 export 'src/notifications/stored_notification.dart';
 export 'src/notifications/notification_inbox.dart';
 export 'src/notifications/in_memory_notification_inbox.dart';
+export 'src/notifications/postgres_notification_inbox.dart';
 export 'src/reminders/reminder.dart';
 export 'src/reminders/due_reminders.dart';
 export 'src/reminders/reminder_log.dart';
