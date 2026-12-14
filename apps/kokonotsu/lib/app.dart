@@ -5,6 +5,7 @@ import 'auth/login_screen.dart';
 import 'auth/session.dart';
 import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
+import 'theme.dart';
 
 /// Racine de l'app : connexion, puis liste des projets.
 class KokonotsuApp extends StatefulWidget {
@@ -47,7 +48,9 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Kokonotsu',
-      theme: ThemeData(colorSchemeSeed: Colors.deepOrange),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: ThemeMode.system,
       home: ListenableBuilder(listenable: widget.session, builder: _buildHome),
     );
   }
