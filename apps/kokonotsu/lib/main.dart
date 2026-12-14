@@ -7,10 +7,13 @@ import 'app.dart';
 import 'auth/secure_token_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
+import 'widget/background_refresh.dart';
 import 'widget/home_widget_publisher.dart';
 import 'widget/widget_publisher.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
   final session = Session(
     apiClient: ApiClient(
       baseUrl: Uri.parse(serverUrl),
@@ -22,6 +25,7 @@ void main() {
   WidgetPublisher widgetPublisher = const NoWidgetPublisher();
   if (supportsHomeWidget) {
     widgetPublisher = const HomeWidgetPublisher();
+    await scheduleWidgetRefresh();
   }
 
   runApp(
