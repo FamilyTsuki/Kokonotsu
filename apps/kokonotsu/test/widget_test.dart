@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/api/api_client.dart';
 import 'package:kokonotsu/app.dart';
 import 'package:kokonotsu/auth/session.dart';
+import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_server.dart';
@@ -21,7 +22,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      KokonotsuApp(session: session, registry: buildRegistry()),
+      KokonotsuApp(
+        session: session,
+        registry: buildRegistry(),
+        widgetPublisher: const NoWidgetPublisher(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -40,7 +45,11 @@ void main() {
     final session = buildSignedInSession(server);
 
     await tester.pumpWidget(
-      KokonotsuApp(session: session, registry: buildRegistry()),
+      KokonotsuApp(
+        session: session,
+        registry: buildRegistry(),
+        widgetPublisher: const NoWidgetPublisher(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -56,7 +65,11 @@ void main() {
     ]);
     final session = buildSignedInSession(server);
     await tester.pumpWidget(
-      KokonotsuApp(session: session, registry: buildRegistry()),
+      KokonotsuApp(
+        session: session,
+        registry: buildRegistry(),
+        widgetPublisher: const NoWidgetPublisher(),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -74,7 +87,11 @@ void main() {
     final session = buildSignedInSession(FakeServer());
 
     await tester.pumpWidget(
-      KokonotsuApp(session: session, registry: buildRegistry()),
+      KokonotsuApp(
+        session: session,
+        registry: buildRegistry(),
+        widgetPublisher: const NoWidgetPublisher(),
+      ),
     );
     await tester.pumpAndSettle();
 

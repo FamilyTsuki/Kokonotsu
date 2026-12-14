@@ -7,6 +7,8 @@ import 'app.dart';
 import 'auth/secure_token_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
+import 'widget/home_widget_publisher.dart';
+import 'widget/widget_publisher.dart';
 
 void main() {
   final session = Session(
@@ -17,5 +19,16 @@ void main() {
     tokenStore: const SecureTokenStore(FlutterSecureStorage()),
   );
 
-  runApp(KokonotsuApp(session: session, registry: buildBlockRegistry()));
+  WidgetPublisher widgetPublisher = const NoWidgetPublisher();
+  if (supportsHomeWidget) {
+    widgetPublisher = const HomeWidgetPublisher();
+  }
+
+  runApp(
+    KokonotsuApp(
+      session: session,
+      registry: buildBlockRegistry(),
+      widgetPublisher: widgetPublisher,
+    ),
+  );
 }
