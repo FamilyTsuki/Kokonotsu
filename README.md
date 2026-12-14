@@ -55,6 +55,23 @@ Il faut Docker et le SDK Dart (fourni avec Flutter).
 
 Le serveur écoute sur `http://localhost:8080`. Les migrations sont appliquées au démarrage.
 
+## Lancer l'application
+
+Avec le serveur démarré :
+
+```sh
+cd apps/kokonotsu
+flutter run -d linux
+```
+
+L'application se connecte à `http://localhost:8080`. Pour un autre serveur :
+
+```sh
+flutter run -d linux --dart-define=KOKONOTSU_SERVER_URL=http://192.168.1.20:8080
+```
+
+Sous Linux, le token de session est gardé dans le trousseau du système (gnome-keyring ou KWallet).
+
 ## Utiliser l'API
 
 Toutes les routes, sauf la connexion, demandent un token dans l'en-tête `Authorization`.
@@ -104,6 +121,7 @@ set -a; . ./.env; set +a
 dart test packages/core
 dart test packages/blocks/tasks
 (cd server && dart test)
+(cd apps/kokonotsu && flutter test)
 ```
 
 Sans la variable `KOKONOTSU_TEST_DB_NAME`, les tests qui ont besoin de PostgreSQL sont ignorés.
