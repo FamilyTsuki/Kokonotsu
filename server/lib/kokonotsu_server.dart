@@ -39,6 +39,7 @@ export 'src/notifications/stored_notification.dart';
 export 'src/notifications/telegram_channel.dart';
 export 'src/postgres_project_repository.dart';
 export 'src/progress/journal_routes.dart';
+export 'src/progress/link_routes.dart';
 export 'src/progress/milestone_routes.dart';
 export 'src/progress/progress_routes.dart';
 export 'src/progress/project_blocks.dart';
