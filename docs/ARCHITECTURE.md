@@ -60,10 +60,11 @@ Un type de bloc est un paquet Dart dans `packages/blocks/`. Il implémente l'int
 - son identifiant de type (`tasks`, `journal`...)
 - la lecture et l'écriture de ses données JSON
 - le calcul de son avancement
-- son affichage dans l'application
 - les actions qu'il expose à l'API, à la CLI et au MCP
 
 Au démarrage, l'application et le serveur enregistrent les blocs disponibles dans un registre. Ajouter un bloc revient à créer un paquet et à l'enregistrer : le cœur ne change pas.
+
+Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
 
 Les plugins sont compilés avec l'application. Android ne permet pas de charger du code Dart téléchargé après coup.
 
