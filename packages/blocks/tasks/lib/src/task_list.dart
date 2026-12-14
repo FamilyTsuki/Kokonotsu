@@ -101,6 +101,30 @@ class TaskList {
     return TaskList(updatedTasks);
   }
 
+  /// Nouvelle liste où la tâche [taskId] a le titre [title].
+  TaskList withTaskTitle(String taskId, String title) {
+    final updatedTasks = <Task>[];
+    for (final task in tasks) {
+      if (task.id == taskId) {
+        updatedTasks.add(task.withTitle(title));
+      } else {
+        updatedTasks.add(task);
+      }
+    }
+    return TaskList(updatedTasks);
+  }
+
+  /// Nouvelle liste sans la tâche [taskId].
+  TaskList withoutTask(String taskId) {
+    final remainingTasks = <Task>[];
+    for (final task in tasks) {
+      if (task.id != taskId) {
+        remainingTasks.add(task);
+      }
+    }
+    return TaskList(remainingTasks);
+  }
+
   int _highestNumericId() {
     var highestId = 0;
     for (final task in tasks) {
