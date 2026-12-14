@@ -62,4 +62,12 @@ void main() {
     expect(logoutResponse.statusCode, HttpStatus.noContent);
     expect(response.statusCode, HttpStatus.unauthorized);
   });
+
+  test('webhooks are reached without a token', () async {
+    final server = await AuthTestServer.start();
+
+    final response = await server.send('POST', hookPath);
+
+    expect(response.statusCode, HttpStatus.ok);
+  });
 }
