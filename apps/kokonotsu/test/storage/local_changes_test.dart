@@ -86,4 +86,28 @@ void main() {
     expect((await store.findBlock(block.id))?.isDeleted, isTrue);
     expect(await store.isBlockPending(block.id), isTrue);
   });
+
+  test('finds the first block of a type', () async {
+    final store = openTestStore();
+    final changes = buildChanges(store);
+    await changes.addBlock('project-1', 'journal');
+    final tasks = await changes.addBlock('project-1', 'tasks');
+    await changes.addBlock('project-1', 'tasks');
+
+    final found = await changes.findOrAddBlock('project-1', 'tasks');
+
+    expect(found.id, tasks.id);
+    expect(await store.listBlocks('project-1'), hasLength(3));
+  });
+
+  test('adds a block when the project has none of that type', () async {
+    final store = openTestStore();
+    final changes = buildChanges(store);
+    await changes.addBlock('project-1', 'journal');
+
+    final added = await changes.findOrAddBlock('project-1', 'tasks');
+
+    expect(added.type, 'tasks');
+    expect(await store.listBlocks('project-1'), hasLength(2));
+  });
 }
