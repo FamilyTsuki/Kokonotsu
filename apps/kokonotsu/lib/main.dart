@@ -1,30 +1,30 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'api/api_client.dart';
+import 'app.dart';
+import 'auth/secure_token_store.dart';
+import 'auth/session.dart';
+
+const _serverUrl = String.fromEnvironment(
+  'KOKONOTSU_SERVER_URL',
+  defaultValue: 'http://localhost:8080',
+);
+
 void main() {
-  runApp(const KokonotsuApp());
-}
+  final registry = BlockRegistry();
+  registry.register(const TasksBlockType());
 
-class KokonotsuApp extends StatelessWidget {
-  const KokonotsuApp({super.key});
+  final session = Session(
+    apiClient: ApiClient(
+      baseUrl: Uri.parse(_serverUrl),
+      httpClient: http.Client(),
+    ),
+    tokenStore: const SecureTokenStore(FlutterSecureStorage()),
+  );
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Kokonotsu',
-      theme: ThemeData(colorSchemeSeed: Colors.deepOrange),
-      home: const HomeScreen(),
-    );
-  }
-}
-
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Kokonotsu')),
-      body: const Center(child: Text('Aucun projet pour le moment.')),
-    );
-  }
+  runApp(KokonotsuApp(session: session, registry: registry));
 }
