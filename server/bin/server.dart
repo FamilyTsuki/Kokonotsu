@@ -38,9 +38,11 @@ Future<void> main() async {
   blockRegistry.register(const MilestonesBlockType());
   blockRegistry.register(const JournalBlockType());
 
-  final notifier = Notifier(
-    buildNotificationChannels(Platform.environment, http.Client()),
-  );
+  final notificationInbox = PostgresNotificationInbox(pool);
+  final notifier = Notifier([
+    InboxChannel(inbox: notificationInbox, now: currentUtcTime),
+    ...buildNotificationChannels(Platform.environment, http.Client()),
+  ]);
 
   final router = Router();
   ProjectRoutes(
@@ -66,7 +68,7 @@ Future<void> main() async {
     repository: tokenRepository,
     now: currentUtcTime,
   ).register(router);
-  NotificationRoutes(notifier).register(router);
+  NotificationRoutes(notifier, inbox: notificationInbox).register(router);
   SyncRoutes(
     projectRepository: projectRepository,
     blockRepository: blockRepository,
