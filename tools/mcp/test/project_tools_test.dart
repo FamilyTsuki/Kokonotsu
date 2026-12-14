@@ -19,6 +19,8 @@ void main() {
         'list_projects',
         'get_project',
         'create_project',
+        'rename_project',
+        'delete_project',
         'add_task',
         'complete_task',
         'reopen_task',

@@ -200,6 +200,7 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `GET` | `/projects` | Lister les projets |
 | `POST` | `/projects` | Créer un projet |
 | `GET` | `/projects/<id>` | Lire un projet |
+| `PATCH` | `/projects/<id>` | Renommer un projet (`{"name": "..."}`) |
 | `DELETE` | `/projects/<id>` | Supprimer un projet |
 | `GET` | `/projects/<id>/blocks` | Lister les blocs d'un projet |
 | `POST` | `/projects/<id>/blocks` | Ajouter un bloc (`{"type": "..."}`) |
@@ -289,6 +290,8 @@ dart pub global activate --source path tools/cli
 | `koko projects` | Lister les projets avec leur avancement |
 | `koko show <projet>` | Afficher l'avancement, les tâches, les étapes, les liens et le journal d'un projet |
 | `koko create <nom>` | Créer un projet |
+| `koko rename <projet> <nouveau nom>` | Renommer un projet |
+| `koko delete <projet>` | Supprimer un projet et tout son contenu |
 | `koko task add [--due <date>] <projet> <titre>` | Ajouter une tâche, avec une échéance `AAAA-MM-JJ` si besoin |
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
 | `koko task undo <projet> <id>` | Remettre une tâche à faire |
@@ -306,7 +309,7 @@ Un projet se désigne par son id ou par son nom, sans tenir compte des majuscule
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 

@@ -110,4 +110,28 @@ void main() {
     expect(added.type, 'tasks');
     expect(await store.listBlocks('project-1'), hasLength(2));
   });
+
+  test('a renamed project is dated and waits to be sent', () async {
+    final store = openTestStore();
+    final changes = buildChanges(store);
+    final project = await changes.createProject('Kokonotsu');
+
+    final renamed = await changes.renameProject(project, ' Suivi ');
+
+    expect(renamed.name, 'Suivi');
+    expect(renamed.nameUpdatedAt, changedAt);
+    expect((await store.listProjects()).single.name, 'Suivi');
+    expect(await store.isProjectPending(project.id), isTrue);
+  });
+
+  test('a deleted project is hidden and waits to be sent', () async {
+    final store = openTestStore();
+    final changes = buildChanges(store);
+    final project = await changes.createProject('Kokonotsu');
+
+    await changes.deleteProject(project);
+
+    expect(await store.listProjects(), isEmpty);
+    expect(await store.isProjectPending(project.id), isTrue);
+  });
 }

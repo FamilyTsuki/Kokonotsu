@@ -29,6 +29,19 @@ class LocalChanges {
     return project;
   }
 
+  /// Donne au projet le nom [newName], sans espaces autour.
+  Future<Project> renameProject(Project project, String newName) async {
+    final renamedProject = project.withName(newName.trim(), now());
+    await store.saveProject(renamedProject, pending: true);
+    return renamedProject;
+  }
+
+  /// Supprime le projet. Il reste dans la copie locale, marqué supprimé,
+  /// jusqu'à ce que le serveur l'ait reçu.
+  Future<void> deleteProject(Project project) async {
+    await store.saveProject(project.delete(now()), pending: true);
+  }
+
   /// Ajoute à la fin du projet un bloc du type [typeId], avec ses données de départ.
   Future<Block> addBlock(String projectId, String typeId) async {
     final blockType = registry.find(typeId);

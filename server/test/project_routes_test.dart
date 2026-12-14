@@ -137,4 +137,49 @@ void main() {
     expect(await readJson(listResponse), isEmpty);
     expect(getResponse.statusCode, HttpStatus.notFound);
   });
+
+  test('renames a project', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'name': '  Kokonotsu 2  '},
+    );
+    final getResponse = await send(handler, 'GET', '/projects/project-1');
+
+    expect(response.statusCode, HttpStatus.ok);
+    final project = await readJson(getResponse) as Map;
+    expect(project['name'], 'Kokonotsu 2');
+    expect(project['name_updated_at'], fixedTime.toIso8601String());
+  });
+
+  test('rejects an empty new name', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'name': ' '},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+  });
+
+  test('renaming an unknown project returns 404', () async {
+    final handler = buildTestHandler();
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/unknown',
+      body: {'name': 'Kokonotsu'},
+    );
+
+    expect(response.statusCode, HttpStatus.notFound);
+  });
 }

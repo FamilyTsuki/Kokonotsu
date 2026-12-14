@@ -131,4 +131,56 @@ void main() {
 
     expect(server.blocksByProject[projectId], isEmpty);
   });
+
+  testWidgets('renames a project from the list', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Options du projet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Renommer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Suivi des projets');
+    await tester.tap(find.widgetWithText(FilledButton, 'Renommer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suivi des projets'), findsOneWidget);
+    expect(server.projects.single['name'], 'Suivi des projets');
+  });
+
+  testWidgets('deletes a project after confirmation', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, desktopSize);
+    await tester.tap(find.text('Kokonotsu'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Options du projet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aucun projet pour le moment.'), findsOneWidget);
+    expect(find.byType(ProjectScreen), findsNothing);
+    expect(server.projects.single['deleted_at'], isNotNull);
+  });
+
+  testWidgets('cancelling a deletion keeps the project', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Options du projet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kokonotsu'), findsOneWidget);
+    expect(server.projects.single['deleted_at'], isNull);
+  });
 }
