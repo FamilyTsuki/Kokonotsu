@@ -83,6 +83,13 @@ Map<String, Object?> journalEntryJson(JournalEntry entry) {
   };
 }
 
+Map<String, Object?> journalEntryChangeJson(JournalEntryChange change) {
+  return {
+    'project': change.project.name,
+    'entry': journalEntryJson(change.entry),
+  };
+}
+
 String? _dateText(DueDate? date) {
   if (date == null) {
     return null;
