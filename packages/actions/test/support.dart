@@ -28,3 +28,14 @@ List<Object?> storedMilestones(FakeServer server, String projectId) {
   }
   throw StateError('Project $projectId has no milestones block.');
 }
+
+/// Notes du bloc journal d'un projet du faux serveur.
+List<Object?> storedJournalEntries(FakeServer server, String projectId) {
+  for (final block in server.blocksByProject[projectId]!) {
+    if (block['type'] == 'journal') {
+      final data = block['data'] as Map;
+      return data['entries'] as List;
+    }
+  }
+  throw StateError('Project $projectId has no journal block.');
+}

@@ -45,3 +45,11 @@ class MilestoneChange {
   final Project project;
   final Milestone milestone;
 }
+
+/// Une note qui vient d'être écrite dans le journal.
+class JournalEntryChange {
+  const JournalEntryChange({required this.project, required this.entry});
+
+  final Project project;
+  final JournalEntry entry;
+}
