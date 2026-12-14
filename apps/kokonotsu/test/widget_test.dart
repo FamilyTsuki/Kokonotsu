@@ -6,7 +6,7 @@ import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/memory_token_store.dart';
+import 'support/memory_session_store.dart';
 import 'support/test_app.dart';
 
 const leaveThenComeBack = [
@@ -28,7 +28,7 @@ void main() {
         baseUrl: Uri.parse('http://localhost:8080'),
         httpClient: server.client,
       ),
-      tokenStore: MemoryTokenStore(),
+      store: MemorySessionStore(),
     );
 
     await tester.pumpWidget(

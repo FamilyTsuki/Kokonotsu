@@ -4,8 +4,9 @@ import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
-/// Adresse du serveur, changeable avec `--dart-define=KOKONOTSU_SERVER_URL=...`.
-const serverUrl = String.fromEnvironment(
+/// Adresse proposée à la première connexion, changeable avec
+/// `--dart-define=KOKONOTSU_SERVER_URL=...`.
+const defaultServerUrl = String.fromEnvironment(
   'KOKONOTSU_SERVER_URL',
   defaultValue: 'http://localhost:8080',
 );

@@ -8,7 +8,7 @@ import 'session.dart';
 const _formMaxWidth = 360.0;
 const _spacing = 16.0;
 
-/// Écran de connexion avec le mot de passe du serveur.
+/// Écran de connexion : l'adresse du serveur et son mot de passe.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.session});
 
@@ -21,12 +21,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  late final _serverAddressController = TextEditingController(
+    text: widget.session.serverAddress,
+  );
   final _passwordController = TextEditingController();
   bool _isSubmitting = false;
   String? _errorMessage;
 
   @override
   void dispose() {
+    _serverAddressController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -36,7 +40,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     String? errorMessage;
     try {
-      await widget.session.login(_passwordController.text);
+      await widget.session.login(
+        serverAddress: _serverAddressController.text,
+        password: _passwordController.text,
+      );
+    } on FormatException catch (error) {
+      errorMessage = error.message;
     } on ApiException catch (error) {
       errorMessage = error.message;
     } on http.ClientException {
@@ -93,6 +102,16 @@ class _LoginScreenState extends State<LoginScreen> {
         'Kokonotsu',
         style: Theme.of(context).textTheme.headlineMedium,
         textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: _spacing),
+      TextField(
+        controller: _serverAddressController,
+        keyboardType: TextInputType.url,
+        autocorrect: false,
+        decoration: const InputDecoration(
+          labelText: 'Adresse du serveur',
+          hintText: 'https://koko.example.org',
+        ),
       ),
       const SizedBox(height: _spacing),
       TextField(

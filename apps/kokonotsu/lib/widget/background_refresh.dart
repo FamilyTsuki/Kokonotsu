@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../auth/secure_token_store.dart';
+import '../auth/secure_session_store.dart';
 import '../auth/session.dart';
 import '../config.dart';
 import '../storage/drift_local_store.dart';
@@ -45,10 +45,10 @@ Future<bool> _refreshWidget(
 
   final session = Session(
     apiClient: ApiClient(
-      baseUrl: Uri.parse(serverUrl),
+      baseUrl: Uri.parse(defaultServerUrl),
       httpClient: http.Client(),
     ),
-    tokenStore: const SecureTokenStore(FlutterSecureStorage()),
+    store: const SecureSessionStore(FlutterSecureStorage()),
   );
   await session.restore();
   if (session.status != SessionStatus.signedIn) {
