@@ -2,4 +2,5 @@
 library;
 
 export 'src/journal.dart';
+export 'src/journal_block_type.dart';
 export 'src/journal_entry.dart';
