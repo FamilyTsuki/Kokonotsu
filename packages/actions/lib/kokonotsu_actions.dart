@@ -2,7 +2,6 @@
 library;
 
 export 'src/action_exception.dart';
-export 'src/block_registry.dart';
 export 'src/journal_actions.dart';
 export 'src/journal_block_lookup.dart';
 export 'src/link_actions.dart';
