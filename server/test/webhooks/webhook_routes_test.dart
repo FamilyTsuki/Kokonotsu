@@ -46,6 +46,35 @@ void main() {
     expect((await readJson(response) as Map)['notify'], isFalse);
   });
 
+  test('creates a github webhook', () async {
+    final server = WebhookTestServer();
+    await server.addProject();
+
+    final response = await server.send(
+      'POST',
+      '/webhooks',
+      body: {'name': 'GitHub', 'project_id': projectId, 'format': 'github'},
+    );
+
+    expect((await readJson(response) as Map)['format'], 'github');
+  });
+
+  test('refuses an unknown format', () async {
+    final server = WebhookTestServer();
+    await server.addProject();
+
+    final response = await server.send(
+      'POST',
+      '/webhooks',
+      body: {'name': 'GitLab', 'project_id': projectId, 'format': 'gitlab'},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+    expect(await readJson(response), {
+      'error': 'Field "format" must be one of: plain, github.',
+    });
+  });
+
   test('refuses a webhook for an unknown project', () async {
     final server = WebhookTestServer();
 

@@ -8,11 +8,13 @@ import '../progress/project_blocks.dart';
 import '../progress/request_errors.dart';
 import '../progress/request_fields.dart';
 import 'webhook.dart';
+import 'webhook_format.dart';
 import 'webhook_repository.dart';
 
 const _nameField = 'name';
 const _projectIdField = 'project_id';
 const _notifyField = 'notify';
+const _formatField = 'format';
 const _secretField = 'secret';
 const _pathField = 'path';
 
@@ -53,6 +55,7 @@ class WebhookRoutes {
       final name = readRequiredText(body, _nameField);
       final projectId = readRequiredText(body, _projectIdField);
       final notify = readOptionalBool(body, _notifyField) ?? false;
+      final format = _readFormat(body);
       await projectBlocks.requireProject(projectId);
 
       final webhook = Webhook(
@@ -62,6 +65,7 @@ class WebhookRoutes {
         secret: generateSecret(),
         notify: notify,
         createdAt: now(),
+        format: format,
       );
       await repository.saveWebhook(webhook);
 
@@ -90,6 +94,24 @@ class WebhookRoutes {
     }
 
     return respondWithErrors(handle);
+  }
+
+  /// Format demandé, `plain` par défaut.
+  WebhookFormat _readFormat(Map<String, Object?> body) {
+    if (body[_formatField] == null) {
+      return WebhookFormat.plain;
+    }
+    final format = WebhookFormat.fromName(readRequiredText(body, _formatField));
+    if (format == null) {
+      final names = <String>[];
+      for (final knownFormat in WebhookFormat.values) {
+        names.add(knownFormat.name);
+      }
+      throw InvalidRequestException(
+        'Field "$_formatField" must be one of: ${names.join(', ')}.',
+      );
+    }
+    return format;
   }
 
   Future<Webhook> _requireActiveWebhook(String id) async {
