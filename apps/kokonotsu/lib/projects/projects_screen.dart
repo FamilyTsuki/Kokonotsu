@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../blocks/journal/journal_entry_dialog.dart';
 import '../dialogs/text_dialog.dart';
 import '../layout/screen_layout.dart';
+import '../next_tasks/next_tasks_controller.dart';
+import '../next_tasks/next_tasks_screen.dart';
 import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
@@ -184,6 +186,21 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await widget.controller.load();
   }
 
+  Future<void> _openNextTasks() async {
+    final nextTasksController = NextTasksController(
+      data: widget.controller.data,
+    );
+
+    Widget buildNextTasksScreen(BuildContext context) {
+      return NextTasksScreen(controller: nextTasksController);
+    }
+
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: buildNextTasksScreen));
+    nextTasksController.dispose();
+    await widget.controller.load();
+  }
+
   Future<void> _openSettings() async {
     Widget buildSettingsScreen(BuildContext context) {
       return SettingsScreen(data: widget.controller.data);
@@ -239,6 +256,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       appBar: AppBar(
         title: const Text('Projets'),
         actions: [
+          IconButton(
+            tooltip: 'À faire',
+            icon: const Icon(Icons.checklist),
+            onPressed: _openNextTasks,
+          ),
           IconButton(
             tooltip: 'Réglages',
             icon: _buildSettingsIcon(),
