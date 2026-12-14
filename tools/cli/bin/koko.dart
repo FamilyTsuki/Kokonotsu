@@ -15,7 +15,10 @@ Future<void> main(List<String> arguments) async {
       httpClient: httpClient,
     );
     apiClient.token = config.token;
-    return ProjectActions(apiClient: apiClient, registry: buildBlockRegistry());
+    return ProjectActions(
+      apiClient: apiClient,
+      registry: buildCliBlockRegistry(cliBlocks),
+    );
   }
 
   exitCode = await runKoko(
