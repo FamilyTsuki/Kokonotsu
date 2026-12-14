@@ -14,4 +14,4 @@ class AppVersion {
 }
 
 /// Version installée. Un test vérifie qu'elle suit `pubspec.yaml`.
-const appVersion = AppVersion(name: '0.1.0', buildNumber: 1);
+const appVersion = AppVersion(name: '0.2.0', buildNumber: 2);
