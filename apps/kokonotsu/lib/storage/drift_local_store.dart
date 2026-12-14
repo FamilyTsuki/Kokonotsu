@@ -155,7 +155,7 @@ class DriftLocalStore implements LocalStore {
         .into(_database.syncCursors)
         .insertOnConflictUpdate(
           SyncCursorsCompanion.insert(
-            id: Value(_cursorRowId),
+            id: const Value(_cursorRowId),
             changeNumber: changeNumber,
           ),
         );
@@ -174,7 +174,7 @@ class DriftLocalStore implements LocalStore {
         .into(_database.seenNotifications)
         .insertOnConflictUpdate(
           SeenNotificationsCompanion.insert(
-            id: Value(_cursorRowId),
+            id: const Value(_cursorRowId),
             lastNumber: number,
           ),
         );

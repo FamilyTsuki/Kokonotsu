@@ -164,13 +164,8 @@ void main() {
   });
 
   test('checking a task keeps its due date', () {
-    final list = TaskList([
-      const Task(
-        id: '1',
-        title: 'CLI',
-        done: false,
-        due: DueDate(2026, 12, 20),
-      ),
+    const list = TaskList([
+      Task(id: '1', title: 'CLI', done: false, due: DueDate(2026, 12, 20)),
     ]);
 
     final toggled = list.withTaskToggled('1');
