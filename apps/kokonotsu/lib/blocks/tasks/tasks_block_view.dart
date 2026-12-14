@@ -2,9 +2,11 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'task_dialogs.dart';
 import 'task_row.dart';
 
-/// Contenu d'un bloc tâches : cases à cocher et ajout de tâche.
+/// Contenu d'un bloc tâches : cases à cocher, ajout, renommage et
+/// suppression de tâche.
 class TasksBlockView extends StatefulWidget {
   const TasksBlockView({
     super.key,
@@ -40,6 +42,24 @@ class _TasksBlockViewState extends State<TasksBlockView> {
 
   Future<void> _setTaskDue(String taskId, DueDate? due) async {
     await widget.onDataChanged(_taskList.withTaskDue(taskId, due).toData());
+  }
+
+  Future<void> _renameTask(Task task) async {
+    final newTitle = await askTaskNewTitle(context, task.title);
+    if (newTitle == null || newTitle == task.title) {
+      return;
+    }
+    await widget.onDataChanged(
+      _taskList.withTaskTitle(task.id, newTitle).toData(),
+    );
+  }
+
+  Future<void> _removeTask(Task task) async {
+    final confirmed = await confirmTaskRemoval(context, task.title);
+    if (!confirmed) {
+      return;
+    }
+    await widget.onDataChanged(_taskList.withoutTask(task.id).toData());
   }
 
   Future<void> _addTask() async {
@@ -82,12 +102,22 @@ class _TasksBlockViewState extends State<TasksBlockView> {
         _setTaskDue(task.id, due);
       }
 
+      void rename() {
+        _renameTask(task);
+      }
+
+      void remove() {
+        _removeTask(task);
+      }
+
       rows.add(
         TaskRow(
           task: task,
           today: today,
           onToggle: toggle,
           onDueChanged: changeDue,
+          onRename: rename,
+          onRemove: remove,
         ),
       );
     }
