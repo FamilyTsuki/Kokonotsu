@@ -81,15 +81,7 @@ class ProjectRoutes {
       return _projectNotFound(id);
     }
 
-    final deletedAt = now();
-    final deletedProject = Project(
-      id: project.id,
-      name: project.name,
-      createdAt: project.createdAt,
-      updatedAt: deletedAt,
-      deletedAt: deletedAt,
-    );
-    await repository.saveProject(deletedProject);
+    await repository.saveProject(project.delete(now()));
     return Response(HttpStatus.noContent);
   }
 
