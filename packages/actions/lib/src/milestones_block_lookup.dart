@@ -17,3 +17,12 @@ Block requireMilestonesBlock(List<Block> blocks, Project project) {
   }
   return block;
 }
+
+/// Étapes du premier bloc étapes parmi [blocks], ou une liste vide.
+List<Milestone> readMilestones(List<Block> blocks) {
+  final block = findMilestonesBlock(blocks);
+  if (block == null) {
+    return [];
+  }
+  return MilestoneList.fromData(block.data).milestones;
+}
