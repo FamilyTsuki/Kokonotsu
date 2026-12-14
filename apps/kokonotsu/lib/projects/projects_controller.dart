@@ -3,6 +3,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import '../api/api_client.dart';
 import '../api/api_controller.dart';
 import '../auth/session.dart';
+import 'loaded_project.dart';
 import 'project_overview.dart';
 
 /// Liste des projets affichée sur l'écran principal.
@@ -32,12 +33,18 @@ class ProjectsController extends ApiController {
   }
 
   Future<void> _loadProjects() async {
+    final loadedProjects = await loadProjectsWithBlocks(apiClient);
+    projects = _buildOverviews(loadedProjects);
+  }
+
+  List<ProjectOverview> _buildOverviews(List<LoadedProject> loadedProjects) {
     final overviews = <ProjectOverview>[];
-    for (final project in await apiClient.listProjects()) {
-      final blocks = await apiClient.listBlocks(project.id);
-      final progress = computeProjectProgress(blocks, registry);
-      overviews.add(ProjectOverview(project: project, progress: progress));
+    for (final loaded in loadedProjects) {
+      final progress = computeProjectProgress(loaded.blocks, registry);
+      overviews.add(
+        ProjectOverview(project: loaded.project, progress: progress),
+      );
     }
-    projects = overviews;
+    return overviews;
   }
 }
