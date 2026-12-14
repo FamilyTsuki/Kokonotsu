@@ -96,6 +96,9 @@ class FakeServer {
       addProject(body['name'] as String);
       return _json(projects.last, 201);
     }
+    if (request.method == 'GET' && request.url.path == '/notifications') {
+      return _json(_notificationFeed(request.url), 200);
+    }
     if (request.method == 'POST' && request.url.path == '/notifications') {
       notifications.add(jsonDecode(request.body) as Map<String, Object?>);
       return _json({
@@ -119,6 +122,22 @@ class FakeServer {
       return _json(block, 200);
     }
     return _json({'error': 'Not found.'}, 404);
+  }
+
+  /// Les notifications reçues, numérotées à partir de 1 dans l'ordre d'envoi.
+  Map<String, Object?> _notificationFeed(Uri url) {
+    final afterNumber = int.parse(url.queryParameters['after'] ?? '0');
+    final newer = <Map<String, Object?>>[];
+    for (var index = afterNumber; index < notifications.length; index++) {
+      final sent = notifications[index];
+      newer.add({
+        'number': index + 1,
+        'title': sent['title'] ?? 'Kokonotsu',
+        'message': sent['message'],
+        'sent_at': '2026-12-14T09:00:00.000Z',
+      });
+    }
+    return {'notifications': newer, 'last_number': notifications.length};
   }
 
   /// Garde la version reçue de chaque élément, sans fusion, et renvoie tout.

@@ -128,4 +128,41 @@ void main() {
     expect(response.changeNumber, 8);
     expect(response.projects.single.name, 'Autre');
   });
+
+  test('reads the notifications after a number', () async {
+    Uri? requestedUrl;
+    final httpClient = MockClient((request) async {
+      requestedUrl = request.url;
+      return http.Response(
+        jsonEncode({
+          'notifications': [
+            {
+              'number': 4,
+              'title': 'Kokonotsu',
+              'message': 'Rappel : CLI',
+              'sent_at': '2026-12-14T09:00:00.000Z',
+            },
+          ],
+          'last_number': 4,
+        }),
+        200,
+      );
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    final feed = await client.listNotifications(afterNumber: 3);
+
+    expect(requestedUrl?.path, '/notifications');
+    expect(requestedUrl?.queryParameters['after'], '3');
+    expect(feed.lastNumber, 4);
+    expect(feed.notifications.single.message, 'Rappel : CLI');
+    expect(feed.notifications.single.sentAt, DateTime.utc(2026, 12, 14, 9));
+  });
+
+  test('refuses a notification feed without last number', () {
+    expect(
+      () => NotificationFeed.fromJson({'notifications': []}),
+      throwsFormatException,
+    );
+  });
 }
