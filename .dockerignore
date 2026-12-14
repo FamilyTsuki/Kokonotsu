@@ -1,0 +1,11 @@
+*
+!pubspec.lock
+!packages/core
+!packages/blocks/tasks
+!packages/blocks/milestones
+!packages/blocks/journal
+!packages/sync
+!server
+**/.dart_tool
+**/build
+**/test
