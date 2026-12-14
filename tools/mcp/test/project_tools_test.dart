@@ -68,6 +68,7 @@ void main() {
         {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
       ],
       'milestones': [],
+      'journal': [],
     });
   });
 
@@ -101,7 +102,34 @@ void main() {
           'target': '2027-01-31',
         },
       ],
+      'journal': [],
     });
+  });
+
+  test('gives the journal of a project, newest entries first', () async {
+    final fakeServer = FakeServer();
+    final projectId = fakeServer.addProject('Kokonotsu');
+    final firstEntry = {
+      'id': '1',
+      'title': 'Début',
+      'text': '',
+      'written_at': '2026-12-14T09:00:00.000Z',
+    };
+    final secondEntry = {
+      'id': '2',
+      'title': 'Serveur prêt',
+      'text': 'La route de synchro marche.',
+      'written_at': '2026-12-15T09:00:00.000Z',
+    };
+    fakeServer.addJournalBlock(projectId, [firstEntry, secondEntry]);
+    final connection = await connectTo(fakeServer);
+
+    final result = await callTool(connection, 'get_project', {
+      'project': 'Kokonotsu',
+    });
+
+    final project = resultJson(result) as Map;
+    expect(project['journal'], [secondEntry, firstEntry]);
   });
 
   test('creates a project', () async {

@@ -1,5 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
@@ -30,12 +31,17 @@ Map<String, Object?> projectDetailsJson(ProjectDetails details) {
   for (final milestone in details.milestones) {
     milestones.add(milestoneJson(milestone));
   }
+  final journal = <Map<String, Object?>>[];
+  for (final entry in details.journal) {
+    journal.add(journalEntryJson(entry));
+  }
   return {
     'id': details.project.id,
     'name': details.project.name,
     'progress_percent': progressPercent(details.progress),
     'tasks': tasks,
     'milestones': milestones,
+    'journal': journal,
   };
 }
 
@@ -65,6 +71,15 @@ Map<String, Object?> milestoneChangeJson(MilestoneChange change) {
   return {
     'project': change.project.name,
     'milestone': milestoneJson(change.milestone),
+  };
+}
+
+Map<String, Object?> journalEntryJson(JournalEntry entry) {
+  return {
+    'id': entry.id,
+    'title': entry.title,
+    'text': entry.text,
+    'written_at': entry.writtenAt.toUtc().toIso8601String(),
   };
 }
 
