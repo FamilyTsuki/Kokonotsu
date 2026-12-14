@@ -127,7 +127,7 @@ void main() {
     final response = await server.send(
       'PATCH',
       '/projects/$projectId/tasks/1',
-      body: {'title': 'Autre'},
+      body: {'priority': 'haute'},
     );
 
     expect(response.statusCode, HttpStatus.badRequest);
@@ -144,5 +144,53 @@ void main() {
 
     expect(response.statusCode, HttpStatus.notFound);
     expect(await readJson(response), {'error': 'Task "9" does not exist.'});
+  });
+
+  test('renames a task', () async {
+    final server = await serverWithTasks();
+
+    final response = await server.send(
+      'PATCH',
+      '/projects/$projectId/tasks/1',
+      body: {'title': 'Serveur en ligne'},
+    );
+
+    expect(response.statusCode, HttpStatus.ok);
+    expect((await readJson(response) as Map)['title'], 'Serveur en ligne');
+  });
+
+  test('refuses an empty title', () async {
+    final server = await serverWithTasks();
+
+    final response = await server.send(
+      'PATCH',
+      '/projects/$projectId/tasks/1',
+      body: {'title': ' '},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+  });
+
+  test('deletes a task', () async {
+    final server = await serverWithTasks();
+
+    final response = await server.send(
+      'DELETE',
+      '/projects/$projectId/tasks/1',
+    );
+
+    expect(response.statusCode, HttpStatus.noContent);
+    expect(await server.storedData('tasks'), {'tasks': <Object?>[]});
+  });
+
+  test('deleting an unknown task answers 404', () async {
+    final server = await serverWithTasks();
+
+    final response = await server.send(
+      'DELETE',
+      '/projects/$projectId/tasks/9',
+    );
+
+    expect(response.statusCode, HttpStatus.notFound);
   });
 }
