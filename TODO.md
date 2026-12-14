@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 17 / 37 (46 %)
+Avancement : 18 / 37 (49 %)
 
 ## Mise en place
 
@@ -42,7 +42,7 @@ Avancement : 17 / 37 (46 %)
 
 ## Widget Android
 
-- [ ] Widget d'écran d'accueil avec l'avancement des projets
+- [x] Widget d'écran d'accueil avec l'avancement des projets
 - [ ] Mise à jour du widget après une synchronisation
 
 ## Accès externe
