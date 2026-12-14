@@ -165,4 +165,53 @@ void main() {
       throwsFormatException,
     );
   });
+
+  test('reads the published android release', () async {
+    final httpClient = MockClient((request) async {
+      expect(request.url.path, '/app/android');
+      return http.Response(
+        jsonEncode({
+          'version': '0.2.0',
+          'build_number': 2,
+          'published_at': '2026-12-20T16:00:00.000Z',
+          'size': 1024,
+          'sha256': 'abcd',
+        }),
+        200,
+      );
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    final release = await client.readAndroidRelease();
+
+    expect(release!.versionName, '0.2.0');
+    expect(release.buildNumber, 2);
+    expect(release.size, 1024);
+  });
+
+  test('there is no android release before the first publication', () async {
+    final httpClient = MockClient((request) async {
+      return http.Response(
+        jsonEncode({'error': 'No Android release yet.'}),
+        404,
+      );
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    expect(await client.readAndroidRelease(), isNull);
+  });
+
+  test('gives the address of the apk', () {
+    final client = ApiClient(
+      baseUrl: Uri.parse('https://koko.example.org'),
+      httpClient: MockClient((request) async {
+        return http.Response('', 200);
+      }),
+    );
+
+    expect(
+      client.androidApkUrl.toString(),
+      'https://koko.example.org/app/android/kokonotsu.apk',
+    );
+  });
 }

@@ -4,10 +4,14 @@ import 'package:http/http.dart' as http;
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 
+import 'android_release_info.dart';
 import 'api_exception.dart';
 import 'notification_feed.dart';
 
 const _firstErrorStatus = 400;
+const _notFoundStatus = 404;
+const _androidReleasePath = '/app/android';
+const _androidApkPath = '/app/android/kokonotsu.apk';
 const _jsonContentType = 'application/json';
 const _passwordField = 'password';
 const _tokenField = 'token';
@@ -117,6 +121,24 @@ class ApiClient {
   Future<SyncResponse> sync(SyncRequest request) async {
     final body = await _send('POST', '/sync', body: request.toJson());
     return SyncResponse.fromJson(body as Map<String, Object?>);
+  }
+
+  /// Version de l'app Android publiée, ou `null` s'il n'y en a pas encore.
+  Future<AndroidReleaseInfo?> readAndroidRelease() async {
+    try {
+      final body = await _send('GET', _androidReleasePath);
+      return AndroidReleaseInfo.fromJson(body as Map<String, Object?>);
+    } on ApiException catch (error) {
+      if (error.statusCode == _notFoundStatus) {
+        return null;
+      }
+      rethrow;
+    }
+  }
+
+  /// Adresse de l'APK publié, téléchargeable sans token.
+  Uri get androidApkUrl {
+    return baseUrl.resolve(_androidApkPath);
   }
 
   Future<Object?> _send(String method, String path, {Object? body}) async {
