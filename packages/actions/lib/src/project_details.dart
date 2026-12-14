@@ -59,3 +59,11 @@ class JournalEntryChange {
   final Project project;
   final JournalEntry entry;
 }
+
+/// Un lien qui vient d'être ajouté ou supprimé.
+class LinkChange {
+  const LinkChange({required this.project, required this.link});
+
+  final Project project;
+  final Link link;
+}
