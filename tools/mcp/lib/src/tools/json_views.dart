@@ -25,19 +25,19 @@ Map<String, Object?> projectSummaryJson(ProjectSummary summary) {
 
 Map<String, Object?> projectDetailsJson(ProjectDetails details) {
   final tasks = <Map<String, Object?>>[];
-  for (final task in details.tasks) {
+  for (final task in readTasks(details.blocks)) {
     tasks.add(taskJson(task));
   }
   final milestones = <Map<String, Object?>>[];
-  for (final milestone in details.milestones) {
+  for (final milestone in readMilestones(details.blocks)) {
     milestones.add(milestoneJson(milestone));
   }
   final journal = <Map<String, Object?>>[];
-  for (final entry in details.journal) {
+  for (final entry in readJournal(details.blocks)) {
     journal.add(journalEntryJson(entry));
   }
   final links = <Map<String, Object?>>[];
-  for (final link in details.links) {
+  for (final link in readLinks(details.blocks)) {
     links.add(linkJson(link));
   }
   return {

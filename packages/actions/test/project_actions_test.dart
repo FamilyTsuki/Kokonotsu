@@ -26,7 +26,7 @@ void main() {
     final details = await buildActions(server).getProject('KOKONOTSU');
 
     expect(details.project.id, projectId);
-    expect(details.tasks, isEmpty);
+    expect(readTasks(details.blocks), isEmpty);
   });
 
   test('gives the tasks and milestones of a project', () async {
@@ -41,8 +41,8 @@ void main() {
 
     final details = await buildActions(server).getProject('Kokonotsu');
 
-    expect(details.tasks.single.title, 'CLI');
-    expect(details.milestones.single.title, 'Version 1');
+    expect(readTasks(details.blocks).single.title, 'CLI');
+    expect(readMilestones(details.blocks).single.title, 'Version 1');
     expect(details.progress, 0.5);
   });
 
@@ -66,8 +66,9 @@ void main() {
 
     final details = await buildActions(server).getProject('Kokonotsu');
 
-    expect(details.journal.first.title, 'Serveur prêt');
-    expect(details.journal.last.title, 'Début');
+    final journal = readJournal(details.blocks);
+    expect(journal.first.title, 'Serveur prêt');
+    expect(journal.last.title, 'Début');
     expect(details.progress, isNull);
   });
 

@@ -1,3 +1,4 @@
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
@@ -38,10 +39,10 @@ class ShowCommand extends KokoCommand {
     final progressLabel = formatProgress(details.progress);
     context.output.writeln('${details.project.name} : $progressLabel');
 
-    _writeTasks(details.tasks);
-    _writeMilestones(details.milestones);
-    writeLinks(context.output, details.links);
-    writeJournal(context.output, details.journal);
+    _writeTasks(readTasks(details.blocks));
+    _writeMilestones(readMilestones(details.blocks));
+    writeLinks(context.output, readLinks(details.blocks));
+    writeJournal(context.output, readJournal(details.blocks));
   }
 
   void _writeTasks(List<Task> tasks) {
