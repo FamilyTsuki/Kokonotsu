@@ -49,6 +49,16 @@ class LocalChanges {
     return block;
   }
 
+  /// Premier bloc du type [typeId] dans le projet, ajouté s'il n'y en a pas.
+  Future<Block> findOrAddBlock(String projectId, String typeId) async {
+    for (final block in await store.listBlocks(projectId)) {
+      if (block.type == typeId) {
+        return block;
+      }
+    }
+    return addBlock(projectId, typeId);
+  }
+
   Future<Block> updateBlockData(Block block, Map<String, Object?> data) async {
     final updatedBlock = block.withData(data, now());
     await store.saveBlock(updatedBlock, pending: true);

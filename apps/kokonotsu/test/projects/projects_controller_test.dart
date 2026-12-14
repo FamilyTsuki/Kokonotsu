@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kokonotsu/blocks/journal/journal_entry_draft.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:kokonotsu_client/testing.dart';
@@ -78,5 +79,50 @@ void main() {
 
     expect(publisher.published.single.name, 'Kokonotsu');
     expect(publisher.published.single.tasksDone, 1);
+  });
+
+  test('adds a task to a project without opening it', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'Serveur', 'done': true},
+    ]);
+    final controller = buildController(server);
+    await controller.load();
+
+    await controller.addTask(projectId, 'App');
+
+    final tasks = server.blocksByProject[projectId]!.single['data']! as Map;
+    expect(tasks['tasks'], hasLength(2));
+    expect(controller.projects.single.progress, 0.5);
+  });
+
+  test('a quick task creates the tasks block when missing', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    final controller = buildController(server);
+    await controller.load();
+
+    await controller.addTask(projectId, 'Première tâche');
+
+    expect(server.blocksByProject[projectId]!.single['type'], 'tasks');
+    expect(controller.projects.single.progress, 0);
+  });
+
+  test('writes a note in the project journal', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    final controller = buildController(server);
+    await controller.load();
+
+    await controller.writeJournalEntry(
+      projectId,
+      const JournalEntryDraft(title: 'Idée', text: 'Mode hors ligne'),
+    );
+
+    final journal = server.blocksByProject[projectId]!.single;
+    expect(journal['type'], 'journal');
+    final entries = (journal['data']! as Map)['entries']! as List;
+    expect((entries.single as Map)['title'], 'Idée');
   });
 }
