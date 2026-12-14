@@ -7,6 +7,7 @@ const _initialDataByType = <String, Map<String, Object?>>{
   'tasks': {'tasks': <Object?>[]},
   'milestones': {'milestones': <Object?>[]},
   'journal': {'entries': <Object?>[]},
+  'links': {'links': <Object?>[]},
 };
 
 /// Faux serveur en mémoire qui répond comme l'API Kokonotsu.
@@ -55,6 +56,10 @@ class FakeServer {
 
   String addJournalBlock(String projectId, List<Map<String, Object?>> entries) {
     return addBlock(projectId, 'journal', {'entries': entries});
+  }
+
+  String addLinksBlock(String projectId, List<Map<String, Object?>> links) {
+    return addBlock(projectId, 'links', {'links': links});
   }
 
   String addBlock(String projectId, String type, Map<String, Object?> data) {
