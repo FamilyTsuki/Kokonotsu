@@ -44,4 +44,10 @@ abstract class LocalStore {
   Future<int> readChangeNumber();
 
   Future<void> saveChangeNumber(int changeNumber);
+
+  /// Numéro de la dernière notification déjà affichée, ou `null` si l'app
+  /// n'en a encore jamais lu.
+  Future<int?> readSeenNotificationNumber();
+
+  Future<void> saveSeenNotificationNumber(int number);
 }
