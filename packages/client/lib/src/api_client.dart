@@ -5,6 +5,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 
 import 'api_exception.dart';
+import 'notification_feed.dart';
 
 const _firstErrorStatus = 400;
 const _jsonContentType = 'application/json';
@@ -103,6 +104,12 @@ class ApiClient {
       sentChannels.add(channel as String);
     }
     return sentChannels;
+  }
+
+  /// Notifications envoyées après la notification numéro [afterNumber].
+  Future<NotificationFeed> listNotifications({required int afterNumber}) async {
+    final body = await _send('GET', '/notifications?after=$afterNumber');
+    return NotificationFeed.fromJson(body);
   }
 
   /// Envoie les changements de l'appareil et reçoit ceux qu'il n'a pas encore.

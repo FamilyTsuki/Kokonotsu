@@ -780,12 +780,215 @@ class SyncCursorsCompanion extends UpdateCompanion<SyncCursor> {
   }
 }
 
+class $SeenNotificationsTable extends SeenNotifications
+    with TableInfo<$SeenNotificationsTable, SeenNotification> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SeenNotificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastNumberMeta = const VerificationMeta(
+    'lastNumber',
+  );
+  @override
+  late final GeneratedColumn<int> lastNumber = GeneratedColumn<int>(
+    'last_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, lastNumber];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'seen_notifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SeenNotification> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('last_number')) {
+      context.handle(
+        _lastNumberMeta,
+        lastNumber.isAcceptableOrUnknown(data['last_number']!, _lastNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_lastNumberMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SeenNotification map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SeenNotification(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      lastNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_number'],
+      )!,
+    );
+  }
+
+  @override
+  $SeenNotificationsTable createAlias(String alias) {
+    return $SeenNotificationsTable(attachedDatabase, alias);
+  }
+}
+
+class SeenNotification extends DataClass
+    implements Insertable<SeenNotification> {
+  final int id;
+  final int lastNumber;
+  const SeenNotification({required this.id, required this.lastNumber});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['last_number'] = Variable<int>(lastNumber);
+    return map;
+  }
+
+  SeenNotificationsCompanion toCompanion(bool nullToAbsent) {
+    return SeenNotificationsCompanion(
+      id: Value(id),
+      lastNumber: Value(lastNumber),
+    );
+  }
+
+  factory SeenNotification.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SeenNotification(
+      id: serializer.fromJson<int>(json['id']),
+      lastNumber: serializer.fromJson<int>(json['lastNumber']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'lastNumber': serializer.toJson<int>(lastNumber),
+    };
+  }
+
+  SeenNotification copyWith({int? id, int? lastNumber}) => SeenNotification(
+    id: id ?? this.id,
+    lastNumber: lastNumber ?? this.lastNumber,
+  );
+  SeenNotification copyWithCompanion(SeenNotificationsCompanion data) {
+    return SeenNotification(
+      id: data.id.present ? data.id.value : this.id,
+      lastNumber: data.lastNumber.present
+          ? data.lastNumber.value
+          : this.lastNumber,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeenNotification(')
+          ..write('id: $id, ')
+          ..write('lastNumber: $lastNumber')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, lastNumber);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SeenNotification &&
+          other.id == this.id &&
+          other.lastNumber == this.lastNumber);
+}
+
+class SeenNotificationsCompanion extends UpdateCompanion<SeenNotification> {
+  final Value<int> id;
+  final Value<int> lastNumber;
+  const SeenNotificationsCompanion({
+    this.id = const Value.absent(),
+    this.lastNumber = const Value.absent(),
+  });
+  SeenNotificationsCompanion.insert({
+    this.id = const Value.absent(),
+    required int lastNumber,
+  }) : lastNumber = Value(lastNumber);
+  static Insertable<SeenNotification> custom({
+    Expression<int>? id,
+    Expression<int>? lastNumber,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (lastNumber != null) 'last_number': lastNumber,
+    });
+  }
+
+  SeenNotificationsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? lastNumber,
+  }) {
+    return SeenNotificationsCompanion(
+      id: id ?? this.id,
+      lastNumber: lastNumber ?? this.lastNumber,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (lastNumber.present) {
+      map['last_number'] = Variable<int>(lastNumber.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SeenNotificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('lastNumber: $lastNumber')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LocalDatabase extends GeneratedDatabase {
   _$LocalDatabase(QueryExecutor e) : super(e);
   $LocalDatabaseManager get managers => $LocalDatabaseManager(this);
   late final $LocalProjectsTable localProjects = $LocalProjectsTable(this);
   late final $LocalBlocksTable localBlocks = $LocalBlocksTable(this);
   late final $SyncCursorsTable syncCursors = $SyncCursorsTable(this);
+  late final $SeenNotificationsTable seenNotifications =
+      $SeenNotificationsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -794,6 +997,7 @@ abstract class _$LocalDatabase extends GeneratedDatabase {
     localProjects,
     localBlocks,
     syncCursors,
+    seenNotifications,
   ];
 }
 
@@ -1294,6 +1498,160 @@ typedef $$SyncCursorsTableProcessedTableManager =
       SyncCursor,
       PrefetchHooks Function()
     >;
+typedef $$SeenNotificationsTableCreateCompanionBuilder =
+    SeenNotificationsCompanion Function({
+      Value<int> id,
+      required int lastNumber,
+    });
+typedef $$SeenNotificationsTableUpdateCompanionBuilder =
+    SeenNotificationsCompanion Function({Value<int> id, Value<int> lastNumber});
+
+class $$SeenNotificationsTableFilterComposer
+    extends Composer<_$LocalDatabase, $SeenNotificationsTable> {
+  $$SeenNotificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SeenNotificationsTableOrderingComposer
+    extends Composer<_$LocalDatabase, $SeenNotificationsTable> {
+  $$SeenNotificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SeenNotificationsTableAnnotationComposer
+    extends Composer<_$LocalDatabase, $SeenNotificationsTable> {
+  $$SeenNotificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get lastNumber => $composableBuilder(
+    column: $table.lastNumber,
+    builder: (column) => column,
+  );
+}
+
+class $$SeenNotificationsTableTableManager
+    extends
+        RootTableManager<
+          _$LocalDatabase,
+          $SeenNotificationsTable,
+          SeenNotification,
+          $$SeenNotificationsTableFilterComposer,
+          $$SeenNotificationsTableOrderingComposer,
+          $$SeenNotificationsTableAnnotationComposer,
+          $$SeenNotificationsTableCreateCompanionBuilder,
+          $$SeenNotificationsTableUpdateCompanionBuilder,
+          (
+            SeenNotification,
+            BaseReferences<
+              _$LocalDatabase,
+              $SeenNotificationsTable,
+              SeenNotification
+            >,
+          ),
+          SeenNotification,
+          PrefetchHooks Function()
+        > {
+  $$SeenNotificationsTableTableManager(
+    _$LocalDatabase db,
+    $SeenNotificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SeenNotificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SeenNotificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SeenNotificationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback: ({
+            Value<int> id = const Value.absent(),
+            Value<int> lastNumber = const Value.absent(),
+          }) => SeenNotificationsCompanion(id: id, lastNumber: lastNumber),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int lastNumber,
+              }) => SeenNotificationsCompanion.insert(
+                id: id,
+                lastNumber: lastNumber,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SeenNotificationsTable, SeenNotification>(table),
+                  BaseReferences<
+                    _$LocalDatabase,
+                    $SeenNotificationsTable,
+                    SeenNotification
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SeenNotificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LocalDatabase,
+      $SeenNotificationsTable,
+      SeenNotification,
+      $$SeenNotificationsTableFilterComposer,
+      $$SeenNotificationsTableOrderingComposer,
+      $$SeenNotificationsTableAnnotationComposer,
+      $$SeenNotificationsTableCreateCompanionBuilder,
+      $$SeenNotificationsTableUpdateCompanionBuilder,
+      (
+        SeenNotification,
+        BaseReferences<
+          _$LocalDatabase,
+          $SeenNotificationsTable,
+          SeenNotification
+        >,
+      ),
+      SeenNotification,
+      PrefetchHooks Function()
+    >;
 
 class $LocalDatabaseManager {
   final _$LocalDatabase _db;
@@ -1304,4 +1662,6 @@ class $LocalDatabaseManager {
       $$LocalBlocksTableTableManager(_db, _db.localBlocks);
   $$SyncCursorsTableTableManager get syncCursors =>
       $$SyncCursorsTableTableManager(_db, _db.syncCursors);
+  $$SeenNotificationsTableTableManager get seenNotifications =>
+      $$SeenNotificationsTableTableManager(_db, _db.seenNotifications);
 }

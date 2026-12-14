@@ -26,3 +26,11 @@ bool get supportsHomeWidget {
   }
   return defaultTargetPlatform == TargetPlatform.android;
 }
+
+/// Les notifications de bureau passent par `notify-send`, sous Linux.
+bool get supportsDesktopNotifications {
+  if (kIsWeb) {
+    return false;
+  }
+  return defaultTargetPlatform == TargetPlatform.linux;
+}
