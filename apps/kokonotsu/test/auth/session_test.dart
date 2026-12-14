@@ -50,10 +50,43 @@ void main() {
     final sessionStore = MemorySessionStore();
     final session = buildSession(MockClient(acceptLogin), sessionStore);
 
-    await session.login('secret');
+    await session.login(serverAddress: 'koko.example.org/', password: 'secret');
 
     expect(session.status, SessionStatus.signedIn);
     expect(sessionStore.token, 'koko_abc');
+    expect(sessionStore.serverAddress, 'https://koko.example.org');
+    expect(session.serverAddress, 'https://koko.example.org');
+  });
+
+  test('logging in calls the server that was typed', () async {
+    Uri? calledUrl;
+    Future<http.Response> recordUrl(http.Request request) async {
+      calledUrl = request.url;
+      return acceptLogin(request);
+    }
+
+    final session = buildSession(MockClient(recordUrl), MemorySessionStore());
+
+    await session.login(
+      serverAddress: 'http://192.168.1.20:8080',
+      password: 'secret',
+    );
+
+    expect(calledUrl.toString(), 'http://192.168.1.20:8080/auth/login');
+  });
+
+  test('a saved server address is used again', () async {
+    final session = buildSession(
+      MockClient(acceptLogin),
+      MemorySessionStore(
+        token: 'koko_saved',
+        serverAddress: 'https://koko.example.org',
+      ),
+    );
+
+    await session.restore();
+
+    expect(session.serverAddress, 'https://koko.example.org');
   });
 
   test('logging out forgets the token', () async {
