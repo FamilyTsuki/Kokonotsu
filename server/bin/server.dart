@@ -102,7 +102,9 @@ Future<void> main() async {
     InternetAddress.loopbackIPv4,
     readPort(),
   );
-  print('Kokonotsu server listening on http://localhost:${server.port}');
+  stdout.writeln(
+    'Kokonotsu server listening on http://localhost:${server.port}',
+  );
   printNotificationChannels(notifier);
 
   final reminderChecker = ReminderChecker(
@@ -118,14 +120,14 @@ Future<void> main() async {
 
 void printNotificationChannels(Notifier notifier) {
   if (!notifier.hasChannels) {
-    print('No notification channel configured.');
+    stdout.writeln('No notification channel configured.');
     return;
   }
   final names = <String>[];
   for (final channel in notifier.channels) {
     names.add(channel.name);
   }
-  print('Notification channels: ${names.join(', ')}');
+  stdout.writeln('Notification channels: ${names.join(', ')}');
 }
 
 DateTime currentUtcTime() {

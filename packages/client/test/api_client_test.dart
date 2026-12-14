@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:test/test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
+import 'package:test/test.dart';
 
 final serverUrl = Uri.parse('http://localhost:8080');
 
@@ -111,7 +111,7 @@ void main() {
         jsonEncode({
           'change_number': 8,
           'projects': [projectJson('project-2', 'Autre')],
-          'blocks': [],
+          'blocks': <Object?>[],
         }),
         200,
       );
@@ -161,7 +161,7 @@ void main() {
 
   test('refuses a notification feed without last number', () {
     expect(
-      () => NotificationFeed.fromJson({'notifications': []}),
+      () => NotificationFeed.fromJson({'notifications': <Object?>[]}),
       throwsFormatException,
     );
   });

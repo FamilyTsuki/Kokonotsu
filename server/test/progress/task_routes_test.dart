@@ -35,7 +35,7 @@ void main() {
 
     final response = await server.send('GET', '/projects/$projectId/tasks');
 
-    expect(await readJson(response), {'tasks': []});
+    expect(await readJson(response), {'tasks': <Object?>[]});
   });
 
   test('adds a task and gives its address', () async {

@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 33 / 38 (87 %)
+Avancement : 34 / 38 (89 %)
 
 ## Mise en place
 
@@ -10,7 +10,7 @@ Avancement : 33 / 38 (87 %)
 - [x] Initialiser le projet Flutter (Android, Linux, Web)
 - [x] Initialiser le serveur Dart avec `shelf`
 - [x] Mettre en place PostgreSQL avec Docker pour le développement
-- [ ] Mettre en place le lint et le formatage Dart
+- [x] Mettre en place le lint et le formatage Dart
 
 ## Serveur
 
