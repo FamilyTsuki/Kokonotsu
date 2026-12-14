@@ -31,6 +31,7 @@ class ProgressTestServer {
     ).register(router);
     TaskRoutes(projectBlocks).register(router);
     MilestoneRoutes(projectBlocks).register(router);
+    JournalRoutes(projectBlocks).register(router);
     handler = router.call;
   }
 
