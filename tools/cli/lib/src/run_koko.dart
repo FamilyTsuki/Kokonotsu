@@ -8,6 +8,7 @@ import 'commands/delete_command.dart';
 import 'commands/journal_command.dart';
 import 'commands/link_command.dart';
 import 'commands/milestone_command.dart';
+import 'commands/next_command.dart';
 import 'commands/notify_command.dart';
 import 'commands/projects_command.dart';
 import 'commands/rename_command.dart';
@@ -56,6 +57,7 @@ CommandRunner<void> _buildRunner(KokoContext context) {
   );
   runner.addCommand(ProjectsCommand(context));
   runner.addCommand(ShowCommand(context));
+  runner.addCommand(NextCommand(context));
   runner.addCommand(CreateCommand(context));
   runner.addCommand(RenameCommand(context));
   runner.addCommand(DeleteCommand(context));
