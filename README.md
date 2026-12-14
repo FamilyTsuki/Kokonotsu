@@ -102,6 +102,7 @@ Le secret n'est affiché qu'une seule fois, à la création.
 ```sh
 set -a; . ./.env; set +a
 dart test packages/core
+dart test packages/blocks/tasks
 (cd server && dart test)
 ```
 
