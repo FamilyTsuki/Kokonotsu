@@ -49,3 +49,8 @@ export 'src/reminders/reminder_schedule.dart';
 export 'src/sync/changes.dart';
 export 'src/sync/incoming_changes.dart';
 export 'src/sync/sync_routes.dart';
+export 'src/progress/project_blocks.dart';
+export 'src/progress/progress_routes.dart';
+export 'src/progress/task_routes.dart';
+export 'src/progress/milestone_routes.dart';
+export 'src/progress/journal_routes.dart';
