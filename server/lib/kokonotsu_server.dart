@@ -52,3 +52,4 @@ export 'src/sync/sync_routes.dart';
 export 'src/progress/project_blocks.dart';
 export 'src/progress/progress_routes.dart';
 export 'src/progress/task_routes.dart';
+export 'src/progress/milestone_routes.dart';
