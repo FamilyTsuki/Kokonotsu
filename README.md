@@ -217,6 +217,9 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `GET` | `/projects/<id>/journal` | Lire le journal, de la note la plus récente à la plus ancienne |
 | `POST` | `/projects/<id>/journal` | Écrire une note (`{"title": "...", "text": "..."}`) |
 | `GET` | `/projects/<id>/journal/<id>` | Lire une note |
+| `GET` | `/projects/<id>/links` | Lister les liens |
+| `POST` | `/projects/<id>/links` | Ajouter un lien (`{"title": "...", "url": "..."}`, `https://` est ajouté s'il manque) |
+| `DELETE` | `/projects/<id>/links/<id>` | Supprimer un lien |
 | `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
 | `GET` | `/notifications?after=<numéro>` | Lire les notifications envoyées après un numéro |
 | `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |
@@ -284,7 +287,7 @@ dart pub global activate --source path tools/cli
 | Commande | Rôle |
 | --- | --- |
 | `koko projects` | Lister les projets avec leur avancement |
-| `koko show <projet>` | Afficher l'avancement, les tâches, les étapes et le journal d'un projet |
+| `koko show <projet>` | Afficher l'avancement, les tâches, les étapes, les liens et le journal d'un projet |
 | `koko create <nom>` | Créer un projet |
 | `koko task add [--due <date>] <projet> <titre>` | Ajouter une tâche, avec une échéance `AAAA-MM-JJ` si besoin |
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
@@ -295,13 +298,15 @@ dart pub global activate --source path tools/cli
 | `koko milestone reopen <projet> <id>` | Remettre une étape à atteindre |
 | `koko milestone target <projet> <id> <date\|aucune>` | Changer ou enlever la date cible d'une étape |
 | `koko journal add [--text <texte>] <projet> <titre>` | Écrire une note datée de maintenant dans le journal |
+| `koko link add <projet> <adresse> <titre>` | Ajouter un lien (dépôt, doc, maquettes...) |
+| `koko link remove <projet> <id>` | Supprimer un lien |
 | `koko notify [--title <titre>] <message>` | M'envoyer une notification |
 
 Un projet se désigne par son id ou par son nom, sans tenir compte des majuscules.
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 
@@ -325,6 +330,7 @@ dart test packages/core
 dart test packages/blocks/tasks
 dart test packages/blocks/milestones
 dart test packages/blocks/journal
+dart test packages/blocks/links
 dart test packages/sync
 dart test packages/client
 dart test packages/actions
