@@ -12,6 +12,9 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   kokonotsu_core: any
+  http: ^1.7.0
+  flutter_secure_storage: ^11.2.0
+  kokonotsu_tasks_block: any
 
 dev_dependencies:
   flutter_test:
