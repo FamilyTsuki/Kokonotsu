@@ -46,7 +46,7 @@ void main() {
     final block = await changes.addBlock('project-1', 'milestones');
 
     expect(block.position, 1);
-    expect(block.data, {'milestones': []});
+    expect(block.data, {'milestones': <Object?>[]});
     expect(await store.isBlockPending(block.id), isTrue);
   });
 
