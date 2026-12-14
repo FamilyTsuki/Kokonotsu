@@ -69,6 +69,19 @@ Future<void> main() async {
     now: currentUtcTime,
   ).register(router);
   NotificationRoutes(notifier, inbox: notificationInbox).register(router);
+  final projectBlocks = ProjectBlocks(
+    projectRepository: projectRepository,
+    blockRepository: blockRepository,
+    generateId: generateUuidV4,
+    now: currentUtcTime,
+  );
+  ProgressRoutes(
+    projectBlocks: projectBlocks,
+    registry: blockRegistry,
+  ).register(router);
+  TaskRoutes(projectBlocks).register(router);
+  MilestoneRoutes(projectBlocks).register(router);
+  JournalRoutes(projectBlocks).register(router);
   SyncRoutes(
     projectRepository: projectRepository,
     blockRepository: blockRepository,
