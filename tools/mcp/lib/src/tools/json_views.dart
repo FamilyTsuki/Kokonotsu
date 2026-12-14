@@ -1,6 +1,7 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
+import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
@@ -35,12 +36,17 @@ Map<String, Object?> projectDetailsJson(ProjectDetails details) {
   for (final entry in details.journal) {
     journal.add(journalEntryJson(entry));
   }
+  final links = <Map<String, Object?>>[];
+  for (final link in details.links) {
+    links.add(linkJson(link));
+  }
   return {
     'id': details.project.id,
     'name': details.project.name,
     'progress_percent': progressPercent(details.progress),
     'tasks': tasks,
     'milestones': milestones,
+    'links': links,
     'journal': journal,
   };
 }
@@ -88,6 +94,10 @@ Map<String, Object?> journalEntryChangeJson(JournalEntryChange change) {
     'project': change.project.name,
     'entry': journalEntryJson(change.entry),
   };
+}
+
+Map<String, Object?> linkJson(Link link) {
+  return {'id': link.id, 'title': link.title, 'url': link.url};
 }
 
 String? _dateText(DueDate? date) {
