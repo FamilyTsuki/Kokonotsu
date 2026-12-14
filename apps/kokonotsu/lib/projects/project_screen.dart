@@ -4,10 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../blocks/block_body.dart';
 import '../blocks/block_dialogs.dart';
 import '../blocks/block_frame.dart';
+import '../layout/screen_layout.dart';
 import '../sync/sync_problem_banner.dart';
 import 'project_controller.dart';
-
-const _padding = 16.0;
 
 /// Écran d'un projet : ses blocs, les uns sous les autres.
 class ProjectScreen extends StatefulWidget {
@@ -72,10 +71,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
     if (controller.blocks.isEmpty) {
       return const Center(child: Text('Aucun bloc dans ce projet.'));
     }
-    return ListView(
-      padding: const EdgeInsets.all(_padding),
-      children: _buildBlockViews(),
-    );
+    Widget buildList(BuildContext context, BoxConstraints constraints) {
+      return ListView(
+        padding: readableListPadding(constraints.maxWidth),
+        children: _buildBlockViews(),
+      );
+    }
+
+    return LayoutBuilder(builder: buildList);
   }
 
   List<Widget> _buildBlockViews() {
