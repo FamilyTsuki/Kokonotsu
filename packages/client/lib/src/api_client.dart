@@ -59,6 +59,21 @@ class ApiClient {
     return Project.fromJson(body as Map<String, Object?>);
   }
 
+  /// Donne au projet [projectId] le nom [name].
+  Future<Project> renameProject(String projectId, String name) async {
+    final body = await _send(
+      'PATCH',
+      '/projects/$projectId',
+      body: {_nameField: name},
+    );
+    return Project.fromJson(body as Map<String, Object?>);
+  }
+
+  /// Supprime le projet [projectId] et ses blocs.
+  Future<void> deleteProject(String projectId) async {
+    await _send('DELETE', '/projects/$projectId');
+  }
+
   Future<List<Block>> listBlocks(String projectId) async {
     final body = await _send('GET', '/projects/$projectId/blocks');
     final blocks = <Block>[];
