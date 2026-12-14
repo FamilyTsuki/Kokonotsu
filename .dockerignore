@@ -4,6 +4,7 @@
 !packages/blocks/tasks
 !packages/blocks/milestones
 !packages/blocks/journal
+!packages/blocks/links
 !packages/sync
 !server
 **/.dart_tool

@@ -28,6 +28,8 @@ void main() {
         'reopen_milestone',
         'set_milestone_target',
         'write_journal_entry',
+        'add_link',
+        'remove_link',
         'notify',
       ]),
     );
@@ -69,6 +71,7 @@ void main() {
         {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
       ],
       'milestones': <Object?>[],
+      'links': <Object?>[],
       'journal': <Object?>[],
     });
   });
@@ -103,6 +106,7 @@ void main() {
           'target': '2027-01-31',
         },
       ],
+      'links': <Object?>[],
       'journal': <Object?>[],
     });
   });

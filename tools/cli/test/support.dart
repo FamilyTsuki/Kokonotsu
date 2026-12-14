@@ -63,3 +63,14 @@ List<Object?> storedJournalEntries(FakeServer server, String projectId) {
   }
   throw StateError('Project $projectId has no journal block.');
 }
+
+/// Liens du bloc liens d'un projet du faux serveur.
+List<Object?> storedLinks(FakeServer server, String projectId) {
+  for (final block in server.blocksByProject[projectId]!) {
+    if (block['type'] == 'links') {
+      final data = block['data'] as Map;
+      return data['links'] as List;
+    }
+  }
+  throw StateError('Project $projectId has no links block.');
+}
