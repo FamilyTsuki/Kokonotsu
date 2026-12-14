@@ -16,6 +16,8 @@ export 'src/auth/token_secret.dart';
 export 'src/block_types/journal/journal_routes.dart';
 export 'src/block_types/links/link_routes.dart';
 export 'src/block_types/milestones/milestone_routes.dart';
+export 'src/block_types/server_block.dart';
+export 'src/block_types/server_blocks.dart';
 export 'src/block_types/tasks/task_routes.dart';
 export 'src/blocks/block_repository.dart';
 export 'src/blocks/block_routes.dart';
