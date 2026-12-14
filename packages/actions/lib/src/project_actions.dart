@@ -1,14 +1,8 @@
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
-import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
-import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'action_exception.dart';
-import 'journal_block_lookup.dart';
-import 'links_block_lookup.dart';
-import 'milestones_block_lookup.dart';
 import 'project_details.dart';
 import 'project_lookup.dart';
 import 'tasks_block_lookup.dart';
@@ -37,46 +31,7 @@ class ProjectActions {
     final blocks = await apiClient.listBlocks(project.id);
     final progress = computeProjectProgress(blocks, registry);
 
-    return ProjectDetails(
-      project: project,
-      progress: progress,
-      tasks: _readTasks(blocks),
-      milestones: _readMilestones(blocks),
-      journal: _readJournal(blocks),
-      links: _readLinks(blocks),
-    );
-  }
-
-  List<Task> _readTasks(List<Block> blocks) {
-    final tasksBlock = findTasksBlock(blocks);
-    if (tasksBlock == null) {
-      return [];
-    }
-    return TaskList.fromData(tasksBlock.data).tasks;
-  }
-
-  List<Milestone> _readMilestones(List<Block> blocks) {
-    final milestonesBlock = findMilestonesBlock(blocks);
-    if (milestonesBlock == null) {
-      return [];
-    }
-    return MilestoneList.fromData(milestonesBlock.data).milestones;
-  }
-
-  List<JournalEntry> _readJournal(List<Block> blocks) {
-    final journalBlock = findJournalBlock(blocks);
-    if (journalBlock == null) {
-      return [];
-    }
-    return Journal.fromData(journalBlock.data).newestFirst;
-  }
-
-  List<Link> _readLinks(List<Block> blocks) {
-    final linksBlock = findLinksBlock(blocks);
-    if (linksBlock == null) {
-      return [];
-    }
-    return LinkList.fromData(linksBlock.data).links;
+    return ProjectDetails(project: project, progress: progress, blocks: blocks);
   }
 
   Future<Project> createProject(String name) async {

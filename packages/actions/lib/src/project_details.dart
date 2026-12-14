@@ -12,28 +12,18 @@ class ProjectSummary {
   final double? progress;
 }
 
-/// Un projet, son avancement, ses tâches, ses étapes, son journal et ses
-/// liens.
+/// Un projet, son avancement et ses blocs. Le contenu de chaque bloc se lit
+/// avec la fonction de son type, comme [readTasks].
 class ProjectDetails {
   const ProjectDetails({
     required this.project,
     required this.progress,
-    required this.tasks,
-    required this.milestones,
-    required this.journal,
-    required this.links,
+    required this.blocks,
   });
 
   final Project project;
   final double? progress;
-  final List<Task> tasks;
-  final List<Milestone> milestones;
-
-  /// Notes du journal, de la plus récente à la plus ancienne.
-  final List<JournalEntry> journal;
-
-  /// Liens utiles, dans l'ordre où ils ont été ajoutés.
-  final List<Link> links;
+  final List<Block> blocks;
 }
 
 /// Une tâche qui vient d'être ajoutée ou modifiée.
