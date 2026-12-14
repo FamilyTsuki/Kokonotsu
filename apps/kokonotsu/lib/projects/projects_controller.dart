@@ -42,6 +42,16 @@ class ProjectsController extends ChangeNotifier {
     await load();
   }
 
+  Future<void> renameProject(Project project, String newName) async {
+    await data.changes.renameProject(project, newName);
+    await load();
+  }
+
+  Future<void> deleteProject(Project project) async {
+    await data.changes.deleteProject(project);
+    await load();
+  }
+
   /// Ajoute une tâche au premier bloc tâches du projet, créé s'il manque.
   Future<void> addTask(String projectId, String title) async {
     final block = await data.changes.findOrAddBlock(
