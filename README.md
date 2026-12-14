@@ -55,6 +55,18 @@ Il faut Docker et le SDK Dart (fourni avec Flutter).
 
 Le serveur écoute sur `http://localhost:8080`. Les migrations sont appliquées au démarrage.
 
+## Lancer le serveur avec Docker
+
+Le serveur a aussi une image Docker, compilée en natif (environ 20 Mo). Avec le même `.env`, le profil `server` démarre la base et le serveur :
+
+```sh
+docker compose --profile server up -d --build
+```
+
+Le serveur écoute sur `http://localhost:8080` (`KOKONOTSU_PORT` pour en changer). Les rappels d'échéance suivent le fuseau `KOKONOTSU_TIMEZONE`, `Europe/Paris` par défaut.
+
+Sans le profil, `docker compose up -d` ne démarre que la base, pour lancer le serveur avec `dart run` pendant le développement.
+
 ## Lancer l'application
 
 Avec le serveur démarré :

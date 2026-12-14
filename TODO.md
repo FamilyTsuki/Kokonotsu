@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 35 / 38 (92 %)
+Avancement : 36 / 38 (95 %)
 
 ## Mise en place
 
@@ -60,6 +60,6 @@ Avancement : 35 / 38 (92 %)
 
 ## Déploiement
 
-- [ ] Image Docker du serveur
+- [x] Image Docker du serveur
 - [ ] Hébergement sur la machine maison
 - [ ] Exposition via un tunnel
