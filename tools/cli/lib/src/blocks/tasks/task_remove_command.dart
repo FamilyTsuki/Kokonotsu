@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko task remove <projet> <id>` : supprime une tâche.
 class TaskRemoveCommand extends KokoCommand {

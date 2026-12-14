@@ -1,19 +1,14 @@
-import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
-import 'journal_output.dart';
+import '../cli_block.dart';
 import 'koko_command.dart';
-import 'links_output.dart';
 
-const _doneMark = '[x]';
-const _todoMark = '[ ]';
-
-/// `koko show <projet>` : affiche l'avancement, les tâches, les étapes, les
-/// liens et le journal d'un projet.
+/// `koko show <projet>` : affiche l'avancement d'un projet, puis le contenu
+/// de chacun de ses [blocks].
 class ShowCommand extends KokoCommand {
-  ShowCommand(super.context);
+  ShowCommand(super.context, this.blocks);
+
+  final List<CliBlock> blocks;
 
   @override
   String get name {
@@ -39,47 +34,8 @@ class ShowCommand extends KokoCommand {
     final progressLabel = formatProgress(details.progress);
     context.output.writeln('${details.project.name} : $progressLabel');
 
-    _writeTasks(readTasks(details.blocks));
-    _writeMilestones(readMilestones(details.blocks));
-    writeLinks(context.output, readLinks(details.blocks));
-    writeJournal(context.output, readJournal(details.blocks));
-  }
-
-  void _writeTasks(List<Task> tasks) {
-    if (tasks.isEmpty) {
-      context.output.writeln('Aucune tâche.');
-      return;
+    for (final block in blocks) {
+      block.writeDetails(context.output, details.blocks);
     }
-    for (final task in tasks) {
-      var line = '${_mark(task.done)} ${task.id}  ${task.title}';
-      final due = task.due;
-      if (due != null) {
-        line = '$line  (échéance ${due.toIso()})';
-      }
-      context.output.writeln(line);
-    }
-  }
-
-  void _writeMilestones(List<Milestone> milestones) {
-    if (milestones.isEmpty) {
-      return;
-    }
-    context.output.writeln('Étapes :');
-    for (final milestone in milestones) {
-      var line =
-          '${_mark(milestone.reached)} ${milestone.id}  ${milestone.title}';
-      final target = milestone.target;
-      if (target != null) {
-        line = '$line  (prévue le ${target.toIso()})';
-      }
-      context.output.writeln(line);
-    }
-  }
-
-  String _mark(bool finished) {
-    if (finished) {
-      return _doneMark;
-    }
-    return _todoMark;
   }
 }

@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko task rename <projet> <id> <titre>` : change le titre d'une tâche.
 class TaskRenameCommand extends KokoCommand {

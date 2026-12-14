@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko link remove <projet> <id>` : supprime un lien d'un projet.
 class LinkRemoveCommand extends KokoCommand {

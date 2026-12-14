@@ -1,6 +1,6 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 const _dueOption = 'due';
 

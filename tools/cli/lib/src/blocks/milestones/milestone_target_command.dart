@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko milestone target <projet> <id> <date|aucune>` : change la date cible.
 class MilestoneTargetCommand extends KokoCommand {
