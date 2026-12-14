@@ -5,7 +5,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../json_http.dart';
-import 'progress_json.dart';
+import 'journal_entry_json.dart';
 import 'project_blocks.dart';
 import 'request_errors.dart';
 import 'request_fields.dart';

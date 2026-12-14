@@ -6,10 +6,10 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 import '../json_http.dart';
-import 'progress_json.dart';
 import 'project_blocks.dart';
 import 'request_errors.dart';
 import 'request_fields.dart';
+import 'task_json.dart';
 
 const _titleField = 'title';
 const _doneField = 'done';
