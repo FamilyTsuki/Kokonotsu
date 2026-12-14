@@ -4,10 +4,10 @@ import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
+import '../block_types/journal/journal_entry_json.dart';
 import '../json_http.dart';
 import '../notifications/notification.dart';
 import '../notifications/notifier.dart';
-import '../progress/progress_json.dart';
 import '../progress/project_blocks.dart';
 import '../progress/request_errors.dart';
 import 'github_hook_reader.dart';

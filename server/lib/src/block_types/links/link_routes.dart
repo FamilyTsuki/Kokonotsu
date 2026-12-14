@@ -4,11 +4,11 @@ import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../json_http.dart';
-import 'progress_json.dart';
-import 'project_blocks.dart';
-import 'request_errors.dart';
-import 'request_fields.dart';
+import '../../json_http.dart';
+import '../../progress/project_blocks.dart';
+import '../../progress/request_errors.dart';
+import '../../progress/request_fields.dart';
+import 'link_json.dart';
 
 const _titleField = 'title';
 const _urlField = 'url';
