@@ -1,0 +1,122 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+
+import 'api_exception.dart';
+
+const _firstErrorStatus = 400;
+const _jsonContentType = 'application/json';
+const _passwordField = 'password';
+const _tokenField = 'token';
+const _nameField = 'name';
+const _typeField = 'type';
+const _dataField = 'data';
+const _errorField = 'error';
+
+/// Client de l'API REST du serveur Kokonotsu.
+class ApiClient {
+  ApiClient({required this.baseUrl, required this.httpClient});
+
+  final Uri baseUrl;
+  final http.Client httpClient;
+  String? token;
+
+  Future<String> login(String password) async {
+    final body = await _send(
+      'POST',
+      '/auth/login',
+      body: {_passwordField: password},
+    );
+    return (body as Map)[_tokenField] as String;
+  }
+
+  Future<void> logout() async {
+    await _send('POST', '/auth/logout');
+  }
+
+  Future<List<Project>> listProjects() async {
+    final body = await _send('GET', '/projects');
+    final projects = <Project>[];
+    for (final projectJson in body as List) {
+      projects.add(Project.fromJson(projectJson as Map<String, Object?>));
+    }
+    return projects;
+  }
+
+  Future<Project> createProject(String name) async {
+    final body = await _send('POST', '/projects', body: {_nameField: name});
+    return Project.fromJson(body as Map<String, Object?>);
+  }
+
+  Future<List<Block>> listBlocks(String projectId) async {
+    final body = await _send('GET', '/projects/$projectId/blocks');
+    final blocks = <Block>[];
+    for (final blockJson in body as List) {
+      blocks.add(Block.fromJson(blockJson as Map<String, Object?>));
+    }
+    return blocks;
+  }
+
+  Future<Block> addBlock(String projectId, String type) async {
+    final body = await _send(
+      'POST',
+      '/projects/$projectId/blocks',
+      body: {_typeField: type},
+    );
+    return Block.fromJson(body as Map<String, Object?>);
+  }
+
+  Future<Block> updateBlockData(
+    String blockId,
+    Map<String, Object?> data,
+  ) async {
+    final body = await _send(
+      'PATCH',
+      '/blocks/$blockId',
+      body: {_dataField: data},
+    );
+    return Block.fromJson(body as Map<String, Object?>);
+  }
+
+  Future<Object?> _send(String method, String path, {Object? body}) async {
+    final request = http.Request(method, baseUrl.resolve(path));
+    request.headers['content-type'] = _jsonContentType;
+    final currentToken = token;
+    if (currentToken != null) {
+      request.headers['authorization'] = 'Bearer $currentToken';
+    }
+    if (body != null) {
+      request.body = jsonEncode(body);
+    }
+
+    final response = await http.Response.fromStream(
+      await httpClient.send(request),
+    );
+    if (response.statusCode >= _firstErrorStatus) {
+      throw ApiException(response.statusCode, _readErrorMessage(response));
+    }
+    if (response.body.isEmpty) {
+      return null;
+    }
+    return jsonDecode(response.body);
+  }
+
+  String _readErrorMessage(http.Response response) {
+    final fallbackMessage = 'Server error ${response.statusCode}.';
+    final Object? body;
+    try {
+      body = jsonDecode(response.body);
+    } on FormatException {
+      return fallbackMessage;
+    }
+    if (body is! Map) {
+      return fallbackMessage;
+    }
+    final message = body[_errorField];
+    if (message is! String) {
+      return fallbackMessage;
+    }
+    return message;
+  }
+}
