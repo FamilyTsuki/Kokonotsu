@@ -3,8 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
+import 'app_version.dart';
 import 'auth/secure_session_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
@@ -15,6 +17,8 @@ import 'storage/drift_local_store.dart';
 import 'storage/local_changes.dart';
 import 'storage/open_local_database.dart';
 import 'sync/syncer.dart';
+import 'updates/update_controller.dart';
+import 'updates/update_installer.dart';
 import 'widget/background_refresh.dart';
 import 'widget/home_widget_publisher.dart';
 import 'widget/widget_publisher.dart';
@@ -56,6 +60,16 @@ void watchDesktopNotifications(AppData data) {
 
 AppData buildAppData(Session session) {
   final store = DriftLocalStore(openLocalDatabase());
+  UpdateController? updates;
+  if (supportsAppUpdates) {
+    updates = UpdateController(
+      apiClient: session.apiClient,
+      httpClient: http.Client(),
+      installer: const AndroidUpdateInstaller(),
+      downloadDirectory: getTemporaryDirectory,
+      installedBuildNumber: appVersion.buildNumber,
+    );
+  }
   final registry = buildBlockRegistry();
   return AppData(
     store: store,
@@ -67,6 +81,7 @@ AppData buildAppData(Session session) {
     ),
     syncer: Syncer(store: store, session: session),
     registry: registry,
+    updates: updates,
   );
 }
 

@@ -3,6 +3,7 @@ import 'package:kokonotsu/config.dart';
 import 'package:kokonotsu/storage/app_data.dart';
 import 'package:kokonotsu/storage/local_changes.dart';
 import 'package:kokonotsu/sync/syncer.dart';
+import 'package:kokonotsu/updates/update_controller.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
@@ -28,7 +29,11 @@ Session buildSignedInSession(FakeServer server) {
 }
 
 /// Données de l'app : copie locale vide en mémoire, synchronisée avec [server].
-AppData buildAppData(FakeServer server, {Session? session}) {
+AppData buildAppData(
+  FakeServer server, {
+  Session? session,
+  UpdateController? updates,
+}) {
   final store = openTestStore();
   final registry = buildRegistry();
   var nextId = 0;
@@ -50,5 +55,6 @@ AppData buildAppData(FakeServer server, {Session? session}) {
       session: session ?? buildSignedInSession(server),
     ),
     registry: registry,
+    updates: updates,
   );
 }

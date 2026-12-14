@@ -35,6 +35,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   void initState() {
     super.initState();
     widget.controller.load();
+    widget.controller.data.updates?.check();
   }
 
   @override
@@ -152,6 +153,23 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
   }
 
+  /// Icône des réglages, marquée d'un point quand une mise à jour attend.
+  Widget _buildSettingsIcon() {
+    final updates = widget.controller.data.updates;
+    if (updates == null) {
+      return const Icon(Icons.settings_outlined);
+    }
+
+    Widget buildIcon(BuildContext context, Widget? child) {
+      return Badge(
+        isLabelVisible: updates.hasUpdate,
+        child: const Icon(Icons.settings_outlined),
+      );
+    }
+
+    return ListenableBuilder(listenable: updates, builder: buildIcon);
+  }
+
   Widget _buildSelectedProject() {
     final selectedProject = _selectedProject;
     if (selectedProject == null) {
@@ -169,7 +187,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         actions: [
           IconButton(
             tooltip: 'Réglages',
-            icon: const Icon(Icons.settings_outlined),
+            icon: _buildSettingsIcon(),
             onPressed: _openSettings,
           ),
         ],
