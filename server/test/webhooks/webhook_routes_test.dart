@@ -22,6 +22,7 @@ void main() {
       'name': 'CI',
       'project_id': projectId,
       'notify': true,
+      'format': 'plain',
       'created_at': '2026-12-14T09:00:00.000Z',
       'path': '/hooks/id-1',
       'secret': webhookSecret,
