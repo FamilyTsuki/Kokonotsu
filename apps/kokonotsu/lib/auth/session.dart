@@ -1,21 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 
-import 'token_store.dart';
+import 'session_store.dart';
 
 enum SessionStatus { unknown, signedOut, signedIn }
 
 /// État de connexion de l'app.
 class Session extends ChangeNotifier {
-  Session({required this.apiClient, required this.tokenStore});
+  Session({required this.apiClient, required this.store});
 
   final ApiClient apiClient;
-  final TokenStore tokenStore;
+  final SessionStore store;
   SessionStatus status = SessionStatus.unknown;
 
   /// Reprend la session enregistrée au lancement précédent, s'il y en a une.
   Future<void> restore() async {
-    final token = await tokenStore.readToken();
+    final token = await store.readToken();
     if (token == null) {
       _setStatus(SessionStatus.signedOut);
       return;
@@ -27,7 +27,7 @@ class Session extends ChangeNotifier {
   Future<void> login(String password) async {
     final token = await apiClient.login(password);
     apiClient.token = token;
-    await tokenStore.saveToken(token);
+    await store.saveToken(token);
     _setStatus(SessionStatus.signedIn);
   }
 
@@ -45,7 +45,7 @@ class Session extends ChangeNotifier {
   /// Oublie un token que le serveur n'accepte plus.
   Future<void> expire() async {
     apiClient.token = null;
-    await tokenStore.deleteToken();
+    await store.deleteToken();
     _setStatus(SessionStatus.signedOut);
   }
 

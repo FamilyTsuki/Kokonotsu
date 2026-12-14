@@ -7,7 +7,7 @@ import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import 'memory_token_store.dart';
+import 'memory_session_store.dart';
 import 'test_store.dart';
 
 BlockRegistry buildRegistry() {
@@ -20,7 +20,7 @@ Session buildSignedInSession(FakeServer server) {
       baseUrl: Uri.parse('http://localhost:8080'),
       httpClient: server.client,
     ),
-    tokenStore: MemoryTokenStore(token: 'koko_test'),
+    store: MemorySessionStore(token: 'koko_test'),
   );
   session.apiClient.token = 'koko_test';
   session.status = SessionStatus.signedIn;

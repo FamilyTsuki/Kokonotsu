@@ -1,7 +1,7 @@
-import 'package:kokonotsu/auth/token_store.dart';
+import 'package:kokonotsu/auth/session_store.dart';
 
-class MemoryTokenStore implements TokenStore {
-  MemoryTokenStore({this.token});
+class MemorySessionStore implements SessionStore {
+  MemorySessionStore({this.token});
 
   String? token;
 
