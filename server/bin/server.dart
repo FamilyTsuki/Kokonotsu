@@ -82,6 +82,19 @@ Future<void> main() async {
   TaskRoutes(projectBlocks).register(router);
   MilestoneRoutes(projectBlocks).register(router);
   JournalRoutes(projectBlocks).register(router);
+  final webhookRepository = PostgresWebhookRepository(pool);
+  WebhookRoutes(
+    repository: webhookRepository,
+    projectBlocks: projectBlocks,
+    generateId: generateUuidV4,
+    generateSecret: generateTokenSecret,
+    now: currentUtcTime,
+  ).register(router);
+  HookRoutes(
+    repository: webhookRepository,
+    projectBlocks: projectBlocks,
+    notifier: notifier,
+  ).register(router);
   SyncRoutes(
     projectRepository: projectRepository,
     blockRepository: blockRepository,
