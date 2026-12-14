@@ -12,6 +12,9 @@ abstract class BlockType {
   /// Données d'un nouveau bloc.
   Map<String, Object?> createInitialData();
 
+  /// Message d'erreur si les données sont invalides, sinon `null`.
+  String? findDataError(Map<String, Object?> data);
+
   /// Avancement entre 0 et 1, ou `null` si le type n'en mesure pas.
   double? computeProgress(Map<String, Object?> data);
 }
