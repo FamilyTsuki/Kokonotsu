@@ -1,5 +1,5 @@
 import 'package:kokonotsu_cli/kokonotsu_cli.dart';
-import 'package:kokonotsu_cli/src/commands/journal_output.dart';
+import 'package:kokonotsu_cli/src/blocks/journal/journal_output.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:test/test.dart';
 

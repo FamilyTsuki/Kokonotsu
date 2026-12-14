@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import '../koko_context.dart';
+import '../../koko_context.dart';
 import 'journal_add_command.dart';
 
 /// `koko journal` : regroupe les commandes sur le journal.
