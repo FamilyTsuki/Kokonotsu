@@ -1,6 +1,7 @@
 import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
+import 'tools/journal_tools.dart';
 import 'tools/kokonotsu_tool.dart';
 import 'tools/milestone_tools.dart';
 import 'tools/notification_tools.dart';
@@ -13,7 +14,8 @@ const _instructions =
     'Kokonotsu suit l\'avancement de projets. '
     'Mettre à jour les tâches du projet sur lequel tu travailles '
     'quand tu en termines une ou quand tu en découvres une nouvelle, '
-    'et valider ses étapes quand elles sont atteintes.';
+    'valider ses étapes quand elles sont atteintes, '
+    'et noter dans son journal ce qui a été fait ou décidé.';
 
 /// Serveur MCP qui donne à une IA l'accès aux projets Kokonotsu.
 base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
@@ -28,6 +30,7 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
     _registerAll(buildProjectTools(actions));
     _registerAll(buildTaskTools(actions));
     _registerAll(buildMilestoneTools(actions));
+    _registerAll(buildJournalTools(actions));
     _registerAll(buildNotificationTools(actions.apiClient));
   }
 

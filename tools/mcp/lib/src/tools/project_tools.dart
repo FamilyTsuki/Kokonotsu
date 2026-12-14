@@ -44,7 +44,9 @@ List<KokonotsuTool> buildProjectTools(ProjectActions actions) {
       definition: Tool(
         name: 'get_project',
         description:
-            'Donne l\'avancement, les tâches et les étapes d\'un projet.',
+            'Donne l\'avancement, les tâches, les étapes et le journal '
+            'd\'un projet. Le journal va de la note la plus récente à la '
+            'plus ancienne.',
         inputSchema: Schema.object(
           properties: {projectArgument: projectReferenceSchema()},
           required: [projectArgument],

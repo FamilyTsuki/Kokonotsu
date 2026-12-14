@@ -1,9 +1,11 @@
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'action_exception.dart';
+import 'journal_block_lookup.dart';
 import 'milestones_block_lookup.dart';
 import 'project_details.dart';
 import 'project_lookup.dart';
@@ -38,6 +40,7 @@ class ProjectActions {
       progress: progress,
       tasks: _readTasks(blocks),
       milestones: _readMilestones(blocks),
+      journal: _readJournal(blocks),
     );
   }
 
@@ -55,6 +58,14 @@ class ProjectActions {
       return [];
     }
     return MilestoneList.fromData(milestonesBlock.data).milestones;
+  }
+
+  List<JournalEntry> _readJournal(List<Block> blocks) {
+    final journalBlock = findJournalBlock(blocks);
+    if (journalBlock == null) {
+      return [];
+    }
+    return Journal.fromData(journalBlock.data).newestFirst;
   }
 
   Future<Project> createProject(String name) async {

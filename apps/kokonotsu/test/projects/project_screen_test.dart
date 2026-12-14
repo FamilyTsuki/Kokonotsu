@@ -49,6 +49,21 @@ void main() {
     expect(find.text('Nouvelle étape'), findsOneWidget);
   });
 
+  testWidgets('adds a journal block and shows it', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    await openProjectScreen(tester, server);
+
+    await tester.tap(find.text('Ajouter un bloc'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Journal').last);
+    await tester.pumpAndSettle();
+
+    expect(server.blocksByProject[projectId]!.single['type'], 'journal');
+    expect(find.text('Journal · —'), findsOneWidget);
+    expect(find.text('Écrire une note'), findsOneWidget);
+  });
+
   testWidgets('removes a block after confirmation', (tester) async {
     final server = FakeServer();
     final projectId = server.addProject('Kokonotsu');
@@ -87,10 +102,10 @@ void main() {
     final server = FakeServer();
     final projectId = server.addProject('Kokonotsu');
     server.addTasksBlock(projectId, []);
-    server.blocksByProject[projectId]!.single['type'] = 'journal';
+    server.blocksByProject[projectId]!.single['type'] = 'kanban';
     await openProjectScreen(tester, server);
 
-    expect(find.text('Bloc « journal »'), findsOneWidget);
+    expect(find.text('Bloc « kanban »'), findsOneWidget);
     expect(
       find.text('L\'app ne sait pas encore afficher ce bloc.'),
       findsOneWidget,
