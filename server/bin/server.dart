@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -29,6 +30,7 @@ Future<void> main() async {
 
   final projectRepository = PostgresProjectRepository(pool);
   final blockRegistry = BlockRegistry();
+  blockRegistry.register(const TasksBlockType());
 
   final router = Router();
   ProjectRoutes(
