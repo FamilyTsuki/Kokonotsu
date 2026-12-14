@@ -131,7 +131,7 @@ curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/notifications -d
 
 ## Utiliser l'API
 
-Toutes les routes, sauf la connexion et les webhooks, demandent un token dans l'en-tête `Authorization`.
+Toutes les routes, sauf la connexion, les webhooks et le téléchargement de l'app, demandent un token dans l'en-tête `Authorization`.
 
 Se connecter avec le mot de passe défini dans `KOKONOTSU_PASSWORD` :
 
@@ -197,6 +197,9 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `POST` | `/webhooks` | Créer un webhook (`{"name": "...", "project_id": "...", "notify": true, "format": "plain"}`) |
 | `GET` | `/webhooks/<id>` | Lire un webhook |
 | `DELETE` | `/webhooks/<id>` | Supprimer un webhook |
+| `GET` | `/app/android` | Dernière version de l'app Android (sans token) |
+| `GET` | `/app/android/kokonotsu.apk` | Télécharger l'APK (sans token) |
+| `PUT` | `/app/android?version=<nom>&build=<numéro>` | Publier un nouvel APK, plus récent que le précédent |
 | `POST` | `/hooks/<id>` | Appel d'un service extérieur, avec l'en-tête `X-Webhook-Secret` ou la signature GitHub |
 
 ## Webhooks entrants
