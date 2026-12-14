@@ -252,4 +252,10 @@ dart test tools/mcp
 (cd apps/kokonotsu && flutter test)
 ```
 
+Avant de commiter, vérifier le formatage et l'analyse de tous les paquets (les règles communes sont dans `analysis_options.yaml`, à la racine) :
+
+```sh
+./scripts/lint.sh
+```
+
 Sans la variable `KOKONOTSU_TEST_DB_NAME`, les tests qui ont besoin de PostgreSQL sont ignorés.
