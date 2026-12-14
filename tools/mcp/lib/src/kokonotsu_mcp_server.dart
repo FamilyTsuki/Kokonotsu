@@ -1,16 +1,16 @@
 import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'tools/journal_tools.dart';
+import 'blocks/journal/journal_tools.dart';
+import 'blocks/links/link_tools.dart';
+import 'blocks/milestones/milestone_tools.dart';
+import 'blocks/tasks/task_edit_tools.dart';
+import 'blocks/tasks/task_tools.dart';
 import 'tools/kokonotsu_tool.dart';
-import 'tools/link_tools.dart';
-import 'tools/milestone_tools.dart';
 import 'tools/next_task_tools.dart';
 import 'tools/notification_tools.dart';
 import 'tools/project_management_tools.dart';
 import 'tools/project_tools.dart';
-import 'tools/task_edit_tools.dart';
-import 'tools/task_tools.dart';
 
 const _serverName = 'kokonotsu';
 const _serverVersion = '0.1.0';
