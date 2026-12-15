@@ -105,4 +105,5 @@ Il n'y a qu'un seul utilisateur.
 | Mise à jour du widget en arrière-plan | `workmanager` |
 | Arguments de la CLI | `args` |
 | Serveur MCP | `dart_mcp` |
+| Requêtes sortantes du serveur (notifications) | `http` |
 | Notifications bureau | `flutter_local_notifications` |

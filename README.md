@@ -89,6 +89,22 @@ flutter run -d <téléphone>
 
 Le widget se met à jour à chaque chargement des projets dans l'application, et en arrière-plan toutes les 15 minutes quand le réseau est disponible.
 
+## Notifications
+
+Le serveur envoie les notifications sur les canaux activés dans `.env`. Un canal sans variable reste désactivé.
+
+| Canal | Variables |
+| --- | --- |
+| ntfy | `KOKONOTSU_NTFY_URL` (par exemple `https://ntfy.sh/mon-topic`), `KOKONOTSU_NTFY_TOKEN` si le topic est protégé |
+| Discord | `KOKONOTSU_DISCORD_WEBHOOK_URL` (Paramètres du salon > Intégrations > Webhooks) |
+| Telegram | `KOKONOTSU_TELEGRAM_BOT_TOKEN` (donné par @BotFather) et `KOKONOTSU_TELEGRAM_CHAT_ID` |
+
+Au démarrage, le serveur affiche les canaux actifs. Pour essayer :
+
+```sh
+curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/notifications -d '{"title": "Test", "message": "Ça marche"}'
+```
+
 ## Utiliser l'API
 
 Toutes les routes, sauf la connexion, demandent un token dans l'en-tête `Authorization`.
@@ -130,6 +146,7 @@ Le secret n'est affiché qu'une seule fois, à la création.
 | `POST` | `/projects/<id>/blocks` | Ajouter un bloc (`{"type": "..."}`) |
 | `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
 | `DELETE` | `/blocks/<id>` | Supprimer un bloc |
+| `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
 
 ## Utiliser la CLI
 
@@ -156,12 +173,13 @@ dart pub global activate --source path tools/cli
 | `koko task add <projet> <titre>` | Ajouter une tâche |
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
 | `koko task undo <projet> <id>` | Remettre une tâche à faire |
+| `koko notify [--title <titre>] <message>` | M'envoyer une notification |
 
 Un projet se désigne par son id ou par son nom, sans tenir compte des majuscules.
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task` et `reopen_task`.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 

@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 20 / 37 (54 %)
+Avancement : 23 / 38 (61 %)
 
 ## Mise en place
 
@@ -52,10 +52,11 @@ Avancement : 20 / 37 (54 %)
 
 ## Notifications
 
-- [ ] ntfy
+- [x] ntfy
 - [ ] Bureau Linux
-- [ ] Discord
-- [ ] Telegram
+- [x] Discord
+- [x] Telegram
+- [ ] Échéances sur les tâches : rappel la veille et le jour même
 
 ## Déploiement
 
