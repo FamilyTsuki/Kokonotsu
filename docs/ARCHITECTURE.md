@@ -13,6 +13,7 @@ tools/
   mcp/                Serveur MCP
 packages/
   core/               Modèles partagés et contrat des blocs
+  client/             Client de l'API REST, partagé par l'app, la CLI et le MCP
   sync/               Protocole de synchronisation
   blocks/
     tasks/            Bloc tâches
@@ -33,7 +34,7 @@ Les paquets sont reliés avec les workspaces Dart (`workspace:` dans le `pubspec
                                      └──> Notifications (ntfy, Discord, Telegram)
 ```
 
-Seul le serveur parle à la base de données. La CLI et le serveur MCP passent par l'API REST, avec un token.
+Seul le serveur parle à la base de données. La CLI et le serveur MCP passent par l'API REST, avec un token, à travers le même client que l'application (`packages/client/`).
 
 Les notifications bureau Linux sont affichées par l'application elle-même.
 
@@ -100,4 +101,6 @@ Il n'y a qu'un seul utilisateur.
 | PostgreSQL | `postgres` |
 | Base locale (Android, Linux, Web) | `drift` |
 | Widget Android | `home_widget` |
+| Mise à jour du widget en arrière-plan | `workmanager` |
+| Arguments de la CLI | `args` |
 | Notifications bureau | `flutter_local_notifications` |
