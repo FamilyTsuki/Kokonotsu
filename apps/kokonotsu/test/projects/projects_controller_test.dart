@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kokonotsu/projects/progress_label.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
 import 'package:kokonotsu/widget/widget_project.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
@@ -63,11 +62,6 @@ void main() {
     await controller.createProject('Site perso');
 
     expect(controller.projects.single.project.name, 'Site perso');
-  });
-
-  test('formats progress as a percentage', () {
-    expect(formatProgress(0.425), '43 %');
-    expect(formatProgress(null), '—');
   });
 
   test('loading projects sends them to the widget', () async {

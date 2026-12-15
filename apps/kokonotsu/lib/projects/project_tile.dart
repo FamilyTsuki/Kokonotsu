@@ -1,6 +1,6 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'progress_label.dart';
 import 'project_overview.dart';
 
 const _progressBarSpacing = 8.0;
