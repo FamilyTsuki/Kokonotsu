@@ -33,3 +33,10 @@ Future<KokoRun> runAgainst(FakeServer server, List<String> arguments) async {
   );
   return KokoRun(exitCode, output.toString(), errors.toString());
 }
+
+/// Tâches du premier bloc d'un projet du faux serveur.
+List<Object?> storedTasks(FakeServer server, String projectId) {
+  final block = server.blocksByProject[projectId]!.first;
+  final data = block['data'] as Map;
+  return data['tasks'] as List;
+}
