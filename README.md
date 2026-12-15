@@ -131,12 +131,42 @@ Le secret n'est affiché qu'une seule fois, à la création.
 | `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
 | `DELETE` | `/blocks/<id>` | Supprimer un bloc |
 
+## Utiliser la CLI
+
+La commande `koko` passe par l'API REST avec un token d'API (voir plus haut pour en créer un) :
+
+```sh
+export KOKONOTSU_TOKEN=koko_...
+dart run tools/cli/bin/koko.dart projects
+```
+
+L'adresse du serveur se change avec `KOKONOTSU_SERVER_URL` (par défaut `http://localhost:8080`).
+
+Pour avoir `koko` partout :
+
+```sh
+dart pub global activate --source path tools/cli
+```
+
+| Commande | Rôle |
+| --- | --- |
+| `koko projects` | Lister les projets avec leur avancement |
+| `koko show <projet>` | Afficher l'avancement et les tâches d'un projet |
+| `koko create <nom>` | Créer un projet |
+| `koko task add <projet> <titre>` | Ajouter une tâche |
+| `koko task done <projet> <id>` | Marquer une tâche comme faite |
+| `koko task undo <projet> <id>` | Remettre une tâche à faire |
+
+Un projet se désigne par son id ou par son nom, sans tenir compte des majuscules.
+
 ## Tests
 
 ```sh
 set -a; . ./.env; set +a
 dart test packages/core
 dart test packages/blocks/tasks
+dart test packages/client
+dart test tools/cli
 (cd server && dart test)
 (cd apps/kokonotsu && flutter test)
 ```

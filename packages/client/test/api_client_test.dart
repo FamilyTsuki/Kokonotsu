@@ -1,10 +1,9 @@
 import 'dart:convert';
 
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:kokonotsu/api/api_client.dart';
-import 'package:kokonotsu/api/api_exception.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 
 final serverUrl = Uri.parse('http://localhost:8080');
 

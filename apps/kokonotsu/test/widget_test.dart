@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kokonotsu/api/api_client.dart';
 import 'package:kokonotsu/app.dart';
 import 'package:kokonotsu/auth/session.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:kokonotsu_client/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/fake_server.dart';
 import 'support/memory_token_store.dart';
 import 'support/test_app.dart';
 

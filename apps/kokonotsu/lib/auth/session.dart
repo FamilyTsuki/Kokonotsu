@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 
-import '../api/api_client.dart';
-import '../api/api_exception.dart';
 import 'token_store.dart';
 
 enum SessionStatus { unknown, signedOut, signedIn }

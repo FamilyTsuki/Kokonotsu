@@ -1,0 +1,15 @@
+name: kokonotsu_client
+description: Client de l'API REST de Kokonotsu.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  http: ^1.7.0
+  kokonotsu_core: any
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

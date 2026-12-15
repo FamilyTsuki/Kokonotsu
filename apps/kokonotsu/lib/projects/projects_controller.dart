@@ -1,6 +1,6 @@
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import '../api/api_client.dart';
 import '../api/api_controller.dart';
 import '../auth/session.dart';
 import '../widget/widget_publisher.dart';

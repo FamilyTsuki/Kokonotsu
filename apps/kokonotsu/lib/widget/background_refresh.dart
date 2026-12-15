@@ -3,10 +3,9 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:workmanager/workmanager.dart';
 
-import '../api/api_client.dart';
-import '../api/api_exception.dart';
 import '../auth/secure_token_store.dart';
 import '../config.dart';
 import '../projects/loaded_project.dart';
