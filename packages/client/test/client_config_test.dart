@@ -1,16 +1,16 @@
-import 'package:kokonotsu_cli/kokonotsu_cli.dart';
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:test/test.dart';
 
 void main() {
   test('reads the token and uses the local server by default', () {
-    final config = CliConfig.fromEnvironment({tokenVariable: 'koko_abc'});
+    final config = ClientConfig.fromEnvironment({tokenVariable: 'koko_abc'});
 
     expect(config.token, 'koko_abc');
     expect(config.serverUrl, Uri.parse('http://localhost:8080'));
   });
 
   test('reads the server url from the environment', () {
-    final config = CliConfig.fromEnvironment({
+    final config = ClientConfig.fromEnvironment({
       tokenVariable: 'koko_abc',
       serverUrlVariable: 'https://koko.example.org',
     });
@@ -20,9 +20,9 @@ void main() {
 
   test('refuses to run without a token', () {
     void read() {
-      CliConfig.fromEnvironment({});
+      ClientConfig.fromEnvironment({});
     }
 
-    expect(read, throwsA(isA<Exception>()));
+    expect(read, throwsA(isA<ClientConfigException>()));
   });
 }

@@ -35,6 +35,9 @@ Future<int> runKoko(
   } on UsageException catch (error) {
     errors.writeln(error);
     return usageExitCode;
+  } on ClientConfigException catch (error) {
+    errors.writeln(error.message);
+    return failureExitCode;
   } on CliException catch (error) {
     errors.writeln(error.message);
     return failureExitCode;
