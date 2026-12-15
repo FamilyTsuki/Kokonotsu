@@ -9,4 +9,5 @@ workspace:
   - packages/core
   - packages/blocks/tasks
   - packages/client
+  - tools/cli
   - server
