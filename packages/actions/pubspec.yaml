@@ -1,0 +1,16 @@
+name: kokonotsu_actions
+description: Actions sur les projets, partagées par la CLI et le serveur MCP.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  kokonotsu_client: any
+  kokonotsu_core: any
+  kokonotsu_tasks_block: any
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
