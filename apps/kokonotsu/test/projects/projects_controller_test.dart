@@ -3,8 +3,8 @@ import 'package:kokonotsu/projects/progress_label.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
 import 'package:kokonotsu/widget/widget_project.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
+import 'package:kokonotsu_client/testing.dart';
 
-import '../support/fake_server.dart';
 import '../support/test_app.dart';
 
 ProjectsController buildController(
