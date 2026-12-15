@@ -11,4 +11,5 @@ workspace:
   - packages/client
   - packages/actions
   - tools/cli
+  - tools/mcp
   - server
