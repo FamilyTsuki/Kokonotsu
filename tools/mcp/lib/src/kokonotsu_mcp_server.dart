@@ -2,6 +2,7 @@ import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
 import 'tools/kokonotsu_tool.dart';
+import 'tools/notification_tools.dart';
 import 'tools/project_tools.dart';
 import 'tools/task_tools.dart';
 
@@ -24,6 +25,7 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
       ) {
     _registerAll(buildProjectTools(actions));
     _registerAll(buildTaskTools(actions));
+    _registerAll(buildNotificationTools(actions.apiClient));
   }
 
   void _registerAll(List<KokonotsuTool> tools) {

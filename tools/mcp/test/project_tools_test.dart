@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 void main() {
-  test('offers the project and task tools', () async {
+  test('offers all the tools', () async {
     final connection = await connectTo(FakeServer());
 
     final result = await connection.listTools();
@@ -22,6 +22,7 @@ void main() {
         'add_task',
         'complete_task',
         'reopen_task',
+        'notify',
       ]),
     );
   });
