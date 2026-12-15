@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 import 'support.dart';
 
 void main() {
-  test('offers the project tools', () async {
+  test('offers the project and task tools', () async {
     final connection = await connectTo(FakeServer());
 
     final result = await connection.listTools();
@@ -15,7 +15,14 @@ void main() {
     }
     expect(
       names,
-      unorderedEquals(['list_projects', 'get_project', 'create_project']),
+      unorderedEquals([
+        'list_projects',
+        'get_project',
+        'create_project',
+        'add_task',
+        'complete_task',
+        'reopen_task',
+      ]),
     );
   });
 

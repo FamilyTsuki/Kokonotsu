@@ -3,6 +3,7 @@ import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
 import 'tools/kokonotsu_tool.dart';
 import 'tools/project_tools.dart';
+import 'tools/task_tools.dart';
 
 const _serverName = 'kokonotsu';
 const _serverVersion = '0.1.0';
@@ -22,6 +23,7 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
         instructions: _instructions,
       ) {
     _registerAll(buildProjectTools(actions));
+    _registerAll(buildTaskTools(actions));
   }
 
   void _registerAll(List<KokonotsuTool> tools) {
