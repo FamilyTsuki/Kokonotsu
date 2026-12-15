@@ -1,6 +1,5 @@
+import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-
-import '../api/api_client.dart';
 
 /// Un projet et ses blocs, tels que renvoyés par le serveur.
 class LoadedProject {
