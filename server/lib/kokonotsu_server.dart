@@ -34,3 +34,4 @@ export 'src/notifications/ntfy_channel.dart';
 export 'src/notifications/discord_channel.dart';
 export 'src/notifications/telegram_channel.dart';
 export 'src/notifications/notifier.dart';
+export 'src/notifications/notification_config.dart';
