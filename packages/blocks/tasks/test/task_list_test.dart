@@ -86,4 +86,34 @@ void main() {
     expect(updated.tasks.last.done, isFalse);
     expect(list.tasks.last.done, isTrue);
   });
+
+  test('finds a task by its id', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1'), taskData('2')],
+    });
+
+    expect(list.findTask('2')?.id, '2');
+    expect(list.findTask('3'), isNull);
+  });
+
+  test('marking a task as done keeps it done', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1', done: true), taskData('2')],
+    });
+
+    final updated = list.withTaskDone('1', done: true);
+
+    expect(updated.tasks.first.done, isTrue);
+    expect(updated.tasks.last.done, isFalse);
+  });
+
+  test('a task can be marked as not done', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1', done: true)],
+    });
+
+    final updated = list.withTaskDone('1', done: false);
+
+    expect(updated.tasks.single.done, isFalse);
+  });
 }
