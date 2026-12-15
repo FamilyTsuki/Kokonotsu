@@ -1,0 +1,34 @@
+import 'package:dart_mcp/server.dart';
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
+
+import 'tools/kokonotsu_tool.dart';
+import 'tools/project_tools.dart';
+import 'tools/task_tools.dart';
+
+const _serverName = 'kokonotsu';
+const _serverVersion = '0.1.0';
+const _instructions =
+    'Kokonotsu suit l\'avancement de projets. '
+    'Mettre à jour les tâches du projet sur lequel tu travailles '
+    'quand tu en termines une ou quand tu en découvres une nouvelle.';
+
+/// Serveur MCP qui donne à une IA l'accès aux projets Kokonotsu.
+base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
+  KokonotsuMcpServer(super.channel, {required ProjectActions actions})
+    : super.fromStreamChannel(
+        implementation: Implementation(
+          name: _serverName,
+          version: _serverVersion,
+        ),
+        instructions: _instructions,
+      ) {
+    _registerAll(buildProjectTools(actions));
+    _registerAll(buildTaskTools(actions));
+  }
+
+  void _registerAll(List<KokonotsuTool> tools) {
+    for (final tool in tools) {
+      registerTool(tool.definition, tool.call);
+    }
+  }
+}
