@@ -12,9 +12,9 @@ executables:
 dependencies:
   args: ^2.7.0
   http: ^1.7.0
+  kokonotsu_actions: any
   kokonotsu_client: any
   kokonotsu_core: any
-  kokonotsu_tasks_block: any
 
 dev_dependencies:
   lints: ^6.0.0

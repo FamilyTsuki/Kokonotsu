@@ -1,3 +1,4 @@
+import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_cli/kokonotsu_cli.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
@@ -16,13 +17,13 @@ Future<KokoRun> runAgainst(FakeServer server, List<String> arguments) async {
   final output = StringBuffer();
   final errors = StringBuffer();
 
-  ApiClient connect() {
+  ProjectActions connect() {
     final apiClient = ApiClient(
       baseUrl: Uri.parse('http://localhost:8080'),
       httpClient: server.client,
     );
     apiClient.token = 'koko_test';
-    return apiClient;
+    return ProjectActions(apiClient: apiClient, registry: buildBlockRegistry());
   }
 
   final exitCode = await runKoko(
