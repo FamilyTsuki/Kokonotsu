@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:shelf/shelf.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   final blockRepository = PostgresBlockRepository(pool);
   final blockRegistry = BlockRegistry();
   blockRegistry.register(const TasksBlockType());
+  blockRegistry.register(const MilestonesBlockType());
 
   final notifier = Notifier(
     buildNotificationChannels(Platform.environment, http.Client()),
