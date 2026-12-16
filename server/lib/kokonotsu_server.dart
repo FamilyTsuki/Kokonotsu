@@ -42,3 +42,4 @@ export 'src/reminders/reminder_log.dart';
 export 'src/reminders/in_memory_reminder_log.dart';
 export 'src/reminders/postgres_reminder_log.dart';
 export 'src/reminders/reminder_checker.dart';
+export 'src/reminders/reminder_schedule.dart';

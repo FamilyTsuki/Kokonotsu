@@ -30,6 +30,7 @@ Future<void> main() async {
   );
 
   final projectRepository = PostgresProjectRepository(pool);
+  final blockRepository = PostgresBlockRepository(pool);
   final blockRegistry = BlockRegistry();
   blockRegistry.register(const TasksBlockType());
 
@@ -45,7 +46,7 @@ Future<void> main() async {
   ).register(router);
   BlockRoutes(
     projectRepository: projectRepository,
-    blockRepository: PostgresBlockRepository(pool),
+    blockRepository: blockRepository,
     registry: blockRegistry,
     generateId: generateUuidV4,
     now: currentUtcTime,
@@ -75,6 +76,16 @@ Future<void> main() async {
   );
   print('Kokonotsu server listening on http://localhost:${server.port}');
   printNotificationChannels(notifier);
+
+  final reminderChecker = ReminderChecker(
+    projectRepository: projectRepository,
+    blockRepository: blockRepository,
+    reminderLog: PostgresReminderLog(pool),
+    notifier: notifier,
+    now: DateTime.now,
+    reminderHour: readReminderHour(Platform.environment),
+  );
+  startReminderChecks(reminderChecker, log: print);
 }
 
 void printNotificationChannels(Notifier notifier) {
