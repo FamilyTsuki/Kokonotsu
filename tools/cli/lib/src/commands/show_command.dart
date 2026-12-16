@@ -41,7 +41,12 @@ class ShowCommand extends KokoCommand {
       if (task.done) {
         mark = _doneMark;
       }
-      context.output.writeln('$mark ${task.id}  ${task.title}');
+      var line = '$mark ${task.id}  ${task.title}';
+      final due = task.due;
+      if (due != null) {
+        line = '$line  (échéance ${due.toIso()})';
+      }
+      context.output.writeln(line);
     }
   }
 }
