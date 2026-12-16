@@ -4,6 +4,7 @@ import 'package:dart_mcp/server.dart';
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 /// Ce que fait un outil : à partir des arguments, un résultat à encoder en JSON.
 typedef ToolAction = Future<Object?> Function(ToolArguments arguments);
@@ -42,6 +43,21 @@ class ToolArguments {
       return null;
     }
     return value;
+  }
+
+  /// Date `AAAA-MM-JJ` facultative, ou `null` si elle est absente ou vide.
+  DueDate? readOptionalDueDate(String name) {
+    final text = readOptionalString(name);
+    if (text == null) {
+      return null;
+    }
+    try {
+      return DueDate.parse(text);
+    } on FormatException {
+      throw ToolArgumentException(
+        'Argument "$name" doit être une date comme 2026-12-31.',
+      );
+    }
   }
 }
 

@@ -44,11 +44,16 @@ class ProjectActions {
   }
 
   /// Ajoute une tâche, en créant le bloc tâches si le projet n'en a pas.
-  Future<TaskChange> addTask(String projectReference, String title) async {
+  Future<TaskChange> addTask(
+    String projectReference,
+    String title, {
+    DueDate? due,
+  }) async {
     final project = await findProject(apiClient, projectReference);
     final tasksBlock = await _findOrAddTasksBlock(project);
 
-    final updatedList = TaskList.fromData(tasksBlock.data).withNewTask(title);
+    final updatedList = TaskList.fromData(tasksBlock.data)
+        .withNewTask(title, due: due);
     await apiClient.updateBlockData(tasksBlock.id, updatedList.toData());
     return TaskChange(project: project, task: updatedList.tasks.last);
   }
@@ -59,6 +64,31 @@ class ProjectActions {
     String taskId, {
     required bool done,
   }) async {
+    TaskList change(TaskList taskList) {
+      return taskList.withTaskDone(taskId, done: done);
+    }
+
+    return _changeTask(projectReference, taskId, change);
+  }
+
+  /// Donne à la tâche [taskId] l'échéance [due], ou l'enlève si `null`.
+  Future<TaskChange> setTaskDue(
+    String projectReference,
+    String taskId,
+    DueDate? due,
+  ) async {
+    TaskList change(TaskList taskList) {
+      return taskList.withTaskDue(taskId, due);
+    }
+
+    return _changeTask(projectReference, taskId, change);
+  }
+
+  Future<TaskChange> _changeTask(
+    String projectReference,
+    String taskId,
+    TaskList Function(TaskList taskList) change,
+  ) async {
     final project = await findProject(apiClient, projectReference);
     final blocks = await apiClient.listBlocks(project.id);
     final tasksBlock = requireTasksBlock(blocks, project);
@@ -68,7 +98,7 @@ class ProjectActions {
       throw ActionException('Aucune tâche $taskId dans ${project.name}.');
     }
 
-    final updatedList = taskList.withTaskDone(taskId, done: done);
+    final updatedList = change(taskList);
     await apiClient.updateBlockData(tasksBlock.id, updatedList.toData());
     return TaskChange(project: project, task: updatedList.findTask(taskId)!);
   }
