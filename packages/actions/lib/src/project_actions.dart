@@ -1,8 +1,10 @@
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'action_exception.dart';
+import 'milestones_block_lookup.dart';
 import 'project_details.dart';
 import 'project_lookup.dart';
 import 'tasks_block_lookup.dart';
@@ -31,12 +33,28 @@ class ProjectActions {
     final blocks = await apiClient.listBlocks(project.id);
     final progress = computeProjectProgress(blocks, registry);
 
-    var tasks = <Task>[];
+    return ProjectDetails(
+      project: project,
+      progress: progress,
+      tasks: _readTasks(blocks),
+      milestones: _readMilestones(blocks),
+    );
+  }
+
+  List<Task> _readTasks(List<Block> blocks) {
     final tasksBlock = findTasksBlock(blocks);
-    if (tasksBlock != null) {
-      tasks = TaskList.fromData(tasksBlock.data).tasks;
+    if (tasksBlock == null) {
+      return [];
     }
-    return ProjectDetails(project: project, progress: progress, tasks: tasks);
+    return TaskList.fromData(tasksBlock.data).tasks;
+  }
+
+  List<Milestone> _readMilestones(List<Block> blocks) {
+    final milestonesBlock = findMilestonesBlock(blocks);
+    if (milestonesBlock == null) {
+      return [];
+    }
+    return MilestoneList.fromData(milestonesBlock.data).milestones;
   }
 
   Future<Project> createProject(String name) async {

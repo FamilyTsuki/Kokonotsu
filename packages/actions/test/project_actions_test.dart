@@ -29,6 +29,23 @@ void main() {
     expect(details.tasks, isEmpty);
   });
 
+  test('gives the tasks and milestones of a project', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, [
+      {'id': '1', 'title': 'CLI', 'done': true},
+    ]);
+    server.addMilestonesBlock(projectId, [
+      {'id': '1', 'title': 'Version 1', 'reached': false},
+    ]);
+
+    final details = await buildActions(server).getProject('Kokonotsu');
+
+    expect(details.tasks.single.title, 'CLI');
+    expect(details.milestones.single.title, 'Version 1');
+    expect(details.progress, 0.5);
+  });
+
   test('finds a project by its id', () async {
     final server = FakeServer();
     final projectId = server.addProject('Kokonotsu');
