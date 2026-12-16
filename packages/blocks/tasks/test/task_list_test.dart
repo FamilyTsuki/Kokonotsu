@@ -116,4 +116,73 @@ void main() {
 
     expect(updated.tasks.single.done, isFalse);
   });
+
+  test('reads and writes the due date of a task', () {
+    final data = {
+      'tasks': [
+        {'id': '1', 'title': 'CLI', 'done': false, 'due': '2026-12-20'},
+      ],
+    };
+
+    final list = TaskList.fromData(data);
+
+    expect(list.tasks.single.due, const DueDate(2026, 12, 20));
+    expect(list.toData(), data);
+  });
+
+  test('a task without a due date keeps its data unchanged', () {
+    final data = {
+      'tasks': [taskData('1')],
+    };
+
+    expect(TaskList.fromData(data).toData(), data);
+  });
+
+  test('rejects an invalid due date', () {
+    void read() {
+      TaskList.fromData({
+        'tasks': [
+          {'id': '1', 'title': 'CLI', 'done': false, 'due': 'demain'},
+        ],
+      });
+    }
+
+    expect(read, throwsFormatException);
+  });
+
+  test('sets and removes the due date of a task', () {
+    final list = TaskList.fromData({
+      'tasks': [taskData('1')],
+    });
+
+    final withDue = list.withTaskDue('1', const DueDate(2026, 12, 20));
+    final withoutDue = withDue.withTaskDue('1', null);
+
+    expect(withDue.tasks.single.due, const DueDate(2026, 12, 20));
+    expect(withoutDue.tasks.single.due, isNull);
+  });
+
+  test('checking a task keeps its due date', () {
+    final list = TaskList([
+      const Task(
+        id: '1',
+        title: 'CLI',
+        done: false,
+        due: DueDate(2026, 12, 20),
+      ),
+    ]);
+
+    final toggled = list.withTaskToggled('1');
+    final done = list.withTaskDone('1', done: true);
+
+    expect(toggled.tasks.single.due, const DueDate(2026, 12, 20));
+    expect(done.tasks.single.due, const DueDate(2026, 12, 20));
+  });
+
+  test('a new task can have a due date', () {
+    final list = const TaskList([])
+        .withNewTask('CLI', due: const DueDate(2026, 12, 20));
+
+    expect(list.tasks.single.due, const DueDate(2026, 12, 20));
+  });
 }
