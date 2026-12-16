@@ -17,3 +17,14 @@ List<Object?> storedTasks(FakeServer server, String projectId) {
   final data = block['data'] as Map;
   return data['tasks'] as List;
 }
+
+/// Étapes du bloc étapes d'un projet du faux serveur.
+List<Object?> storedMilestones(FakeServer server, String projectId) {
+  for (final block in server.blocksByProject[projectId]!) {
+    if (block['type'] == 'milestones') {
+      final data = block['data'] as Map;
+      return data['milestones'] as List;
+    }
+  }
+  throw StateError('Project $projectId has no milestones block.');
+}

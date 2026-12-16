@@ -1,5 +1,5 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:test/test.dart';
 
 import 'reminder_fixtures.dart';

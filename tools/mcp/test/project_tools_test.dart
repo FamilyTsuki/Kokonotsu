@@ -23,6 +23,10 @@ void main() {
         'complete_task',
         'reopen_task',
         'set_task_due',
+        'add_milestone',
+        'reach_milestone',
+        'reopen_milestone',
+        'set_milestone_target',
         'notify',
       ]),
     );
@@ -62,6 +66,40 @@ void main() {
       'progress_percent': 100,
       'tasks': [
         {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
+      ],
+      'milestones': [],
+    });
+  });
+
+  test('gives the milestones of a project', () async {
+    final fakeServer = FakeServer();
+    final projectId = fakeServer.addProject('Kokonotsu');
+    fakeServer.addMilestonesBlock(projectId, [
+      {
+        'id': '1',
+        'title': 'Version 1',
+        'reached': false,
+        'target': '2027-01-31',
+      },
+    ]);
+    final connection = await connectTo(fakeServer);
+
+    final result = await callTool(connection, 'get_project', {
+      'project': 'Kokonotsu',
+    });
+
+    expect(resultJson(result), {
+      'id': projectId,
+      'name': 'Kokonotsu',
+      'progress_percent': 0,
+      'tasks': [],
+      'milestones': [
+        {
+          'id': '1',
+          'title': 'Version 1',
+          'reached': false,
+          'target': '2027-01-31',
+        },
       ],
     });
   });

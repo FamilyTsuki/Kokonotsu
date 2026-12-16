@@ -10,6 +10,7 @@ dependencies:
   cryptography: ^2.9.0
   http: ^1.7.0
   kokonotsu_core: any
+  kokonotsu_milestones_block: any
   kokonotsu_tasks_block: any
   postgres: ^3.7.1
   shelf: ^1.4.3

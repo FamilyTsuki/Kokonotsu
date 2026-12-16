@@ -1,4 +1,5 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 /// Un projet et son avancement.
@@ -9,17 +10,19 @@ class ProjectSummary {
   final double? progress;
 }
 
-/// Un projet, son avancement et ses tâches.
+/// Un projet, son avancement, ses tâches et ses étapes.
 class ProjectDetails {
   const ProjectDetails({
     required this.project,
     required this.progress,
     required this.tasks,
+    required this.milestones,
   });
 
   final Project project;
   final double? progress;
   final List<Task> tasks;
+  final List<Milestone> milestones;
 }
 
 /// Une tâche qui vient d'être ajoutée ou modifiée.
@@ -28,4 +31,12 @@ class TaskChange {
 
   final Project project;
   final Task task;
+}
+
+/// Une étape qui vient d'être ajoutée ou modifiée.
+class MilestoneChange {
+  const MilestoneChange({required this.project, required this.milestone});
+
+  final Project project;
+  final Milestone milestone;
 }

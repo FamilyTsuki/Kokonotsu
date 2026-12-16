@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 /// Adresse du serveur, changeable avec `--dart-define=KOKONOTSU_SERVER_URL=...`.
@@ -12,6 +13,7 @@ const serverUrl = String.fromEnvironment(
 BlockRegistry buildBlockRegistry() {
   final registry = BlockRegistry();
   registry.register(const TasksBlockType());
+  registry.register(const MilestonesBlockType());
   return registry;
 }
 

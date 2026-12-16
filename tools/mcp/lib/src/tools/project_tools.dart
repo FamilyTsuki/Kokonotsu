@@ -43,7 +43,8 @@ List<KokonotsuTool> buildProjectTools(ProjectActions actions) {
     KokonotsuTool(
       definition: Tool(
         name: 'get_project',
-        description: 'Donne l\'avancement et les tâches d\'un projet.',
+        description:
+            'Donne l\'avancement, les tâches et les étapes d\'un projet.',
         inputSchema: Schema.object(
           properties: {projectArgument: projectReferenceSchema()},
           required: [projectArgument],
