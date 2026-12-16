@@ -42,7 +42,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     );
 
     Widget buildProjectScreen(BuildContext context) {
-      return ProjectScreen(controller: projectController);
+      return ProjectScreen(
+        controller: projectController,
+        registry: widget.controller.registry,
+      );
     }
 
     await Navigator.of(context)
