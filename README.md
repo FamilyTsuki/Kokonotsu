@@ -99,6 +99,8 @@ Le serveur envoie les notifications sur les canaux activés dans `.env`. Un cana
 | Discord | `KOKONOTSU_DISCORD_WEBHOOK_URL` (Paramètres du salon > Intégrations > Webhooks) |
 | Telegram | `KOKONOTSU_TELEGRAM_BOT_TOKEN` (donné par @BotFather) et `KOKONOTSU_TELEGRAM_CHAT_ID` |
 
+Le serveur prévient aussi des échéances : pour chaque tâche pas encore faite, un rappel la veille et un le jour même, à partir de 8 h (heure locale du serveur, à changer avec `KOKONOTSU_REMINDER_HOUR`). Chaque rappel n'est envoyé qu'une fois.
+
 Au démarrage, le serveur affiche les canaux actifs. Pour essayer :
 
 ```sh
@@ -170,16 +172,17 @@ dart pub global activate --source path tools/cli
 | `koko projects` | Lister les projets avec leur avancement |
 | `koko show <projet>` | Afficher l'avancement et les tâches d'un projet |
 | `koko create <nom>` | Créer un projet |
-| `koko task add <projet> <titre>` | Ajouter une tâche |
+| `koko task add [--due <date>] <projet> <titre>` | Ajouter une tâche, avec une échéance `AAAA-MM-JJ` si besoin |
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
 | `koko task undo <projet> <id>` | Remettre une tâche à faire |
+| `koko task due <projet> <id> <date\|aucune>` | Changer ou enlever l'échéance d'une tâche |
 | `koko notify [--title <titre>] <message>` | M'envoyer une notification |
 
 Un projet se désigne par son id ou par son nom, sans tenir compte des majuscules.
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `create_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 
