@@ -3,6 +3,9 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 import '../koko_context.dart';
 
+/// Mot qui enlève une date, par exemple `koko task due <projet> <id> aucune`.
+const noDateWord = 'aucune';
+
 /// Base des commandes `koko` : accès au contexte et aux arguments.
 abstract class KokoCommand extends Command<void> {
   KokoCommand(this.context);
@@ -37,5 +40,13 @@ abstract class KokoCommand extends Command<void> {
         usage,
       );
     }
+  }
+
+  /// Comme [parseDueDate], mais [noDateWord] donne `null`.
+  DueDate? parseOptionalDate(String text) {
+    if (text == noDateWord) {
+      return null;
+    }
+    return parseDueDate(text);
   }
 }
