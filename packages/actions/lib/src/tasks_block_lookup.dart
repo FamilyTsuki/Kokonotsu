@@ -2,16 +2,11 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'action_exception.dart';
+import 'block_lookup.dart';
 
 /// Premier bloc tâches parmi [blocks], ou `null` s'il n'y en a pas.
 Block? findTasksBlock(List<Block> blocks) {
-  final tasksTypeId = const TasksBlockType().id;
-  for (final block in blocks) {
-    if (block.type == tasksTypeId && !block.isDeleted) {
-      return block;
-    }
-  }
-  return null;
+  return findBlockOfType(blocks, const TasksBlockType().id);
 }
 
 /// Premier bloc tâches de [project], ou une erreur s'il n'en a pas.
