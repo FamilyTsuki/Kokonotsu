@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+const _initialDataByType = <String, Map<String, Object?>>{
+  'tasks': {'tasks': <Object?>[]},
+  'milestones': {'milestones': <Object?>[]},
+};
+
 /// Faux serveur en mémoire qui répond comme l'API Kokonotsu.
 class FakeServer {
   final List<Map<String, Object?>> projects = [];
@@ -28,14 +33,25 @@ class FakeServer {
   }
 
   String addTasksBlock(String projectId, List<Map<String, Object?>> tasks) {
+    return addBlock(projectId, 'tasks', {'tasks': tasks});
+  }
+
+  String addMilestonesBlock(
+    String projectId,
+    List<Map<String, Object?>> milestones,
+  ) {
+    return addBlock(projectId, 'milestones', {'milestones': milestones});
+  }
+
+  String addBlock(String projectId, String type, Map<String, Object?> data) {
     final id = _newId();
     blocksByProject[projectId]!.add({
       'id': id,
       'project_id': projectId,
-      'type': 'tasks',
+      'type': type,
       'position': blocksByProject[projectId]!.length,
       'schema_version': 1,
-      'data': {'tasks': tasks},
+      'data': data,
       'updated_at': '2026-12-13T10:00:00.000Z',
       'deleted_at': null,
     });
@@ -67,8 +83,7 @@ class FakeServer {
       return _json(blocksByProject[segments[1]], 200);
     }
     if (request.method == 'POST' && segments.length == 3) {
-      final id = addTasksBlock(segments[1], []);
-      return _json(_findBlock(id), 201);
+      return _createBlock(segments[1], jsonDecode(request.body) as Map);
     }
     if (request.method == 'DELETE' && segments.first == 'blocks') {
       _removeBlock(segments[1]);
@@ -81,6 +96,16 @@ class FakeServer {
       return _json(block, 200);
     }
     return _json({'error': 'Not found.'}, 404);
+  }
+
+  http.Response _createBlock(String projectId, Map<Object?, Object?> body) {
+    final type = body['type'] as String;
+    final initialData = _initialDataByType[type];
+    if (initialData == null) {
+      return _json({'error': 'Unknown block type "$type".'}, 400);
+    }
+    final id = addBlock(projectId, type, Map.of(initialData));
+    return _json(_findBlock(id), 201);
   }
 
   void _removeBlock(String id) {
