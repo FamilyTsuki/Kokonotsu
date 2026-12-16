@@ -33,9 +33,22 @@ Map<String, Object?> projectDetailsJson(ProjectDetails details) {
 }
 
 Map<String, Object?> taskJson(Task task) {
-  return {'id': task.id, 'title': task.title, 'done': task.done};
+  return {
+    'id': task.id,
+    'title': task.title,
+    'done': task.done,
+    'due': _dueText(task),
+  };
 }
 
 Map<String, Object?> taskChangeJson(TaskChange change) {
   return {'project': change.project.name, 'task': taskJson(change.task)};
+}
+
+String? _dueText(Task task) {
+  final due = task.due;
+  if (due == null) {
+    return null;
+  }
+  return due.toIso();
 }
