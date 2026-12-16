@@ -68,6 +68,8 @@ Au démarrage, l'application et le serveur enregistrent les blocs disponibles da
 
 Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
 
+L'application propose d'ajouter tous les types du registre. Pour qu'un nouveau type s'affiche, il suffit de brancher sa vue dans `apps/kokonotsu/lib/blocks/block_body.dart` ; le cadre commun (nom, avancement, retrait) est fourni par `BlockFrame`.
+
 Les plugins sont compilés avec l'application. Android ne permet pas de charger du code Dart téléchargé après coup.
 
 ## Synchronisation hors ligne
