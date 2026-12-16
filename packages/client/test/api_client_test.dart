@@ -85,4 +85,18 @@ void main() {
 
     expect(sent, ['ntfy', 'discord']);
   });
+
+  test('deletes a block', () async {
+    String? deletedPath;
+    final httpClient = MockClient((request) async {
+      expect(request.method, 'DELETE');
+      deletedPath = request.url.path;
+      return http.Response('', 204);
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    await client.deleteBlock('block-1');
+
+    expect(deletedPath, '/blocks/block-1');
+  });
 }
