@@ -36,3 +36,5 @@ export 'src/notifications/telegram_channel.dart';
 export 'src/notifications/notifier.dart';
 export 'src/notifications/notification_config.dart';
 export 'src/notifications/notification_routes.dart';
+export 'src/reminders/reminder.dart';
+export 'src/reminders/due_reminders.dart';
