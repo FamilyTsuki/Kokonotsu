@@ -56,4 +56,17 @@ void main() {
 
     expect(controller.blocks.single.data['tasks'], hasLength(1));
   });
+
+  test('removing a block reloads the blocks', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addTasksBlock(projectId, []);
+    final controller = await buildController(server, projectId);
+    await controller.load();
+
+    await controller.removeBlock(controller.blocks.single);
+
+    expect(controller.blocks, isEmpty);
+    expect(server.blocksByProject[projectId], isEmpty);
+  });
 }

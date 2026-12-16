@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'task_row.dart';
 
-const _padding = 16.0;
-
-/// Affichage d'un bloc tâches : cases à cocher et ajout de tâche.
+/// Contenu d'un bloc tâches : cases à cocher et ajout de tâche.
 class TasksBlockView extends StatefulWidget {
   const TasksBlockView({
     super.key,
@@ -59,26 +57,16 @@ class _TasksBlockViewState extends State<TasksBlockView> {
 
   @override
   Widget build(BuildContext context) {
-    final taskList = _taskList;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(_padding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Tâches · ${formatProgress(taskList.progress)}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            ..._buildTaskRows(taskList),
-            TextField(
-              controller: _newTaskController,
-              decoration: const InputDecoration(hintText: 'Nouvelle tâche'),
-              onSubmitted: _addTaskFromKeyboard,
-            ),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ..._buildTaskRows(_taskList),
+        TextField(
+          controller: _newTaskController,
+          decoration: const InputDecoration(hintText: 'Nouvelle tâche'),
+          onSubmitted: _addTaskFromKeyboard,
         ),
-      ),
+      ],
     );
   }
 

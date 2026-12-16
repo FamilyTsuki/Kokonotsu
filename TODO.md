@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 24 / 38 (63 %)
+Avancement : 25 / 38 (66 %)
 
 ## Mise en place
 
@@ -27,7 +27,7 @@ Avancement : 24 / 38 (63 %)
 - [x] Écran de connexion
 - [x] Liste des projets
 - [x] Détail d'un projet avec ses blocs
-- [ ] Ajout et retrait de blocs sur un projet
+- [x] Ajout et retrait de blocs sur un projet
 - [x] Bloc tâches : données et avancement
 - [x] Bloc tâches : affichage
 - [ ] Bloc étapes

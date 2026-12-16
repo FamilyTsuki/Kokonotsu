@@ -1,17 +1,25 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../blocks/tasks/tasks_block_view.dart';
+import '../blocks/block_body.dart';
+import '../blocks/block_dialogs.dart';
+import '../blocks/block_frame.dart';
 import 'project_controller.dart';
 
 const _padding = 16.0;
-const _tasksBlockType = 'tasks';
 
 /// Écran d'un projet : ses blocs, les uns sous les autres.
 class ProjectScreen extends StatefulWidget {
-  const ProjectScreen({super.key, required this.controller});
+  const ProjectScreen({
+    super.key,
+    required this.controller,
+    required this.registry,
+  });
 
   final ProjectController controller;
+
+  /// Types de blocs que l'on peut ajouter.
+  final BlockRegistry registry;
 
   @override
   State<ProjectScreen> createState() {
@@ -26,8 +34,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
     widget.controller.load();
   }
 
-  Future<void> _addTasksBlock() async {
-    await widget.controller.addBlock(_tasksBlockType);
+  Future<void> _addBlock() async {
+    final type = await chooseBlockType(context, widget.registry);
+    if (type == null) {
+      return;
+    }
+    await widget.controller.addBlock(type.id);
   }
 
   @override
@@ -39,9 +51,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
         builder: _buildBody,
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addTasksBlock,
-        icon: const Icon(Icons.checklist),
-        label: const Text('Bloc tâches'),
+        onPressed: _addBlock,
+        icon: const Icon(Icons.add),
+        label: const Text('Ajouter un bloc'),
       ),
     );
   }
@@ -73,22 +85,40 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   Widget _buildBlockView(Block block) {
-    if (block.type != _tasksBlockType) {
-      return Card(
-        child: ListTile(
-          title: Text('Bloc « ${block.type} » non pris en charge'),
-        ),
-      );
-    }
+    final blockType = widget.registry.find(block.type);
 
     Future<void> saveData(Map<String, Object?> data) {
       return widget.controller.updateBlockData(block, data);
     }
 
-    return TasksBlockView(
+    Future<void> remove() async {
+      var blockName = block.type;
+      if (blockType != null) {
+        blockName = blockType.displayName;
+      }
+      if (!await confirmBlockRemoval(context, blockName)) {
+        return;
+      }
+      await widget.controller.removeBlock(block);
+    }
+
+    return BlockFrame(
       key: ValueKey(block.id),
       block: block,
-      onDataChanged: saveData,
+      blockType: blockType,
+      onRemove: remove,
+      child: _buildBlockBody(block, saveData),
     );
+  }
+
+  Widget _buildBlockBody(
+    Block block,
+    Future<void> Function(Map<String, Object?> data) saveData,
+  ) {
+    final body = buildBlockBody(block, saveData);
+    if (body != null) {
+      return body;
+    }
+    return const Text('L\'app ne sait pas encore afficher ce bloc.');
   }
 }

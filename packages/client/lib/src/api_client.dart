@@ -82,6 +82,11 @@ class ApiClient {
     return Block.fromJson(body as Map<String, Object?>);
   }
 
+  /// Retire un bloc de son projet.
+  Future<void> deleteBlock(String blockId) async {
+    await _send('DELETE', '/blocks/$blockId');
+  }
+
   /// Envoie une notification sur les canaux du serveur et renvoie ceux qui l'ont reçue.
   Future<List<String>> sendNotification({
     required String message,
