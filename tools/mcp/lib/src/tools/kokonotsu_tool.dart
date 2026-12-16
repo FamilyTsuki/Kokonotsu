@@ -4,7 +4,7 @@ import 'package:dart_mcp/server.dart';
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 /// Ce que fait un outil : à partir des arguments, un résultat à encoder en JSON.
 typedef ToolAction = Future<Object?> Function(ToolArguments arguments);

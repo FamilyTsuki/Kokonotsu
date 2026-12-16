@@ -1,5 +1,5 @@
 import 'package:args/command_runner.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 import '../koko_context.dart';
 

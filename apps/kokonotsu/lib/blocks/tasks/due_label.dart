@@ -1,3 +1,4 @@
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 const _dayWidth = 2;

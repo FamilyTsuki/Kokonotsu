@@ -14,6 +14,7 @@ dependencies:
   http: ^1.7.0
   kokonotsu_actions: any
   kokonotsu_client: any
+  kokonotsu_core: any
   kokonotsu_tasks_block: any
 
 dev_dependencies:

@@ -1,4 +1,4 @@
-import 'due_date.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 const _idKey = 'id';
 const _titleKey = 'title';
