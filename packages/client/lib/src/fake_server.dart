@@ -13,6 +13,15 @@ class FakeServer {
   final List<Map<String, Object?>> projects = [];
   final Map<String, List<Map<String, Object?>>> blocksByProject = {};
   final List<Map<String, Object?>> notifications = [];
+
+  /// Corps des requêtes `/sync` reçues, dans l'ordre.
+  final List<Map<String, Object?>> syncRequests = [];
+
+  /// Quand `true`, le serveur semble injoignable.
+  bool offline = false;
+
+  /// Quand `true`, le serveur refuse le token de toutes les requêtes.
+  bool rejectedToken = false;
   var _nextId = 0;
 
   MockClient get client {
@@ -64,7 +73,16 @@ class FakeServer {
   }
 
   Future<http.Response> _handle(http.Request request) async {
+    if (offline) {
+      throw http.ClientException('Connection refused', request.url);
+    }
+    if (rejectedToken) {
+      return _json({'error': 'Invalid token.'}, 401);
+    }
     final segments = request.url.pathSegments;
+    if (request.method == 'POST' && request.url.path == '/sync') {
+      return _sync(jsonDecode(request.body) as Map<String, Object?>);
+    }
     if (request.method == 'GET' && request.url.path == '/projects') {
       return _json(projects, 200);
     }
@@ -96,6 +114,48 @@ class FakeServer {
       return _json(block, 200);
     }
     return _json({'error': 'Not found.'}, 404);
+  }
+
+  /// Garde la version reçue de chaque élément, sans fusion, et renvoie tout.
+  http.Response _sync(Map<String, Object?> body) {
+    syncRequests.add(body);
+    for (final project in body['projects'] as List) {
+      _storeProject(project as Map<String, Object?>);
+    }
+    for (final block in body['blocks'] as List) {
+      _storeBlock(block as Map<String, Object?>);
+    }
+    final allBlocks = <Map<String, Object?>>[];
+    for (final blocks in blocksByProject.values) {
+      allBlocks.addAll(blocks);
+    }
+    return _json({
+      'change_number': syncRequests.length,
+      'projects': projects,
+      'blocks': allBlocks,
+    }, 200);
+  }
+
+  void _storeProject(Map<String, Object?> project) {
+    final id = project['id'] as String;
+    for (var index = 0; index < projects.length; index++) {
+      if (projects[index]['id'] == id) {
+        projects[index] = project;
+        return;
+      }
+    }
+    projects.add(project);
+    blocksByProject[id] = [];
+  }
+
+  void _storeBlock(Map<String, Object?> block) {
+    final projectId = block['project_id'] as String;
+    if (!blocksByProject.containsKey(projectId)) {
+      blocksByProject[projectId] = [];
+    }
+    final projectBlocks = blocksByProject[projectId]!;
+    projectBlocks.remove(_findBlockIn(projectBlocks, block['id'] as String));
+    projectBlocks.add(block);
   }
 
   http.Response _createBlock(String projectId, Map<Object?, Object?> body) {
