@@ -149,6 +149,7 @@ Le secret n'est affiché qu'une seule fois, à la création.
 | `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
 | `DELETE` | `/blocks/<id>` | Supprimer un bloc |
 | `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
+| `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |
 
 ## Utiliser la CLI
 
@@ -209,6 +210,7 @@ set -a; . ./.env; set +a
 dart test packages/core
 dart test packages/blocks/tasks
 dart test packages/blocks/milestones
+dart test packages/sync
 dart test packages/client
 dart test packages/actions
 dart test tools/cli
