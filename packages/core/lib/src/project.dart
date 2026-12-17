@@ -4,6 +4,7 @@ const _idKey = 'id';
 const _nameKey = 'name';
 const _createdAtKey = 'created_at';
 const _updatedAtKey = 'updated_at';
+const _nameUpdatedAtKey = 'name_updated_at';
 const _deletedAtKey = 'deleted_at';
 
 /// Projet suivi.
@@ -14,6 +15,7 @@ class Project {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this._nameUpdatedAt,
   });
 
   factory Project.fromJson(Map<String, Object?> json) {
@@ -23,6 +25,7 @@ class Project {
       createdAt: readDate(json[_createdAtKey]),
       updatedAt: readDate(json[_updatedAtKey]),
       deletedAt: readOptionalDate(json[_deletedAtKey]),
+      nameUpdatedAt: readOptionalDate(json[_nameUpdatedAtKey]),
     );
   }
 
@@ -31,6 +34,16 @@ class Project {
   final DateTime createdAt;
   final DateTime updatedAt;
   final DateTime? deletedAt;
+  final DateTime? _nameUpdatedAt;
+
+  /// Date du dernier changement du nom, [updatedAt] si elle n'est pas connue.
+  DateTime get nameUpdatedAt {
+    final date = _nameUpdatedAt;
+    if (date == null) {
+      return updatedAt;
+    }
+    return date;
+  }
 
   bool get isDeleted {
     return deletedAt != null;
@@ -43,6 +56,7 @@ class Project {
       _createdAtKey: createdAt.toIso8601String(),
       _updatedAtKey: updatedAt.toIso8601String(),
       _deletedAtKey: writeOptionalDate(deletedAt),
+      _nameUpdatedAtKey: nameUpdatedAt.toIso8601String(),
     };
   }
 }

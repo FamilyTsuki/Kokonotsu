@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 26 / 38 (68 %)
+Avancement : 27 / 38 (71 %)
 
 ## Mise en place
 
@@ -38,7 +38,7 @@ Avancement : 26 / 38 (68 %)
 
 - [ ] Base locale sur l'appareil
 - [ ] Synchronisation avec le serveur
-- [ ] Gestion des conflits
+- [x] Gestion des conflits
 
 ## Widget Android
 

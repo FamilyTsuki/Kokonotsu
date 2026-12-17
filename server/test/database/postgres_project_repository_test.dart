@@ -48,6 +48,36 @@ void main() {
       expect(project?.isDeleted, isFalse);
     });
 
+    test('keeps the date of the name', () async {
+      final renamedAt = DateTime.utc(2026, 12, 2);
+      await repository.saveProject(
+        Project(
+          id: 'project-1',
+          name: 'Kokonotsu',
+          createdAt: createdAt,
+          updatedAt: updatedAt,
+          nameUpdatedAt: renamedAt,
+        ),
+      );
+
+      final project = await repository.findProject('project-1');
+
+      expect(project?.nameUpdatedAt, renamedAt);
+    });
+
+    test('lists the projects changed after a number', () async {
+      await repository.saveProject(buildProject('project-1', 'Kokonotsu'));
+      final before = await repository.listProjectsChangedSince(0);
+      await repository.saveProject(buildProject('project-2', 'Autre'));
+
+      final changes = await repository.listProjectsChangedSince(
+        before.lastChangeNumber,
+      );
+
+      expect(changes.items.single.id, 'project-2');
+      expect(changes.lastChangeNumber, greaterThan(before.lastChangeNumber));
+    });
+
     test('an unknown project is not found', () async {
       expect(await repository.findProject('unknown'), isNull);
     });
