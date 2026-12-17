@@ -8,24 +8,27 @@ const _nameColumn = 'name';
 const _createdAtColumn = 'created_at';
 const _updatedAtColumn = 'updated_at';
 const _deletedAtColumn = 'deleted_at';
+const _nameUpdatedAtColumn = 'name_updated_at';
 
 const _selectAllProjects = '''
-  SELECT id, name, created_at, updated_at, deleted_at
+  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at
   FROM projects
   ORDER BY created_at
 ''';
 const _selectProjectById = '''
-  SELECT id, name, created_at, updated_at, deleted_at
+  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at
   FROM projects
   WHERE id = @id
 ''';
 const _upsertProject = '''
-  INSERT INTO projects (id, name, created_at, updated_at, deleted_at)
-  VALUES (@id, @name, @created_at, @updated_at, @deleted_at)
+  INSERT INTO projects (id, name, created_at, updated_at, deleted_at, name_updated_at)
+  VALUES (@id, @name, @created_at, @updated_at, @deleted_at, @name_updated_at)
   ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
     updated_at = EXCLUDED.updated_at,
-    deleted_at = EXCLUDED.deleted_at
+    deleted_at = EXCLUDED.deleted_at,
+    name_updated_at = EXCLUDED.name_updated_at,
+    change_number = nextval('change_numbers')
 ''';
 
 /// Stockage des projets dans PostgreSQL.
@@ -66,6 +69,10 @@ class PostgresProjectRepository implements ProjectRepository {
         _createdAtColumn: TypedValue(Type.timestampTz, project.createdAt),
         _updatedAtColumn: TypedValue(Type.timestampTz, project.updatedAt),
         _deletedAtColumn: TypedValue(Type.timestampTz, project.deletedAt),
+        _nameUpdatedAtColumn: TypedValue(
+          Type.timestampTz,
+          project.nameUpdatedAt,
+        ),
       },
     );
   }
@@ -78,6 +85,7 @@ class PostgresProjectRepository implements ProjectRepository {
       createdAt: columns[_createdAtColumn] as DateTime,
       updatedAt: columns[_updatedAtColumn] as DateTime,
       deletedAt: columns[_deletedAtColumn] as DateTime?,
+      nameUpdatedAt: columns[_nameUpdatedAtColumn] as DateTime,
     );
   }
 }
