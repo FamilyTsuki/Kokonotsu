@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 
 import 'api_exception.dart';
 
@@ -102,6 +103,12 @@ class ApiClient {
       sentChannels.add(channel as String);
     }
     return sentChannels;
+  }
+
+  /// Envoie les changements de l'appareil et reçoit ceux qu'il n'a pas encore.
+  Future<SyncResponse> sync(SyncRequest request) async {
+    final body = await _send('POST', '/sync', body: request.toJson());
+    return SyncResponse.fromJson(body as Map<String, Object?>);
   }
 
   Future<Object?> _send(String method, String path, {Object? body}) async {

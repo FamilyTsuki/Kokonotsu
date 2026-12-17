@@ -3,7 +3,6 @@ library;
 
 export 'src/in_memory_project_repository.dart';
 export 'src/project_repository.dart';
-export 'src/uuid_generator.dart';
 export 'src/json_http.dart';
 export 'src/project_routes.dart';
 export 'src/database/database_config.dart';
@@ -12,7 +11,6 @@ export 'src/database/migration.dart';
 export 'src/database/migration_runner.dart';
 export 'src/database/migrations.dart';
 export 'src/postgres_project_repository.dart';
-export 'src/secure_random.dart';
 export 'src/auth/constant_time.dart';
 export 'src/auth/password_check.dart';
 export 'src/auth/access_token.dart';

@@ -1,0 +1,78 @@
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:kokonotsu_sync/kokonotsu_sync.dart';
+
+import '../api/api_error_message.dart';
+import '../auth/session.dart';
+import '../storage/local_store.dart';
+import 'server_changes.dart';
+
+const _offlineMessage =
+    'Hors ligne : les changements seront envoyés au retour du réseau.';
+
+/// Échange les changements entre la copie locale et le serveur.
+///
+/// Prévient ses auditeurs après chaque synchronisation, réussie ou non.
+class Syncer extends ChangeNotifier {
+  Syncer({required this.store, required this.session});
+
+  final LocalStore store;
+  final Session session;
+
+  /// Pourquoi la dernière synchronisation a échoué, ou `null`.
+  String? problem;
+
+  Future<void>? _currentRun;
+  bool _runAgain = false;
+
+  /// Lance une synchronisation. Si une est déjà en cours, en relance une
+  /// juste après pour envoyer les derniers changements.
+  Future<void> sync() {
+    final currentRun = _currentRun;
+    if (currentRun != null) {
+      _runAgain = true;
+      return currentRun;
+    }
+    final run = _runUntilUpToDate();
+    _currentRun = run;
+    return run;
+  }
+
+  Future<void> _runUntilUpToDate() async {
+    do {
+      _runAgain = false;
+      await _syncOnce();
+    } while (_runAgain);
+    _currentRun = null;
+    notifyListeners();
+  }
+
+  Future<void> _syncOnce() async {
+    try {
+      await _exchangeChanges();
+      problem = null;
+    } on ApiException catch (error) {
+      if (error.isUnauthorized) {
+        await session.expire();
+        return;
+      }
+      problem = describeApiError(error);
+    } on http.ClientException {
+      problem = _offlineMessage;
+    }
+  }
+
+  Future<void> _exchangeChanges() async {
+    final pending = await store.listPendingChanges();
+    final request = SyncRequest(
+      since: await store.readChangeNumber(),
+      projects: pending.projects,
+      blocks: pending.blocks,
+    );
+    final response = await session.apiClient.sync(request);
+    await store.markSent(pending);
+    await applyServerChanges(store, response);
+    await store.saveChangeNumber(response.changeNumber);
+  }
+}

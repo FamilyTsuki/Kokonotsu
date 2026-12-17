@@ -1,10 +1,10 @@
-import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth/login_screen.dart';
 import 'auth/session.dart';
 import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
+import 'storage/app_data.dart';
 import 'theme.dart';
 import 'widget/widget_publisher.dart';
 
@@ -12,14 +12,16 @@ import 'widget/widget_publisher.dart';
 class KokonotsuApp extends StatefulWidget {
   const KokonotsuApp({
     super.key,
-    required this.session,
-    required this.registry,
+    required this.data,
     required this.widgetPublisher,
   });
 
-  final Session session;
-  final BlockRegistry registry;
+  final AppData data;
   final WidgetPublisher widgetPublisher;
+
+  Session get session {
+    return data.session;
+  }
 
   @override
   State<KokonotsuApp> createState() {
@@ -34,10 +36,8 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
   void initState() {
     super.initState();
     _projectsController = ProjectsController(
-      apiClient: widget.session.apiClient,
-      registry: widget.registry,
+      data: widget.data,
       widgetPublisher: widget.widgetPublisher,
-      session: widget.session,
     );
     widget.session.restore();
   }

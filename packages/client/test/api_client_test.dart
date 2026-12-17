@@ -4,6 +4,8 @@ import 'package:test/test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 
 final serverUrl = Uri.parse('http://localhost:8080');
 
@@ -98,5 +100,32 @@ void main() {
     await client.deleteBlock('block-1');
 
     expect(deletedPath, '/blocks/block-1');
+  });
+
+  test('sends local changes and reads the changes of the server', () async {
+    Map<String, Object?>? sentBody;
+    final httpClient = MockClient((request) async {
+      expect(request.url.path, '/sync');
+      sentBody = jsonDecode(request.body) as Map<String, Object?>;
+      return http.Response(
+        jsonEncode({
+          'change_number': 8,
+          'projects': [projectJson('project-2', 'Autre')],
+          'blocks': [],
+        }),
+        200,
+      );
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+    final localProject = Project.fromJson(projectJson('project-1', 'Koko'));
+
+    final response = await client.sync(
+      SyncRequest(since: 3, projects: [localProject], blocks: []),
+    );
+
+    expect(sentBody?['since'], 3);
+    expect(sentBody?['projects'], hasLength(1));
+    expect(response.changeNumber, 8);
+    expect(response.projects.single.name, 'Autre');
   });
 }

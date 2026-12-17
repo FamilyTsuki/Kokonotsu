@@ -7,16 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import '../support/test_app.dart';
 
 Future<void> openProjectScreen(WidgetTester tester, FakeServer server) async {
-  final session = buildSignedInSession(server);
-  final projects = await session.apiClient.listProjects();
-  final controller = ProjectController(
-    apiClient: session.apiClient,
-    project: projects.single,
-    session: session,
-  );
+  final data = buildAppData(server);
+  await data.syncer.sync();
+  final projects = await data.store.listProjects();
+  final controller = ProjectController(data: data, project: projects.single);
   await tester.pumpWidget(
     MaterialApp(
-      home: ProjectScreen(controller: controller, registry: buildRegistry()),
+      home: ProjectScreen(controller: controller, registry: data.registry),
     ),
   );
   await tester.pumpAndSettle();
@@ -65,7 +62,8 @@ void main() {
     await tester.tap(find.text('Retirer'));
     await tester.pumpAndSettle();
 
-    expect(server.blocksByProject[projectId], isEmpty);
+    final serverBlock = server.blocksByProject[projectId]!.single;
+    expect(serverBlock['deleted_at'], isNotNull);
     expect(find.text('Aucun bloc dans ce projet.'), findsOneWidget);
   });
 

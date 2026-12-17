@@ -1,10 +1,14 @@
 import 'package:kokonotsu/auth/session.dart';
 import 'package:kokonotsu/config.dart';
+import 'package:kokonotsu/storage/app_data.dart';
+import 'package:kokonotsu/storage/local_changes.dart';
+import 'package:kokonotsu/sync/syncer.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 import 'memory_token_store.dart';
+import 'test_store.dart';
 
 BlockRegistry buildRegistry() {
   return buildBlockRegistry();
@@ -21,4 +25,30 @@ Session buildSignedInSession(FakeServer server) {
   session.apiClient.token = 'koko_test';
   session.status = SessionStatus.signedIn;
   return session;
+}
+
+/// Données de l'app : copie locale vide en mémoire, synchronisée avec [server].
+AppData buildAppData(FakeServer server, {Session? session}) {
+  final store = openTestStore();
+  final registry = buildRegistry();
+  var nextId = 0;
+  String generateId() {
+    nextId += 1;
+    return 'local-$nextId';
+  }
+
+  return AppData(
+    store: store,
+    changes: LocalChanges(
+      store: store,
+      registry: registry,
+      generateId: generateId,
+      now: DateTime.now,
+    ),
+    syncer: Syncer(
+      store: store,
+      session: session ?? buildSignedInSession(server),
+    ),
+    registry: registry,
+  );
 }

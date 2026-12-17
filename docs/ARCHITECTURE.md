@@ -91,6 +91,13 @@ Déroulement d'une synchronisation (`POST /sync`) :
 3. Le serveur renvoie tout ce qui a changé après `since`, suppressions comprises, et le nouveau numéro (`change_number`).
 4. L'appareil enregistre ces versions et retient le nouveau numéro.
 
+Côté application (`apps/kokonotsu/lib/storage/` et `lib/sync/`) :
+
+- La copie locale est une base `drift`. Chaque projet et chaque bloc y est rangé en JSON, avec une marque « en attente » tant que le serveur ne l'a pas reçu.
+- Les écrans lisent seulement la copie locale. Un changement est d'abord enregistré en local, marqué en attente, puis une synchronisation part.
+- Une synchronisation a lieu à l'ouverture d'un écran et après chaque changement. Sans réseau, les changements restent en attente et un bandeau le signale.
+- Quand le serveur renvoie un élément encore en attente sur l'appareil, les deux versions sont fusionnées avec la même règle, et l'élément reste en attente pour le prochain envoi.
+
 ## Authentification
 
 Il n'y a qu'un seul utilisateur.

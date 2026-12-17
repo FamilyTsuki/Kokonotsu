@@ -72,6 +72,14 @@ flutter run -d linux --dart-define=KOKONOTSU_SERVER_URL=http://192.168.1.20:8080
 
 Sous Linux, le token de session est gardé dans le trousseau du système (gnome-keyring ou KWallet).
 
+L'application garde une copie des projets sur l'appareil. Elle reste utilisable sans réseau : les changements sont envoyés au serveur à la prochaine synchronisation.
+
+Après une modification des tables locales (`lib/storage/local_database.dart`), régénérer le code de `drift` :
+
+```sh
+dart run build_runner build
+```
+
 ## Widget Android
 
 Le widget affiche l'avancement d'un projet choisi sur l'écran d'accueil.
