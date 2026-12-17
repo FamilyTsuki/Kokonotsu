@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 28 / 38 (74 %)
+Avancement : 30 / 38 (79 %)
 
 ## Mise en place
 
@@ -37,13 +37,13 @@ Avancement : 28 / 38 (74 %)
 ## Hors ligne et synchronisation
 
 - [x] Base locale sur l'appareil
-- [ ] Synchronisation avec le serveur
+- [x] Synchronisation avec le serveur
 - [x] Gestion des conflits
 
 ## Widget Android
 
 - [x] Widget d'écran d'accueil avec l'avancement des projets
-- [ ] Mise à jour du widget après une synchronisation
+- [x] Mise à jour du widget après une synchronisation
 
 ## Accès externe
 
