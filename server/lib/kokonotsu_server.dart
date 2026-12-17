@@ -44,3 +44,5 @@ export 'src/reminders/postgres_reminder_log.dart';
 export 'src/reminders/reminder_checker.dart';
 export 'src/reminders/reminder_schedule.dart';
 export 'src/sync/changes.dart';
+export 'src/sync/incoming_changes.dart';
+export 'src/sync/sync_routes.dart';
