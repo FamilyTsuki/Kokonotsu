@@ -1,6 +1,6 @@
 import 'package:cryptography/cryptography.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import '../secure_random.dart';
 import 'constant_time.dart';
 
 const _saltLength = 16;
