@@ -95,7 +95,9 @@ Côté application (`apps/kokonotsu/lib/storage/` et `lib/sync/`) :
 
 - La copie locale est une base `drift`. Chaque projet et chaque bloc y est rangé en JSON, avec une marque « en attente » tant que le serveur ne l'a pas reçu.
 - Les écrans lisent seulement la copie locale. Un changement est d'abord enregistré en local, marqué en attente, puis une synchronisation part.
-- Une synchronisation a lieu à l'ouverture d'un écran et après chaque changement. Sans réseau, les changements restent en attente et un bandeau le signale.
+- Une synchronisation a lieu à l'ouverture d'un écran, après chaque changement, au retour de l'app au premier plan et toutes les 5 minutes. Sans réseau, les changements restent en attente, un bandeau le signale, et une nouvelle tentative part toutes les 30 secondes.
+- Sur Android, une tâche `workmanager` synchronise aussi la copie locale toutes les 15 minutes, app fermée, puis met le widget à jour avec cette copie.
+- La base est rangée dans le dossier de données de l'app (`~/.local/share/com.familytsuki.kokonotsu/` sous Linux).
 - Quand le serveur renvoie un élément encore en attente sur l'appareil, les deux versions sont fusionnées avec la même règle, et l'élément reste en attente pour le prochain envoi.
 
 ## Authentification
