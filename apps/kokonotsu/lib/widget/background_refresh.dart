@@ -7,15 +7,19 @@ import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:workmanager/workmanager.dart';
 
 import '../auth/secure_token_store.dart';
+import '../auth/session.dart';
 import '../config.dart';
-import '../projects/loaded_project.dart';
+import '../storage/drift_local_store.dart';
+import '../storage/open_local_database.dart';
+import '../sync/syncer.dart';
 import 'home_widget_publisher.dart';
-import 'widget_summary.dart';
+import 'widget_refresh.dart';
 
 const _refreshTaskName = 'kokonotsu_widget_refresh';
 const _refreshFrequency = Duration(minutes: 15);
 
-/// Planifie la mise à jour du widget en arrière-plan.
+/// Planifie la synchronisation en arrière-plan, suivie de la mise à jour du
+/// widget.
 Future<void> scheduleWidgetRefresh() async {
   await Workmanager().initialize(widgetRefreshDispatcher);
   await Workmanager().registerPeriodicTask(
@@ -39,29 +43,32 @@ Future<bool> _refreshWidget(
 ) async {
   DartPluginRegistrant.ensureInitialized();
 
-  final token = await const SecureTokenStore(FlutterSecureStorage())
-      .readToken();
-  if (token == null) {
+  final session = Session(
+    apiClient: ApiClient(
+      baseUrl: Uri.parse(serverUrl),
+      httpClient: http.Client(),
+    ),
+    tokenStore: const SecureTokenStore(FlutterSecureStorage()),
+  );
+  await session.restore();
+  if (session.status != SessionStatus.signedIn) {
     return true;
   }
 
-  final apiClient = ApiClient(
-    baseUrl: Uri.parse(serverUrl),
-    httpClient: http.Client(),
-  );
-  apiClient.token = token;
-
+  final database = openLocalDatabase();
+  final syncer = Syncer(store: DriftLocalStore(database), session: session);
   try {
-    final loadedProjects = await loadProjectsWithBlocks(apiClient);
-    final widgetProjects = summarizeProjects(
-      loadedProjects,
-      buildBlockRegistry(),
+    await syncThenRefreshWidget(
+      syncer: syncer,
+      registry: buildBlockRegistry(),
+      publisher: const HomeWidgetPublisher(),
     );
-    await const HomeWidgetPublisher().publish(widgetProjects);
-  } on ApiException catch (error) {
-    debugPrint('Widget refresh failed: ${error.message}');
-  } on http.ClientException catch (error) {
-    debugPrint('Widget refresh failed, server unreachable: ${error.message}');
+  } finally {
+    await database.close();
+  }
+  final problem = syncer.problem;
+  if (problem != null) {
+    debugPrint('Background sync failed: $problem');
   }
   return true;
 }
