@@ -95,7 +95,7 @@ flutter run -d <téléphone>
 1. Se connecter dans l'application : la liste des projets est envoyée au widget.
 2. Ajouter le widget « Kokonotsu » sur l'écran d'accueil, puis choisir le projet à suivre.
 
-Le widget se met à jour à chaque chargement des projets dans l'application, et en arrière-plan toutes les 15 minutes quand le réseau est disponible.
+Le widget se met à jour après chaque synchronisation dans l'application, et en arrière-plan toutes les 15 minutes quand le réseau est disponible. Sans réseau, il montre la dernière copie gardée sur le téléphone.
 
 ## Notifications
 
