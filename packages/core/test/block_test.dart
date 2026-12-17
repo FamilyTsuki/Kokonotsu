@@ -42,6 +42,44 @@ void main() {
     expect(Block.fromJson(block.toJson()).isDeleted, isTrue);
   });
 
+  test('keeps the date of each field through json', () {
+    final block = Block(
+      id: 'block-1',
+      projectId: 'project-1',
+      type: 'tasks',
+      position: 0,
+      schemaVersion: 1,
+      data: {},
+      updatedAt: updatedAt,
+      positionUpdatedAt: DateTime.utc(2026, 12, 1),
+      dataUpdatedAt: updatedAt,
+    );
+
+    final restored = Block.fromJson(block.toJson());
+
+    expect(restored.positionUpdatedAt, DateTime.utc(2026, 12, 1));
+    expect(restored.dataUpdatedAt, updatedAt);
+  });
+
+  test('a block without field dates uses its modification date', () {
+    final json = Block(
+      id: 'block-1',
+      projectId: 'project-1',
+      type: 'tasks',
+      position: 0,
+      schemaVersion: 1,
+      data: {},
+      updatedAt: updatedAt,
+    ).toJson();
+    json.remove('position_updated_at');
+    json.remove('data_updated_at');
+
+    final restored = Block.fromJson(json);
+
+    expect(restored.positionUpdatedAt, updatedAt);
+    expect(restored.dataUpdatedAt, updatedAt);
+  });
+
   group('changes', () {
     final changedAt = DateTime.utc(2026, 12, 3);
     final block = Block(
@@ -59,6 +97,8 @@ void main() {
 
       expect(changed.data, {'done': 2});
       expect(changed.updatedAt, changedAt);
+      expect(changed.dataUpdatedAt, changedAt);
+      expect(changed.positionUpdatedAt, updatedAt);
       expect(changed.position, 0);
     });
 
@@ -68,6 +108,8 @@ void main() {
       expect(changed.position, 3);
       expect(changed.data, {'done': 1});
       expect(changed.updatedAt, changedAt);
+      expect(changed.positionUpdatedAt, changedAt);
+      expect(changed.dataUpdatedAt, updatedAt);
     });
 
     test('deleting the block marks it as deleted', () {
