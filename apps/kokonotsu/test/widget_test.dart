@@ -13,18 +13,18 @@ void main() {
   testWidgets('without a saved token the login screen is shown', (
     tester,
   ) async {
+    final server = FakeServer();
     final session = Session(
       apiClient: ApiClient(
         baseUrl: Uri.parse('http://localhost:8080'),
-        httpClient: FakeServer().client,
+        httpClient: server.client,
       ),
       tokenStore: MemoryTokenStore(),
     );
 
     await tester.pumpWidget(
       KokonotsuApp(
-        session: session,
-        registry: buildRegistry(),
+        data: buildAppData(server, session: session),
         widgetPublisher: const NoWidgetPublisher(),
       ),
     );
@@ -46,8 +46,7 @@ void main() {
 
     await tester.pumpWidget(
       KokonotsuApp(
-        session: session,
-        registry: buildRegistry(),
+        data: buildAppData(server, session: session),
         widgetPublisher: const NoWidgetPublisher(),
       ),
     );
@@ -66,8 +65,7 @@ void main() {
     final session = buildSignedInSession(server);
     await tester.pumpWidget(
       KokonotsuApp(
-        session: session,
-        registry: buildRegistry(),
+        data: buildAppData(server, session: session),
         widgetPublisher: const NoWidgetPublisher(),
       ),
     );
@@ -84,12 +82,12 @@ void main() {
   testWidgets('follows the dark mode of the system', (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-    final session = buildSignedInSession(FakeServer());
+    final server = FakeServer();
+    final session = buildSignedInSession(server);
 
     await tester.pumpWidget(
       KokonotsuApp(
-        session: session,
-        registry: buildRegistry(),
+        data: buildAppData(server, session: session),
         widgetPublisher: const NoWidgetPublisher(),
       ),
     );

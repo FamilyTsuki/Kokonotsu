@@ -1,66 +1,78 @@
-import 'package:kokonotsu_client/kokonotsu_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import '../api/api_controller.dart';
-import '../auth/session.dart';
+import '../storage/app_data.dart';
 
-/// Blocs d'un projet, affichés sur l'écran du projet.
-class ProjectController extends ApiController {
-  ProjectController({
-    required this.apiClient,
-    required this.project,
-    required Session session,
-  }) : super(session);
+/// Blocs d'un projet, affichés sur l'écran du projet, lus dans la copie locale.
+class ProjectController extends ChangeNotifier {
+  ProjectController({required this.data, required this.project}) {
+    data.syncer.addListener(_reloadAfterSync);
+  }
 
-  final ApiClient apiClient;
+  final AppData data;
   final Project project;
 
   List<Block> blocks = [];
 
+  /// Faux tant que la copie locale n'a pas encore été lue.
+  bool hasLoaded = false;
+  bool _disposed = false;
+
+  /// Pourquoi la dernière synchronisation a échoué, ou `null`.
+  String? get syncProblem {
+    return data.syncer.problem;
+  }
+
+  /// Affiche la copie locale, puis la met à jour avec le serveur.
   Future<void> load() async {
-    await runApiCall(_loadBlocks);
+    await _reload();
+    await _syncThenReload();
   }
 
   Future<void> addBlock(String type) async {
-    Future<void> addThenLoad() async {
-      await apiClient.addBlock(project.id, type);
-      await _loadBlocks();
-    }
-
-    await runApiCall(addThenLoad);
+    await data.changes.addBlock(project.id, type);
+    await _reload();
+    await _syncThenReload();
   }
 
   Future<void> removeBlock(Block block) async {
-    Future<void> removeThenLoad() async {
-      await apiClient.deleteBlock(block.id);
-      await _loadBlocks();
-    }
-
-    await runApiCall(removeThenLoad);
+    await data.changes.removeBlock(block);
+    await _reload();
+    await _syncThenReload();
   }
 
-  Future<void> updateBlockData(Block block, Map<String, Object?> data) async {
-    Future<void> update() async {
-      final updatedBlock = await apiClient.updateBlockData(block.id, data);
-      _replaceBlock(updatedBlock);
-    }
-
-    await runApiCall(update);
+  Future<void> updateBlockData(
+    Block block,
+    Map<String, Object?> newData,
+  ) async {
+    await data.changes.updateBlockData(block, newData);
+    await _reload();
+    await _syncThenReload();
   }
 
-  Future<void> _loadBlocks() async {
-    blocks = await apiClient.listBlocks(project.id);
+  @override
+  void dispose() {
+    _disposed = true;
+    data.syncer.removeListener(_reloadAfterSync);
+    super.dispose();
   }
 
-  void _replaceBlock(Block updatedBlock) {
-    final updatedBlocks = <Block>[];
-    for (final block in blocks) {
-      if (block.id == updatedBlock.id) {
-        updatedBlocks.add(updatedBlock);
-      } else {
-        updatedBlocks.add(block);
-      }
+  Future<void> _syncThenReload() async {
+    await data.syncer.sync();
+    await _reload();
+  }
+
+  void _reloadAfterSync() {
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final storedBlocks = await data.store.listBlocks(project.id);
+    if (_disposed) {
+      return;
     }
-    blocks = updatedBlocks;
+    blocks = storedBlocks;
+    hasLoaded = true;
+    notifyListeners();
   }
 }

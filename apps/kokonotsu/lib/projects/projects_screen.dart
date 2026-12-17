@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../sync/sync_problem_banner.dart';
+
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
 import 'project_overview.dart';
@@ -36,15 +38,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Future<void> _openProject(ProjectOverview overview) async {
     final projectController = ProjectController(
-      apiClient: widget.controller.apiClient,
+      data: widget.controller.data,
       project: overview.project,
-      session: widget.controller.session,
     );
 
     Widget buildProjectScreen(BuildContext context) {
       return ProjectScreen(
         controller: projectController,
-        registry: widget.controller.registry,
+        registry: widget.controller.data.registry,
       );
     }
 
@@ -55,7 +56,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   }
 
   Future<void> _logout() async {
-    await widget.controller.session.logout();
+    await widget.controller.data.session.logout();
   }
 
   @override
@@ -85,11 +86,12 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   Widget _buildBody(BuildContext context, Widget? child) {
     final controller = widget.controller;
-    final errorMessage = controller.errorMessage;
-    if (errorMessage != null) {
-      return Center(child: Text(errorMessage));
-    }
-    if (controller.projects.isEmpty && controller.isLoading) {
+    return withSyncProblem(controller.syncProblem, _buildProjects());
+  }
+
+  Widget _buildProjects() {
+    final controller = widget.controller;
+    if (!controller.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
     if (controller.projects.isEmpty) {
