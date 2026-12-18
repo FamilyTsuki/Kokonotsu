@@ -27,6 +27,7 @@ void main() {
         'reach_milestone',
         'reopen_milestone',
         'set_milestone_target',
+        'write_journal_entry',
         'notify',
       ]),
     );
