@@ -107,6 +107,8 @@ Le serveur envoie les notifications sur les canaux activés dans `.env`. Un cana
 | Discord | `KOKONOTSU_DISCORD_WEBHOOK_URL` (Paramètres du salon > Intégrations > Webhooks) |
 | Telegram | `KOKONOTSU_TELEGRAM_BOT_TOKEN` (donné par @BotFather) et `KOKONOTSU_TELEGRAM_CHAT_ID` |
 
+Le serveur garde aussi chaque notification. L'app Linux les récupère après chaque synchronisation (toutes les 5 minutes quand elle est ouverte) et les affiche sur le bureau avec `notify-send` (paquet `libnotify`). Au premier lancement, elle n'affiche pas les anciennes.
+
 Le serveur prévient aussi des échéances : pour chaque tâche pas encore faite, un rappel la veille et un le jour même, à partir de 8 h (heure locale du serveur, à changer avec `KOKONOTSU_REMINDER_HOUR`). Chaque rappel n'est envoyé qu'une fois.
 
 Au démarrage, le serveur affiche les canaux actifs. Pour essayer :
@@ -157,6 +159,7 @@ Le secret n'est affiché qu'une seule fois, à la création.
 | `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
 | `DELETE` | `/blocks/<id>` | Supprimer un bloc |
 | `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
+| `GET` | `/notifications?after=<numéro>` | Lire les notifications envoyées après un numéro |
 | `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |
 
 ## Utiliser la CLI
