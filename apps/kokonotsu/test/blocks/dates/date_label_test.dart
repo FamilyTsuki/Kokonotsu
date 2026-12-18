@@ -9,6 +9,12 @@ void main() {
     expect(formatDate(const DueDate(2026, 1, 5)), '05/01/2026');
   });
 
+  test('shows a moment with its local time', () {
+    final moment = DateTime(2026, 12, 20, 9, 5);
+
+    expect(formatMoment(moment.toUtc()), '20/12/2026 à 09:05');
+  });
+
   test('something not finished after its date is late', () {
     final late = isLate(
       const DueDate(2026, 12, 12),

@@ -1,8 +1,10 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'journal/journal_block_view.dart';
 import 'milestones/milestones_block_view.dart';
 import 'tasks/tasks_block_view.dart';
 
@@ -16,6 +18,9 @@ Widget? buildBlockBody(
   }
   if (block.type == const MilestonesBlockType().id) {
     return MilestonesBlockView(block: block, onDataChanged: onDataChanged);
+  }
+  if (block.type == const JournalBlockType().id) {
+    return JournalBlockView(block: block, onDataChanged: onDataChanged);
   }
   return null;
 }

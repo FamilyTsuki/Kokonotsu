@@ -54,7 +54,7 @@ void main() {
     final store = openTestStore();
 
     await expectLater(
-      buildChanges(store).addBlock('project-1', 'journal'),
+      buildChanges(store).addBlock('project-1', 'kanban'),
       throwsArgumentError,
     );
   });
