@@ -9,6 +9,7 @@ environment:
 dependencies:
   kokonotsu_client: any
   kokonotsu_core: any
+  kokonotsu_journal_block: any
   kokonotsu_milestones_block: any
   kokonotsu_tasks_block: any
 
