@@ -141,6 +141,14 @@ curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/tokens -d '{"nam
 
 Le secret n'est affiché qu'une seule fois, à la création.
 
+Un script peut suivre l'avancement sans toucher au JSON des blocs. Par exemple, cocher la tâche 2 d'un projet :
+
+```sh
+curl -X PATCH -H "Authorization: Bearer koko_..." localhost:8080/projects/<id>/tasks/2 -d '{"done": true}'
+```
+
+Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc du bon type, créé s'il n'existe pas. Une création répond `201` avec l'adresse de la nouvelle ressource dans l'en-tête `Location`.
+
 ### Routes
 
 | Méthode | Chemin | Rôle |
@@ -158,6 +166,18 @@ Le secret n'est affiché qu'une seule fois, à la création.
 | `POST` | `/projects/<id>/blocks` | Ajouter un bloc (`{"type": "..."}`) |
 | `PATCH` | `/blocks/<id>` | Modifier les données ou la position d'un bloc |
 | `DELETE` | `/blocks/<id>` | Supprimer un bloc |
+| `GET` | `/projects/<id>/progress` | Lire l'avancement d'un projet et de chacun de ses blocs |
+| `GET` | `/projects/<id>/tasks` | Lister les tâches d'un projet |
+| `POST` | `/projects/<id>/tasks` | Ajouter une tâche (`{"title": "...", "due": "AAAA-MM-JJ"}`) |
+| `GET` | `/projects/<id>/tasks/<id>` | Lire une tâche |
+| `PATCH` | `/projects/<id>/tasks/<id>` | Cocher une tâche ou changer son échéance (`{"done": true, "due": null}`) |
+| `GET` | `/projects/<id>/milestones` | Lister les étapes d'un projet |
+| `POST` | `/projects/<id>/milestones` | Ajouter une étape (`{"title": "...", "target": "AAAA-MM-JJ"}`) |
+| `GET` | `/projects/<id>/milestones/<id>` | Lire une étape |
+| `PATCH` | `/projects/<id>/milestones/<id>` | Valider une étape ou changer sa date cible (`{"reached": true}`) |
+| `GET` | `/projects/<id>/journal` | Lire le journal, de la note la plus récente à la plus ancienne |
+| `POST` | `/projects/<id>/journal` | Écrire une note (`{"title": "...", "text": "..."}`) |
+| `GET` | `/projects/<id>/journal/<id>` | Lire une note |
 | `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
 | `GET` | `/notifications?after=<numéro>` | Lire les notifications envoyées après un numéro |
 | `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |

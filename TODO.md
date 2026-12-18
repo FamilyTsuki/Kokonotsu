@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 32 / 38 (84 %)
+Avancement : 33 / 38 (87 %)
 
 ## Mise en place
 
@@ -19,7 +19,7 @@ Avancement : 32 / 38 (84 %)
 - [x] Tokens d'API pour l'IA et les scripts
 - [x] API REST : projets
 - [x] API REST : blocs
-- [ ] API REST : mise à jour de l'avancement
+- [x] API REST : mise à jour de l'avancement
 - [ ] Webhooks entrants
 
 ## Application
