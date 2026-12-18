@@ -161,6 +161,25 @@ class DriftLocalStore implements LocalStore {
         );
   }
 
+  @override
+  Future<int?> readSeenNotificationNumber() async {
+    final query = _database.select(_database.seenNotifications);
+    final row = await query.getSingleOrNull();
+    return row?.lastNumber;
+  }
+
+  @override
+  Future<void> saveSeenNotificationNumber(int number) async {
+    await _database
+        .into(_database.seenNotifications)
+        .insertOnConflictUpdate(
+          SeenNotificationsCompanion.insert(
+            id: Value(_cursorRowId),
+            lastNumber: number,
+          ),
+        );
+  }
+
   Future<LocalProject?> _findProjectRow(String id) {
     final query = _database.select(_database.localProjects);
     query.where(_hasProjectId(id));

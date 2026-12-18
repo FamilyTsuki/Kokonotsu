@@ -32,13 +32,39 @@ class SyncCursors extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Numéro de la dernière notification du serveur déjà affichée, sur une
+/// seule ligne.
+class SeenNotifications extends Table {
+  IntColumn get id => integer()();
+  IntColumn get lastNumber => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+const _firstSchemaVersion = 1;
+const _seenNotificationsSchemaVersion = 2;
+
 /// Base SQLite de l'appareil.
-@DriftDatabase(tables: [LocalProjects, LocalBlocks, SyncCursors])
+@DriftDatabase(
+  tables: [LocalProjects, LocalBlocks, SyncCursors, SeenNotifications],
+)
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
   int get schemaVersion {
-    return 1;
+    return _seenNotificationsSchemaVersion;
+  }
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(onUpgrade: _upgrade);
+  }
+
+  Future<void> _upgrade(Migrator migrator, int from, int to) async {
+    if (from == _firstSchemaVersion) {
+      await migrator.createTable(seenNotifications);
+    }
   }
 }

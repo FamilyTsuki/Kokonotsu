@@ -13,13 +13,24 @@ Future<Response> postNotification(
   Object? body,
 ) async {
   final router = Router();
-  NotificationRoutes(Notifier(channels)).register(router);
+  NotificationRoutes(
+    Notifier(channels),
+    inbox: InMemoryNotificationInbox(),
+  ).register(router);
   return router.call(
     Request(
       'POST',
       Uri.parse('http://localhost/notifications'),
       body: jsonEncode(body),
     ),
+  );
+}
+
+Future<Response> getNotifications(NotificationInbox inbox, String query) {
+  final router = Router();
+  NotificationRoutes(const Notifier([]), inbox: inbox).register(router);
+  return router.call(
+    Request('GET', Uri.parse('http://localhost/notifications$query')),
   );
 }
 
@@ -76,5 +87,49 @@ void main() {
     expect(body['failed'], [
       {'channel': 'discord', 'error': 'unreachable'},
     ]);
+  });
+
+  test('lists the kept notifications after a number', () async {
+    final inbox = InMemoryNotificationInbox();
+    final sentAt = DateTime.utc(2026, 12, 14, 9);
+    await inbox.add(const Notification(title: 'A', message: '1'), sentAt);
+    await inbox.add(const Notification(title: 'B', message: '2'), sentAt);
+
+    final response = await getNotifications(inbox, '?after=1');
+
+    expect(response.statusCode, HttpStatus.ok);
+    expect(await readBody(response), {
+      'notifications': [
+        {
+          'number': 2,
+          'title': 'B',
+          'message': '2',
+          'sent_at': '2026-12-14T09:00:00.000Z',
+        },
+      ],
+      'last_number': 2,
+    });
+  });
+
+  test('lists every notification without a number', () async {
+    final inbox = InMemoryNotificationInbox();
+    await inbox.add(
+      const Notification(title: 'A', message: '1'),
+      DateTime.utc(2026, 12, 14),
+    );
+
+    final response = await getNotifications(inbox, '');
+
+    final body = await readBody(response) as Map;
+    expect(body['notifications'], hasLength(1));
+  });
+
+  test('refuses a number that is not one', () async {
+    final response = await getNotifications(
+      InMemoryNotificationInbox(),
+      '?after=hier',
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
   });
 }

@@ -8,6 +8,8 @@ import 'app.dart';
 import 'auth/secure_token_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
+import 'notifications/desktop_notifier.dart';
+import 'notifications/notification_watcher.dart';
 import 'storage/app_data.dart';
 import 'storage/drift_local_store.dart';
 import 'storage/local_changes.dart';
@@ -34,9 +36,22 @@ Future<void> main() async {
     await scheduleWidgetRefresh();
   }
 
-  runApp(
-    KokonotsuApp(data: buildAppData(session), widgetPublisher: widgetPublisher),
+  final data = buildAppData(session);
+  if (supportsDesktopNotifications) {
+    watchDesktopNotifications(data);
+  }
+
+  runApp(KokonotsuApp(data: data, widgetPublisher: widgetPublisher));
+}
+
+/// Affiche sur le bureau les notifications du serveur, après chaque synchro.
+void watchDesktopNotifications(AppData data) {
+  final watcher = NotificationWatcher(
+    syncer: data.syncer,
+    store: data.store,
+    desktopNotifier: const NotifySendNotifier(),
   );
+  watcher.start();
 }
 
 AppData buildAppData(Session session) {

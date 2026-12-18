@@ -78,4 +78,15 @@ const migrations = [
       CREATE INDEX blocks_change_number_index ON blocks (change_number);
     ''',
   ),
+  Migration(
+    version: 6,
+    sql: '''
+      CREATE TABLE notifications (
+        number bigserial PRIMARY KEY,
+        title text NOT NULL,
+        message text NOT NULL,
+        sent_at timestamptz NOT NULL
+      )
+    ''',
+  ),
 ];
