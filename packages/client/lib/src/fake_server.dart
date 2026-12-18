@@ -6,6 +6,7 @@ import 'package:http/testing.dart';
 const _initialDataByType = <String, Map<String, Object?>>{
   'tasks': {'tasks': <Object?>[]},
   'milestones': {'milestones': <Object?>[]},
+  'journal': {'entries': <Object?>[]},
 };
 
 /// Faux serveur en mémoire qui répond comme l'API Kokonotsu.
@@ -50,6 +51,10 @@ class FakeServer {
     List<Map<String, Object?>> milestones,
   ) {
     return addBlock(projectId, 'milestones', {'milestones': milestones});
+  }
+
+  String addJournalBlock(String projectId, List<Map<String, Object?>> entries) {
+    return addBlock(projectId, 'journal', {'entries': entries});
   }
 
   String addBlock(String projectId, String type, Map<String, Object?> data) {
