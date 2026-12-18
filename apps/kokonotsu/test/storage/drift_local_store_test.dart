@@ -113,6 +113,15 @@ void main() {
 
     expect(await store.readChangeNumber(), 15);
   });
+
+  test('remembers the last notification shown', () async {
+    expect(await store.readSeenNotificationNumber(), isNull);
+
+    await store.saveSeenNotificationNumber(3);
+    await store.saveSeenNotificationNumber(5);
+
+    expect(await store.readSeenNotificationNumber(), 5);
+  });
 }
 
 extension on Project {
