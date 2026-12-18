@@ -2,12 +2,14 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
+import 'journal_output.dart';
 import 'koko_command.dart';
 
 const _doneMark = '[x]';
 const _todoMark = '[ ]';
 
-/// `koko show <projet>` : affiche l'avancement, les tâches et les étapes d'un projet.
+/// `koko show <projet>` : affiche l'avancement, les tâches, les étapes et le
+/// journal d'un projet.
 class ShowCommand extends KokoCommand {
   ShowCommand(super.context);
 
@@ -18,7 +20,8 @@ class ShowCommand extends KokoCommand {
 
   @override
   String get description {
-    return 'Affiche l\'avancement, les tâches et les étapes d\'un projet.';
+    return 'Affiche l\'avancement, les tâches, les étapes et le journal '
+        'd\'un projet.';
   }
 
   @override
@@ -36,6 +39,7 @@ class ShowCommand extends KokoCommand {
 
     _writeTasks(details.tasks);
     _writeMilestones(details.milestones);
+    writeJournal(context.output, details.journal);
   }
 
   void _writeTasks(List<Task> tasks) {

@@ -1,4 +1,5 @@
 import 'package:kokonotsu_cli/kokonotsu_cli.dart';
+import 'package:kokonotsu_cli/src/commands/journal_output.dart';
 import 'package:kokonotsu_client/testing.dart';
 import 'package:test/test.dart';
 
@@ -70,6 +71,45 @@ void main() {
       '[x] 1  Prototype\n'
       '[ ] 2  Version 1  (prévue le 2027-01-31)\n',
     );
+  });
+
+  test('shows the journal last, newest entries first', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addJournalBlock(projectId, [
+      {
+        'id': '1',
+        'title': 'Début',
+        'text': '',
+        'written_at': '2026-12-14T09:00:00.000Z',
+      },
+      {
+        'id': '2',
+        'title': 'Serveur prêt',
+        'text': 'La route de synchro marche.',
+        'written_at': '2026-12-15T09:00:00.000Z',
+      },
+    ]);
+
+    final run = await runAgainst(server, ['show', 'Kokonotsu']);
+
+    final monday = formatMoment(DateTime.utc(2026, 12, 14, 9));
+    final tuesday = formatMoment(DateTime.utc(2026, 12, 15, 9));
+    expect(
+      run.output,
+      'Kokonotsu : —\n'
+      'Aucune tâche.\n'
+      'Journal :\n'
+      '$tuesday  Serveur prêt\n'
+      '    La route de synchro marche.\n'
+      '$monday  Début\n',
+    );
+  });
+
+  test('shows a moment in the local time', () {
+    final moment = DateTime(2026, 12, 20, 9, 5);
+
+    expect(formatMoment(moment.toUtc()), '2026-12-20 09:05');
   });
 
   test('fails on an unknown project', () async {
