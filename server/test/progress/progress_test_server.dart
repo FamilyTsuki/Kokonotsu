@@ -30,6 +30,7 @@ class ProgressTestServer {
       registry: registry,
     ).register(router);
     TaskRoutes(projectBlocks).register(router);
+    MilestoneRoutes(projectBlocks).register(router);
     handler = router.call;
   }
 
