@@ -1,9 +1,12 @@
 import 'dart:convert';
 
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
+
+import '../notifications/fake_channel.dart';
 
 const projectId = 'project-1';
 const webhookSecret = 'koko_webhook_secret';
@@ -26,12 +29,18 @@ class WebhookTestServer {
       generateSecret: _generateSecret,
       now: _now,
     ).register(router);
+    HookRoutes(
+      repository: webhookRepository,
+      projectBlocks: projectBlocks,
+      notifier: Notifier([channel]),
+    ).register(router);
     handler = router.call;
   }
 
   final projectRepository = InMemoryProjectRepository();
   final blockRepository = InMemoryBlockRepository();
   final webhookRepository = InMemoryWebhookRepository();
+  final channel = FakeChannel('test');
   late final ProjectBlocks projectBlocks;
   late final Handler handler;
   var _nextId = 0;
@@ -45,6 +54,29 @@ class WebhookTestServer {
         updatedAt: fixedTime,
       ),
     );
+  }
+
+  /// Crée un webhook `id-1` pour le projet et renvoie son adresse.
+  Future<String> addWebhook({bool notify = false}) async {
+    await addProject();
+    await send(
+      'POST',
+      '/webhooks',
+      body: {'name': 'CI', 'project_id': projectId, 'notify': notify},
+    );
+    return '/hooks/id-1';
+  }
+
+  /// Entrées du journal du projet, dans l'ordre d'écriture.
+  Future<List<JournalEntry>> journalEntries() async {
+    final block = await projectBlocks.findBlockOfType(
+      projectId,
+      const JournalBlockType().id,
+    );
+    if (block == null) {
+      return [];
+    }
+    return Journal.fromData(block.data).entries;
   }
 
   Future<Response> send(
