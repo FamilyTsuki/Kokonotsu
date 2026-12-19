@@ -12,6 +12,31 @@ services:
     volumes:
       - database-data:/var/lib/postgresql
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username \"$$POSTGRES_USER\" --dbname \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    profiles: [server]
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: kokonotsu-server
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      KOKONOTSU_DB_HOST: database
+      KOKONOTSU_DB_PORT: 5432
+      KOKONOTSU_HOST: 0.0.0.0
+      KOKONOTSU_PORT: 8080
+      TZ: ${KOKONOTSU_TIMEZONE:-Europe/Paris}
+    ports:
+      - "127.0.0.1:${KOKONOTSU_PORT:-8080}:8080"
+    depends_on:
+      database:
+        condition: service_healthy
 
 volumes:
   database-data:
