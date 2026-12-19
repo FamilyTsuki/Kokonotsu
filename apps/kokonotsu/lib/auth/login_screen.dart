@@ -36,7 +36,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     String? errorMessage;
     try {
-      await widget.session.login(_passwordController.text);
+      await widget.session.login(
+        serverAddress: widget.session.serverAddress,
+        password: _passwordController.text,
+      );
     } on ApiException catch (error) {
       errorMessage = error.message;
     } on http.ClientException {

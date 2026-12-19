@@ -24,7 +24,7 @@ Future<void> main() async {
 
   final session = Session(
     apiClient: ApiClient(
-      baseUrl: Uri.parse(serverUrl),
+      baseUrl: Uri.parse(defaultServerUrl),
       httpClient: http.Client(),
     ),
     store: const SecureSessionStore(FlutterSecureStorage()),

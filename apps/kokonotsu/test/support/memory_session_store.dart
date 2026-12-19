@@ -1,9 +1,10 @@
 import 'package:kokonotsu/auth/session_store.dart';
 
 class MemorySessionStore implements SessionStore {
-  MemorySessionStore({this.token});
+  MemorySessionStore({this.token, this.serverAddress});
 
   String? token;
+  String? serverAddress;
 
   @override
   Future<String?> readToken() async {
@@ -18,5 +19,15 @@ class MemorySessionStore implements SessionStore {
   @override
   Future<void> deleteToken() async {
     token = null;
+  }
+
+  @override
+  Future<String?> readServerAddress() async {
+    return serverAddress;
+  }
+
+  @override
+  Future<void> saveServerAddress(String address) async {
+    serverAddress = address;
   }
 }
