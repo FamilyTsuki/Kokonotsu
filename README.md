@@ -182,10 +182,10 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `GET` | `/notifications?after=<numéro>` | Lire les notifications envoyées après un numéro |
 | `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |
 | `GET` | `/webhooks` | Lister les webhooks |
-| `POST` | `/webhooks` | Créer un webhook (`{"name": "...", "project_id": "...", "notify": true}`) |
+| `POST` | `/webhooks` | Créer un webhook (`{"name": "...", "project_id": "...", "notify": true, "format": "plain"}`) |
 | `GET` | `/webhooks/<id>` | Lire un webhook |
 | `DELETE` | `/webhooks/<id>` | Supprimer un webhook |
-| `POST` | `/hooks/<id>` | Appel d'un service extérieur, avec l'en-tête `X-Webhook-Secret` |
+| `POST` | `/hooks/<id>` | Appel d'un service extérieur, avec l'en-tête `X-Webhook-Secret` ou la signature GitHub |
 
 ## Webhooks entrants
 
@@ -202,6 +202,25 @@ curl -X POST -H "X-Webhook-Secret: koko_..." -H "Content-Type: application/json"
 ```
 
 Chaque appel ajoute une note au journal du projet. Sans titre, la note prend le nom du webhook. Un corps qui n'est pas du JSON devient le texte de la note. Avec `"notify": true`, chaque appel envoie aussi une notification.
+
+### GitHub
+
+Un webhook créé avec `"format": "github"` comprend les événements GitHub. Dans le dépôt, Settings > Webhooks > Add webhook :
+
+- Payload URL : l'adresse publique du serveur suivie du `path` du webhook ;
+- Content type : `application/json` ;
+- Secret : le secret donné à la création ;
+- événements : Pushes, Pull requests et Releases.
+
+GitHub signe chaque appel avec ce secret (`X-Hub-Signature-256`), et le serveur refuse ceux dont la signature est fausse. Il écrit dans le journal :
+
+| Événement | Note |
+| --- | --- |
+| Push sur une branche | Nombre de commits et branche, avec la première ligne de chaque commit |
+| Pull request fusionnée | Numéro, titre et lien |
+| Release publiée | Version, nom et lien |
+
+Les autres événements, comme le ping envoyé à la création, sont acceptés sans rien écrire.
 
 ## Utiliser la CLI
 
