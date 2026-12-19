@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 
-import '../api/api_error_message.dart';
 import '../auth/session.dart';
 import '../storage/local_store.dart';
 import 'server_changes.dart';
@@ -57,7 +56,7 @@ class Syncer extends ChangeNotifier {
         await session.expire();
         return;
       }
-      problem = describeApiError(error);
+      problem = error.message;
     } on http.ClientException {
       problem = _offlineMessage;
     }
