@@ -54,6 +54,7 @@ export 'src/reminders/reminder_schedule.dart';
 export 'src/sync/changes.dart';
 export 'src/sync/incoming_changes.dart';
 export 'src/sync/sync_routes.dart';
+export 'src/webhooks/github_events.dart';
 export 'src/webhooks/github_signature.dart';
 export 'src/webhooks/hook_message.dart';
 export 'src/webhooks/hook_reader.dart';
