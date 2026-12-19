@@ -29,7 +29,7 @@ void main() {
 
     expect(restored.since, 4);
     expect(restored.projects.single.name, 'Kokonotsu');
-    expect(restored.blocks.single.data, {'tasks': []});
+    expect(restored.blocks.single.data, {'tasks': <Object?>[]});
   });
 
   test('a response survives a round trip through json', () {

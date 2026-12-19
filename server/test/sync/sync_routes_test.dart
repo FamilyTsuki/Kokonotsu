@@ -166,7 +166,7 @@ void main() {
   test('rejects a malformed request', () async {
     final server = SyncServer();
 
-    final response = await server.sync({'projects': []});
+    final response = await server.sync({'projects': <Object?>[]});
 
     expect(response.statusCode, HttpStatus.badRequest);
   });
