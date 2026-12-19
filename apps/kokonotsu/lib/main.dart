@@ -5,7 +5,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
-import 'auth/secure_token_store.dart';
+import 'auth/secure_session_store.dart';
 import 'auth/session.dart';
 import 'config.dart';
 import 'notifications/desktop_notifier.dart';
@@ -24,10 +24,10 @@ Future<void> main() async {
 
   final session = Session(
     apiClient: ApiClient(
-      baseUrl: Uri.parse(serverUrl),
+      baseUrl: Uri.parse(defaultServerUrl),
       httpClient: http.Client(),
     ),
-    tokenStore: const SecureTokenStore(FlutterSecureStorage()),
+    store: const SecureSessionStore(FlutterSecureStorage()),
   );
 
   WidgetPublisher widgetPublisher = const NoWidgetPublisher();

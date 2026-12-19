@@ -23,7 +23,8 @@ const _sentField = 'sent';
 class ApiClient {
   ApiClient({required this.baseUrl, required this.httpClient});
 
-  final Uri baseUrl;
+  /// Adresse du serveur, changeable quand on se connecte à un autre.
+  Uri baseUrl;
   final http.Client httpClient;
   String? token;
 

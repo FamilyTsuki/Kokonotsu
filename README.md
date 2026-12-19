@@ -76,13 +76,13 @@ cd apps/kokonotsu
 flutter run -d linux
 ```
 
-L'application se connecte à `http://localhost:8080`. Pour un autre serveur :
+L'adresse du serveur se tape sur l'écran de connexion, avec le mot de passe. Sans `http://` ni `https://`, l'app utilise `https://`. L'adresse proposée au départ est `http://localhost:8080`, ou celle donnée à la compilation :
 
 ```sh
 flutter run -d linux --dart-define=KOKONOTSU_SERVER_URL=http://192.168.1.20:8080
 ```
 
-Sous Linux, le token de session est gardé dans le trousseau du système (gnome-keyring ou KWallet).
+L'adresse et le token de session sont gardés dans le trousseau du système (gnome-keyring ou KWallet sous Linux).
 
 L'application garde une copie des projets sur l'appareil. Elle reste utilisable sans réseau : les changements sont envoyés au serveur à la prochaine synchronisation.
 
