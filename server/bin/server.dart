@@ -10,6 +10,7 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 
+const _hostVariable = 'KOKONOTSU_HOST';
 const _portVariable = 'KOKONOTSU_PORT';
 const _passwordVariable = 'KOKONOTSU_PASSWORD';
 const _defaultPort = 8080;
@@ -110,11 +111,7 @@ Future<void> main() async {
       .addMiddleware(AccessTokenGuard(tokenRepository).call)
       .addHandler(router.call);
 
-  final server = await shelf_io.serve(
-    handler,
-    InternetAddress.loopbackIPv4,
-    readPort(),
-  );
+  final server = await shelf_io.serve(handler, readAddress(), readPort());
   stdout.writeln(
     'Kokonotsu server listening on http://localhost:${server.port}',
   );
@@ -153,6 +150,19 @@ String readPassword() {
     throw StateError('Environment variable $_passwordVariable is missing.');
   }
   return password;
+}
+
+/// Adresse d'écoute : `localhost` par défaut, `0.0.0.0` dans un conteneur.
+InternetAddress readAddress() {
+  final value = Platform.environment[_hostVariable];
+  if (value == null || value.isEmpty) {
+    return InternetAddress.loopbackIPv4;
+  }
+  final address = InternetAddress.tryParse(value);
+  if (address == null) {
+    throw ArgumentError('$_hostVariable must be an IP address, got "$value".');
+  }
+  return address;
 }
 
 int readPort() {
