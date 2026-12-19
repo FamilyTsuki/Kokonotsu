@@ -57,12 +57,20 @@ class WebhookTestServer {
   }
 
   /// Crée un webhook `id-1` pour le projet et renvoie son adresse.
-  Future<String> addWebhook({bool notify = false}) async {
+  Future<String> addWebhook({
+    bool notify = false,
+    String format = 'plain',
+  }) async {
     await addProject();
     await send(
       'POST',
       '/webhooks',
-      body: {'name': 'CI', 'project_id': projectId, 'notify': notify},
+      body: {
+        'name': 'CI',
+        'project_id': projectId,
+        'notify': notify,
+        'format': format,
+      },
     );
     return '/hooks/id-1';
   }

@@ -10,10 +10,12 @@ import '../notifications/notifier.dart';
 import '../progress/progress_json.dart';
 import '../progress/project_blocks.dart';
 import '../progress/request_errors.dart';
+import 'github_hook_reader.dart';
 import 'hook_message.dart';
 import 'hook_reader.dart';
 import 'plain_hook_reader.dart';
 import 'webhook.dart';
+import 'webhook_format.dart';
 import 'webhook_repository.dart';
 
 const _journalType = JournalBlockType();
@@ -66,7 +68,12 @@ class HookRoutes {
   }
 
   HookReader _readerFor(Webhook webhook) {
-    return const PlainHookReader();
+    switch (webhook.format) {
+      case WebhookFormat.plain:
+        return const PlainHookReader();
+      case WebhookFormat.github:
+        return const GithubHookReader();
+    }
   }
 
   Future<JournalEntry> _writeInJournal(
