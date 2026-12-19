@@ -68,8 +68,8 @@ void main() {
       'tasks': [
         {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
       ],
-      'milestones': [],
-      'journal': [],
+      'milestones': <Object?>[],
+      'journal': <Object?>[],
     });
   });
 
@@ -94,7 +94,7 @@ void main() {
       'id': projectId,
       'name': 'Kokonotsu',
       'progress_percent': 0,
-      'tasks': [],
+      'tasks': <Object?>[],
       'milestones': [
         {
           'id': '1',
@@ -103,7 +103,7 @@ void main() {
           'target': '2027-01-31',
         },
       ],
-      'journal': [],
+      'journal': <Object?>[],
     });
   });
 
