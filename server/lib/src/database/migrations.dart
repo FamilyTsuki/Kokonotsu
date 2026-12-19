@@ -89,4 +89,18 @@ const migrations = [
       )
     ''',
   ),
+  Migration(
+    version: 7,
+    sql: '''
+      CREATE TABLE webhooks (
+        id text PRIMARY KEY,
+        name text NOT NULL,
+        project_id text NOT NULL,
+        secret text NOT NULL,
+        notify boolean NOT NULL,
+        created_at timestamptz NOT NULL,
+        deleted_at timestamptz
+      )
+    ''',
+  ),
 ];
