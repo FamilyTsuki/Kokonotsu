@@ -1,6 +1,7 @@
 import 'package:postgres/postgres.dart';
 
 import 'webhook.dart';
+import 'webhook_format.dart';
 import 'webhook_repository.dart';
 
 const _idColumn = 'id';
@@ -8,18 +9,21 @@ const _nameColumn = 'name';
 const _projectIdColumn = 'project_id';
 const _secretColumn = 'secret';
 const _notifyColumn = 'notify';
+const _formatColumn = 'format';
 const _createdAtColumn = 'created_at';
 const _deletedAtColumn = 'deleted_at';
 
 const _selectColumns =
-    'SELECT id, name, project_id, secret, notify, created_at, deleted_at '
+    'SELECT id, name, project_id, secret, notify, format, created_at, deleted_at '
     'FROM webhooks';
 const _selectWebhookById = '$_selectColumns WHERE id = @id';
 const _selectActiveWebhooks =
     '$_selectColumns WHERE deleted_at IS NULL ORDER BY created_at';
 const _upsertWebhook = '''
-  INSERT INTO webhooks (id, name, project_id, secret, notify, created_at, deleted_at)
-  VALUES (@id, @name, @project_id, @secret, @notify, @created_at, @deleted_at)
+  INSERT INTO webhooks
+    (id, name, project_id, secret, notify, format, created_at, deleted_at)
+  VALUES
+    (@id, @name, @project_id, @secret, @notify, @format, @created_at, @deleted_at)
   ON CONFLICT (id) DO UPDATE SET deleted_at = EXCLUDED.deleted_at
 ''';
 
@@ -61,6 +65,7 @@ class PostgresWebhookRepository implements WebhookRepository {
         _projectIdColumn: webhook.projectId,
         _secretColumn: webhook.secret,
         _notifyColumn: webhook.notify,
+        _formatColumn: webhook.format.name,
         _createdAtColumn: TypedValue(Type.timestampTz, webhook.createdAt),
         _deletedAtColumn: TypedValue(Type.timestampTz, webhook.deletedAt),
       },
@@ -76,8 +81,17 @@ class PostgresWebhookRepository implements WebhookRepository {
       projectId: columns[_projectIdColumn] as String,
       secret: columns[_secretColumn] as String,
       notify: columns[_notifyColumn] as bool,
+      format: _readFormat(columns[_formatColumn] as String),
       createdAt: (columns[_createdAtColumn] as DateTime).toUtc(),
       deletedAt: deletedAt?.toUtc(),
     );
+  }
+
+  WebhookFormat _readFormat(String name) {
+    final format = WebhookFormat.fromName(name);
+    if (format == null) {
+      throw StateError('Unknown webhook format "$name" in the database.');
+    }
+    return format;
   }
 }

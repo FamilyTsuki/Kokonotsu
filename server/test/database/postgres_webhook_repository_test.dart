@@ -44,6 +44,7 @@ void main() {
       expect(webhook.projectId, 'project-1');
       expect(webhook.secret, 'koko_secret');
       expect(webhook.notify, isTrue);
+      expect(webhook.format, WebhookFormat.plain);
       expect(webhook.createdAt, createdAt);
       expect(webhook.isDeleted, isFalse);
     });
@@ -59,6 +60,23 @@ void main() {
       final webhooks = await repository.listActiveWebhooks();
       expect(webhooks.single.id, 'hook-2');
       expect((await repository.findWebhook('hook-1'))!.isDeleted, isTrue);
+    });
+
+    test('keeps the format of a webhook', () async {
+      final webhook = Webhook(
+        id: 'hook-1',
+        name: 'GitHub',
+        projectId: 'project-1',
+        secret: 'koko_secret',
+        notify: false,
+        createdAt: createdAt,
+        format: WebhookFormat.github,
+      );
+      await repository.saveWebhook(webhook);
+
+      final found = await repository.findWebhook('hook-1');
+
+      expect(found!.format, WebhookFormat.github);
     });
 
     test('an unknown webhook is not found', () async {

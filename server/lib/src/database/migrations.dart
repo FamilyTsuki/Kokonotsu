@@ -103,4 +103,8 @@ const migrations = [
       )
     ''',
   ),
+  Migration(
+    version: 8,
+    sql: "ALTER TABLE webhooks ADD COLUMN format text NOT NULL DEFAULT 'plain'",
+  ),
 ];
