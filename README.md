@@ -119,7 +119,7 @@ curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/notifications -d
 
 ## Utiliser l'API
 
-Toutes les routes, sauf la connexion, demandent un token dans l'en-tête `Authorization`.
+Toutes les routes, sauf la connexion et les webhooks, demandent un token dans l'en-tête `Authorization`.
 
 Se connecter avec le mot de passe défini dans `KOKONOTSU_PASSWORD` :
 
@@ -181,6 +181,27 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `POST` | `/notifications` | Envoyer une notification (`{"message": "...", "title": "..."}`) |
 | `GET` | `/notifications?after=<numéro>` | Lire les notifications envoyées après un numéro |
 | `POST` | `/sync` | Envoyer ses changements et recevoir ceux des autres appareils (voir `docs/ARCHITECTURE.md`) |
+| `GET` | `/webhooks` | Lister les webhooks |
+| `POST` | `/webhooks` | Créer un webhook (`{"name": "...", "project_id": "...", "notify": true}`) |
+| `GET` | `/webhooks/<id>` | Lire un webhook |
+| `DELETE` | `/webhooks/<id>` | Supprimer un webhook |
+| `POST` | `/hooks/<id>` | Appel d'un service extérieur, avec l'en-tête `X-Webhook-Secret` |
+
+## Webhooks entrants
+
+Un webhook laisse un autre service (CI, script de sauvegarde, cron...) écrire dans le journal d'un projet sans token d'API. On le crée pour un projet :
+
+```sh
+curl -X POST -H "Authorization: Bearer koko_..." localhost:8080/webhooks -d '{"name": "CI", "project_id": "<id>", "notify": true}'
+```
+
+La réponse donne l'adresse à appeler (`path`) et un secret, affiché une seule fois. Le service appelle ensuite cette adresse avec le secret dans l'en-tête `X-Webhook-Secret` :
+
+```sh
+curl -X POST -H "X-Webhook-Secret: koko_..." -H "Content-Type: application/json" localhost:8080/hooks/<id> -d '{"title": "Build réussi", "text": "main, 3 min"}'
+```
+
+Chaque appel ajoute une note au journal du projet. Sans titre, la note prend le nom du webhook. Un corps qui n'est pas du JSON devient le texte de la note. Avec `"notify": true`, chaque appel envoie aussi une notification.
 
 ## Utiliser la CLI
 
