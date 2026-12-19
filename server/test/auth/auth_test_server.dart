@@ -9,6 +9,7 @@ import 'fast_password_algorithm.dart';
 const testPassword = 'correct horse';
 const baseUrl = 'http://localhost';
 const protectedPath = '/protected';
+const hookPath = '/hooks/hook-1';
 
 Response respondOk(Request request) {
   return Response.ok('');
@@ -43,6 +44,7 @@ class AuthTestServer {
 
     final router = Router();
     router.get(protectedPath, respondOk);
+    router.post(hookPath, respondOk);
     AuthRoutes(
       passwordCheck: passwordCheck,
       tokenIssuer: issuer,
