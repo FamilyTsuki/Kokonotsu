@@ -1,0 +1,13 @@
+name: kokonotsu_server_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - packages/core
+  - packages/blocks/tasks
+  - packages/blocks/milestones
+  - packages/blocks/journal
+  - packages/sync
+  - server
