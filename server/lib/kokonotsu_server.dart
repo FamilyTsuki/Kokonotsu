@@ -61,5 +61,6 @@ export 'src/webhooks/in_memory_webhook_repository.dart';
 export 'src/webhooks/plain_hook_reader.dart';
 export 'src/webhooks/postgres_webhook_repository.dart';
 export 'src/webhooks/webhook.dart';
+export 'src/webhooks/webhook_format.dart';
 export 'src/webhooks/webhook_repository.dart';
 export 'src/webhooks/webhook_routes.dart';

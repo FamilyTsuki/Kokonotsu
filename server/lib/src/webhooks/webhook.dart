@@ -1,7 +1,10 @@
+import 'webhook_format.dart';
+
 const _idField = 'id';
 const _nameField = 'name';
 const _projectIdField = 'project_id';
 const _notifyField = 'notify';
+const _formatField = 'format';
 const _createdAtField = 'created_at';
 
 /// Adresse qu'un service extérieur appelle pour écrire dans le journal d'un
@@ -15,6 +18,7 @@ class Webhook {
     required this.secret,
     required this.notify,
     required this.createdAt,
+    this.format = WebhookFormat.plain,
     this.deletedAt,
   });
 
@@ -25,6 +29,7 @@ class Webhook {
 
   /// Envoie aussi une notification à chaque appel.
   final bool notify;
+  final WebhookFormat format;
   final DateTime createdAt;
   final DateTime? deletedAt;
 
@@ -40,6 +45,7 @@ class Webhook {
       secret: secret,
       notify: notify,
       createdAt: createdAt,
+      format: format,
       deletedAt: deletedAt,
     );
   }
@@ -51,6 +57,7 @@ class Webhook {
       _nameField: name,
       _projectIdField: projectId,
       _notifyField: notify,
+      _formatField: format.name,
       _createdAtField: createdAt.toUtc().toIso8601String(),
     };
   }

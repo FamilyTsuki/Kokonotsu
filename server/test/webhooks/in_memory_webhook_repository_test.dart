@@ -33,7 +33,13 @@ void main() {
       'name': 'CI',
       'project_id': 'project-1',
       'notify': false,
+      'format': 'plain',
       'created_at': '2026-12-14T09:00:00.000Z',
     });
+  });
+
+  test('finds a format by its name', () {
+    expect(WebhookFormat.fromName('github'), WebhookFormat.github);
+    expect(WebhookFormat.fromName('gitlab'), isNull);
   });
 }
