@@ -55,5 +55,6 @@ export 'src/sync/changes.dart';
 export 'src/sync/incoming_changes.dart';
 export 'src/sync/sync_routes.dart';
 export 'src/webhooks/in_memory_webhook_repository.dart';
+export 'src/webhooks/postgres_webhook_repository.dart';
 export 'src/webhooks/webhook.dart';
 export 'src/webhooks/webhook_repository.dart';
