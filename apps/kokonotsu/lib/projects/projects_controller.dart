@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
+import '../blocks/journal/journal_entry_draft.dart';
 import '../storage/app_data.dart';
 import '../widget/widget_publisher.dart';
 import '../widget/widget_summary.dart';
@@ -36,6 +39,35 @@ class ProjectsController extends ChangeNotifier {
 
   Future<void> createProject(String name) async {
     await data.changes.createProject(name);
+    await load();
+  }
+
+  /// Ajoute une tâche au premier bloc tâches du projet, créé s'il manque.
+  Future<void> addTask(String projectId, String title) async {
+    final block = await data.changes.findOrAddBlock(
+      projectId,
+      const TasksBlockType().id,
+    );
+    final updatedTasks = TaskList.fromData(block.data).withNewTask(title);
+    await data.changes.updateBlockData(block, updatedTasks.toData());
+    await load();
+  }
+
+  /// Écrit une note dans le premier bloc journal du projet, créé s'il manque.
+  Future<void> writeJournalEntry(
+    String projectId,
+    JournalEntryDraft draft,
+  ) async {
+    final block = await data.changes.findOrAddBlock(
+      projectId,
+      const JournalBlockType().id,
+    );
+    final updatedJournal = Journal.fromData(block.data).withNewEntry(
+      title: draft.title,
+      text: draft.text,
+      writtenAt: data.changes.now(),
+    );
+    await data.changes.updateBlockData(block, updatedJournal.toData());
     await load();
   }
 
