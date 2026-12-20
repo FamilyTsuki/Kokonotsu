@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../layout/screen_layout.dart';
 import '../sync/sync_problem_banner.dart';
-
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
 import 'project_overview.dart';
@@ -9,7 +9,8 @@ import 'project_screen.dart';
 import 'project_tile.dart';
 import 'projects_controller.dart';
 
-/// Écran principal : la liste des projets et leur avancement.
+/// Écran principal : la liste des projets et leur avancement. Sur un grand
+/// écran, le projet choisi s'ouvre à côté de la liste.
 class ProjectsScreen extends StatefulWidget {
   const ProjectsScreen({super.key, required this.controller});
 
@@ -21,11 +22,22 @@ class ProjectsScreen extends StatefulWidget {
   }
 }
 
+const _listPaneWidth = 360.0;
+
 class _ProjectsScreenState extends State<ProjectsScreen> {
+  /// Projet ouvert à côté de la liste, sur un grand écran.
+  ProjectController? _selectedProject;
+
   @override
   void initState() {
     super.initState();
     widget.controller.load();
+  }
+
+  @override
+  void dispose() {
+    _selectedProject?.dispose();
+    super.dispose();
   }
 
   Future<void> _createProject() async {
@@ -36,17 +48,45 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await widget.controller.createProject(name);
   }
 
-  Future<void> _openProject(ProjectOverview overview) async {
+  void _openProject(ProjectOverview overview) {
+    if (isWideLayout(context)) {
+      _selectProject(overview);
+      return;
+    }
+    _pushProject(overview);
+  }
+
+  void _selectProject(ProjectOverview overview) {
+    final previousProject = _selectedProject;
+    setState(() {
+      _selectedProject = _buildProjectController(overview);
+    });
+    previousProject?.dispose();
+  }
+
+  ProjectController _buildProjectController(ProjectOverview overview) {
+    return ProjectController(
+      data: widget.controller.data,
+      project: overview.project,
+    );
+  }
+
+  Widget _buildProjectScreen(ProjectController projectController) {
+    return ProjectScreen(
+      key: ValueKey(projectController.project.id),
+      controller: projectController,
+      registry: widget.controller.data.registry,
+    );
+  }
+
+  Future<void> _pushProject(ProjectOverview overview) async {
     final projectController = ProjectController(
       data: widget.controller.data,
       project: overview.project,
     );
 
     Widget buildProjectScreen(BuildContext context) {
-      return ProjectScreen(
-        controller: projectController,
-        registry: widget.controller.data.registry,
-      );
+      return _buildProjectScreen(projectController);
     }
 
     await Navigator.of(context)
@@ -61,6 +101,29 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!isWideLayout(context)) {
+      return _buildListScaffold();
+    }
+    return Row(
+      children: [
+        SizedBox(width: _listPaneWidth, child: _buildListScaffold()),
+        const VerticalDivider(width: 1),
+        Expanded(child: _buildSelectedProject()),
+      ],
+    );
+  }
+
+  Widget _buildSelectedProject() {
+    final selectedProject = _selectedProject;
+    if (selectedProject == null) {
+      return const Scaffold(
+        body: Center(child: Text('Choisis un projet dans la liste.')),
+      );
+    }
+    return _buildProjectScreen(selectedProject);
+  }
+
+  Widget _buildListScaffold() {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Projets'),
@@ -110,8 +173,22 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         _openProject(overview);
       }
 
-      tiles.add(ProjectTile(overview: overview, onTap: open));
+      tiles.add(
+        ProjectTile(
+          overview: overview,
+          onTap: open,
+          selected: _isSelected(overview),
+        ),
+      );
     }
     return tiles;
+  }
+
+  bool _isSelected(ProjectOverview overview) {
+    final selectedProject = _selectedProject;
+    if (selectedProject == null) {
+      return false;
+    }
+    return selectedProject.project.id == overview.project.id;
   }
 }
