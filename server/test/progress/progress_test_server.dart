@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
+import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
@@ -18,6 +19,7 @@ class ProgressTestServer {
     registry.register(const TasksBlockType());
     registry.register(const MilestonesBlockType());
     registry.register(const JournalBlockType());
+    registry.register(const LinksBlockType());
     final projectBlocks = ProjectBlocks(
       projectRepository: projectRepository,
       blockRepository: blockRepository,
@@ -32,6 +34,7 @@ class ProgressTestServer {
     TaskRoutes(projectBlocks).register(router);
     MilestoneRoutes(projectBlocks).register(router);
     JournalRoutes(projectBlocks).register(router);
+    LinkRoutes(projectBlocks).register(router);
     handler = router.call;
   }
 
