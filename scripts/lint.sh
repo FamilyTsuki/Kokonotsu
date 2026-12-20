@@ -8,6 +8,7 @@ packages/core
 packages/blocks/tasks
 packages/blocks/milestones
 packages/blocks/journal
+packages/blocks/links
 packages/sync
 packages/client
 packages/actions
