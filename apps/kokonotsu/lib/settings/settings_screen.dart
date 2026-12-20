@@ -7,6 +7,7 @@ import '../app_version.dart';
 import '../blocks/dates/date_label.dart';
 import '../storage/app_data.dart';
 import '../sync/syncer.dart';
+import '../updates/update_tile.dart';
 
 /// Réglages : le serveur, la synchronisation, la déconnexion et la version.
 class SettingsScreen extends StatefulWidget {
@@ -74,36 +75,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSettings(BuildContext context, Widget? child) {
-    return ListView(
-      children: [
-        const _SectionTitle('Serveur'),
-        ListTile(
-          leading: const Icon(Icons.dns_outlined),
-          title: const Text('Adresse'),
-          subtitle: Text(widget.data.session.serverAddress),
-        ),
-        ListTile(
-          leading: const Icon(Icons.sync),
-          title: const Text('Synchroniser maintenant'),
-          subtitle: Text(_syncStatus()),
-          trailing: _buildSyncIndicator(),
-          enabled: !_isSyncing,
-          onTap: _syncNow,
-        ),
-        ListTile(
-          leading: const Icon(Icons.logout),
-          title: const Text('Se déconnecter'),
-          subtitle: const Text('Pour changer de serveur ou de mot de passe'),
-          onTap: _logout,
-        ),
-        const _SectionTitle('Application'),
-        ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: const Text('Version'),
-          subtitle: Text('Kokonotsu ${appVersion.label}'),
-        ),
-      ],
-    );
+    final tiles = <Widget>[
+      const _SectionTitle('Serveur'),
+      ListTile(
+        leading: const Icon(Icons.dns_outlined),
+        title: const Text('Adresse'),
+        subtitle: Text(widget.data.session.serverAddress),
+      ),
+      ListTile(
+        leading: const Icon(Icons.sync),
+        title: const Text('Synchroniser maintenant'),
+        subtitle: Text(_syncStatus()),
+        trailing: _buildSyncIndicator(),
+        enabled: !_isSyncing,
+        onTap: _syncNow,
+      ),
+      ListTile(
+        leading: const Icon(Icons.logout),
+        title: const Text('Se déconnecter'),
+        subtitle: const Text('Pour changer de serveur ou de mot de passe'),
+        onTap: _logout,
+      ),
+      const _SectionTitle('Application'),
+      ListTile(
+        leading: const Icon(Icons.info_outline),
+        title: const Text('Version'),
+        subtitle: Text('Kokonotsu ${appVersion.label}'),
+      ),
+    ];
+    final updates = widget.data.updates;
+    if (updates != null) {
+      tiles.add(UpdateTile(controller: updates));
+    }
+    return ListView(children: tiles);
   }
 
   Widget? _buildSyncIndicator() {

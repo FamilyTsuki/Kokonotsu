@@ -28,6 +28,14 @@ bool get supportsHomeWidget {
   return defaultTargetPlatform == TargetPlatform.android;
 }
 
+/// L'app se met à jour toute seule depuis le serveur sur Android.
+bool get supportsAppUpdates {
+  if (kIsWeb) {
+    return false;
+  }
+  return defaultTargetPlatform == TargetPlatform.android;
+}
+
 /// Les notifications de bureau passent par `notify-send`, sous Linux.
 bool get supportsDesktopNotifications {
   if (kIsWeb) {
