@@ -64,6 +64,7 @@ void main() {
     await syncer.sync();
 
     expect(syncer.problem, contains('Hors ligne'));
+    expect(syncer.lastSuccessfulSync, isNull);
     expect(await store.isProjectPending('project-1'), isTrue);
   });
 
@@ -77,6 +78,7 @@ void main() {
     await syncer.sync();
 
     expect(syncer.problem, isNull);
+    expect(syncer.lastSuccessfulSync, isNotNull);
   });
 
   test('a pending local change survives an older server version', () async {

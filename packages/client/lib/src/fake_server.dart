@@ -85,6 +85,9 @@ class FakeServer {
       return _json({'error': 'Invalid token.'}, 401);
     }
     final segments = request.url.pathSegments;
+    if (request.method == 'POST' && request.url.path == '/auth/logout') {
+      return http.Response('', 204);
+    }
     if (request.method == 'POST' && request.url.path == '/sync') {
       return _sync(jsonDecode(request.body) as Map<String, Object?>);
     }

@@ -22,6 +22,10 @@ class Syncer extends ChangeNotifier {
   /// Pourquoi la dernière synchronisation a échoué, ou `null`.
   String? problem;
 
+  /// Fin de la dernière synchronisation réussie, ou `null` s'il n'y en a pas
+  /// encore eu depuis le lancement.
+  DateTime? lastSuccessfulSync;
+
   Future<void>? _currentRun;
   bool _runAgain = false;
 
@@ -51,6 +55,7 @@ class Syncer extends ChangeNotifier {
     try {
       await _exchangeChanges();
       problem = null;
+      lastSuccessfulSync = DateTime.now();
     } on ApiException catch (error) {
       if (error.isUnauthorized) {
         await session.expire();
