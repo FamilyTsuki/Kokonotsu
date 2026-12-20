@@ -76,4 +76,59 @@ void main() {
     expect(find.text('Kokonotsu'), findsNWidgets(2));
     expect(find.text('Jardin'), findsOneWidget);
   });
+
+  testWidgets('adds a task from the list', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Ajout rapide'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajouter une tâche'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Écrire le README');
+    await tester.tap(find.text('Ajouter'));
+    await tester.pumpAndSettle();
+
+    final block = server.blocksByProject[projectId]!.single;
+    final tasks = (block['data']! as Map)['tasks']! as List;
+    expect((tasks.single as Map)['title'], 'Écrire le README');
+    expect(find.text('Tâche ajoutée à « Kokonotsu »'), findsOneWidget);
+    expect(find.text('0 %'), findsOneWidget);
+  });
+
+  testWidgets('writes a note from the list', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Ajout rapide'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Écrire une note'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Titre'),
+      'Idée de widget',
+    );
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+
+    expect(server.blocksByProject[projectId]!.single['type'], 'journal');
+    expect(find.text('Note ajoutée à « Kokonotsu »'), findsOneWidget);
+  });
+
+  testWidgets('cancelling a quick task changes nothing', (tester) async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Ajout rapide'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ajouter une tâche'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+
+    expect(server.blocksByProject[projectId], isEmpty);
+  });
 }

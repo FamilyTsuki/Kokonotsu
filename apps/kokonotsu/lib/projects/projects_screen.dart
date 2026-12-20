@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../blocks/journal/journal_entry_dialog.dart';
+import '../dialogs/text_dialog.dart';
 import '../layout/screen_layout.dart';
 import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
@@ -47,6 +49,37 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       return;
     }
     await widget.controller.createProject(name);
+  }
+
+  Future<void> _addTask(ProjectOverview overview) async {
+    final title = await askText(
+      context,
+      dialogTitle: 'Nouvelle tâche',
+      fieldLabel: 'Titre',
+      confirmLabel: 'Ajouter',
+    );
+    if (title == null) {
+      return;
+    }
+    await widget.controller.addTask(overview.project.id, title);
+    _confirmQuickAdd('Tâche ajoutée à « ${overview.project.name} »');
+  }
+
+  Future<void> _writeNote(ProjectOverview overview) async {
+    final draft = await askJournalEntry(context, dialogTitle: 'Nouvelle note');
+    if (draft == null) {
+      return;
+    }
+    await widget.controller.writeJournalEntry(overview.project.id, draft);
+    _confirmQuickAdd('Note ajoutée à « ${overview.project.name} »');
+  }
+
+  void _confirmQuickAdd(String message) {
+    if (!mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _openProject(ProjectOverview overview) {
@@ -179,10 +212,20 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         _openProject(overview);
       }
 
+      void addTask() {
+        _addTask(overview);
+      }
+
+      void writeNote() {
+        _writeNote(overview);
+      }
+
       tiles.add(
         ProjectTile(
           overview: overview,
           onTap: open,
+          onAddTask: addTask,
+          onWriteNote: writeNote,
           selected: _isSelected(overview),
         ),
       );
