@@ -92,6 +92,33 @@ Après une modification des tables locales (`lib/storage/local_database.dart`), 
 dart run build_runner build
 ```
 
+## Installer l'app sur Android sans câble
+
+Le serveur garde la dernière version de l'app. Le téléphone l'installe et la met à jour par le réseau.
+
+### Première installation
+
+1. Sur le téléphone, ouvrir `https://<adresse du serveur>/app/android/kokonotsu.apk` dans le navigateur.
+2. Ouvrir le fichier téléchargé. Android demande d'autoriser le navigateur à installer des applications, une seule fois.
+3. Lancer Kokonotsu, taper l'adresse du serveur et le mot de passe.
+
+### Publier une nouvelle version
+
+1. Augmenter la version dans `apps/kokonotsu/pubspec.yaml` (par exemple `0.2.0+2`) et dans `apps/kokonotsu/lib/app_version.dart`. Un test vérifie que les deux sont pareilles, et le numéro après `+` doit augmenter à chaque fois.
+2. Publier avec un token d'API :
+
+   ```sh
+   export KOKONOTSU_SERVER_URL=https://<adresse du serveur>
+   export KOKONOTSU_TOKEN=koko_...
+   ./scripts/publish_android.sh
+   ```
+
+Le script construit l'APK pour les téléphones récents (arm64), le signe et l'envoie au serveur. Au lancement suivant, l'app affiche un point sur ⚙ : Réglages > « Installer la version ... » télécharge la mise à jour et Android demande de confirmer. La première fois, Android demande aussi d'autoriser Kokonotsu à installer des applications.
+
+### Clé de signature
+
+Android n'installe une mise à jour que si elle est signée avec la même clé que la version installée. La clé est dans `~/.config/kokonotsu/` (`android-release.jks` et `android-key.properties`, avec son mot de passe), hors du dépôt. Il faut garder une copie de ce dossier en lieu sûr : sans lui, il faudra désinstaller l'app avant d'en installer une nouvelle. Pour une clé rangée ailleurs, indiquer son fichier avec `KOKONOTSU_ANDROID_KEY_PROPERTIES`.
+
 ## Widget Android
 
 Le widget affiche l'avancement d'un projet choisi sur l'écran d'accueil.
