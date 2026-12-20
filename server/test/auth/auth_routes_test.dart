@@ -70,4 +70,20 @@ void main() {
 
     expect(response.statusCode, HttpStatus.ok);
   });
+
+  test('anyone can download the app', () async {
+    final server = await AuthTestServer.start();
+
+    final response = await server.send('GET', appPath);
+
+    expect(response.statusCode, HttpStatus.ok);
+  });
+
+  test('publishing the app needs a token', () async {
+    final server = await AuthTestServer.start();
+
+    final response = await server.send('PUT', appPath);
+
+    expect(response.statusCode, HttpStatus.unauthorized);
+  });
 }

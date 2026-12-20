@@ -12,6 +12,8 @@ import 'package:shelf_router/shelf_router.dart';
 
 const _hostVariable = 'KOKONOTSU_HOST';
 const _portVariable = 'KOKONOTSU_PORT';
+const _releasesDirectoryVariable = 'KOKONOTSU_RELEASES_DIR';
+const _defaultReleasesDirectory = 'releases';
 const _passwordVariable = 'KOKONOTSU_PASSWORD';
 const _defaultPort = 8080;
 
@@ -96,6 +98,10 @@ Future<void> main() async {
     projectBlocks: projectBlocks,
     notifier: notifier,
   ).register(router);
+  ReleaseRoutes(
+    store: FileReleaseStore(readReleasesDirectory()),
+    now: currentUtcTime,
+  ).register(router);
   SyncRoutes(
     projectRepository: projectRepository,
     blockRepository: blockRepository,
@@ -163,6 +169,15 @@ InternetAddress readAddress() {
     throw ArgumentError('$_hostVariable must be an IP address, got "$value".');
   }
   return address;
+}
+
+/// Dossier où le serveur garde l'APK publié.
+Directory readReleasesDirectory() {
+  final value = Platform.environment[_releasesDirectoryVariable];
+  if (value == null || value.isEmpty) {
+    return Directory(_defaultReleasesDirectory);
+  }
+  return Directory(value);
 }
 
 int readPort() {

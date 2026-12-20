@@ -10,6 +10,7 @@ const testPassword = 'correct horse';
 const baseUrl = 'http://localhost';
 const protectedPath = '/protected';
 const hookPath = '/hooks/hook-1';
+const appPath = '/app/android';
 
 Response respondOk(Request request) {
   return Response.ok('');
@@ -45,6 +46,8 @@ class AuthTestServer {
     final router = Router();
     router.get(protectedPath, respondOk);
     router.post(hookPath, respondOk);
+    router.get(appPath, respondOk);
+    router.put(appPath, respondOk);
     AuthRoutes(
       passwordCheck: passwordCheck,
       tokenIssuer: issuer,
