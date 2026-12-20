@@ -48,6 +48,7 @@ export 'src/project_routes.dart';
 export 'src/releases/android_release.dart';
 export 'src/releases/file_release_store.dart';
 export 'src/releases/in_memory_release_store.dart';
+export 'src/releases/release_routes.dart';
 export 'src/releases/release_store.dart';
 export 'src/reminders/due_reminders.dart';
 export 'src/reminders/in_memory_reminder_log.dart';
