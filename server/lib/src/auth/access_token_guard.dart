@@ -12,6 +12,8 @@ const _bearerPrefix = 'Bearer ';
 const _accessTokenContextKey = 'kokonotsu.access_token';
 const _publicPaths = {'auth/login'};
 const _publicPathPrefixes = ['hooks/'];
+const _publicReadPathPrefixes = ['app/'];
+const _readMethod = 'GET';
 
 /// Middleware qui exige un token valide sur toutes les routes non publiques.
 class AccessTokenGuard {
@@ -28,7 +30,7 @@ class AccessTokenGuard {
   }
 
   Future<Response> _handle(Request request, Handler innerHandler) async {
-    if (_isPublic(request.url.path)) {
+    if (_isPublic(request)) {
       return innerHandler(request);
     }
 
@@ -52,12 +54,24 @@ class AccessTokenGuard {
     return innerHandler(authenticatedRequest);
   }
 
-  /// Vrai pour la connexion et pour les webhooks, qui ont leur propre secret.
-  bool _isPublic(String path) {
+  /// Vrai pour la connexion, pour les webhooks, qui ont leur propre secret,
+  /// et pour le téléchargement de l'app.
+  bool _isPublic(Request request) {
+    final path = request.url.path;
     if (_publicPaths.contains(path)) {
       return true;
     }
-    for (final prefix in _publicPathPrefixes) {
+    if (_startsWithAny(path, _publicPathPrefixes)) {
+      return true;
+    }
+    if (request.method != _readMethod) {
+      return false;
+    }
+    return _startsWithAny(path, _publicReadPathPrefixes);
+  }
+
+  bool _startsWithAny(String path, List<String> prefixes) {
+    for (final prefix in prefixes) {
       if (path.startsWith(prefix)) {
         return true;
       }
