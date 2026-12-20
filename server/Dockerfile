@@ -11,6 +11,7 @@ COPY packages/core/pubspec.yaml packages/core/
 COPY packages/blocks/tasks/pubspec.yaml packages/blocks/tasks/
 COPY packages/blocks/milestones/pubspec.yaml packages/blocks/milestones/
 COPY packages/blocks/journal/pubspec.yaml packages/blocks/journal/
+COPY packages/blocks/links/pubspec.yaml packages/blocks/links/
 COPY packages/sync/pubspec.yaml packages/sync/
 COPY server/pubspec.yaml server/
 RUN dart pub get --directory=server
