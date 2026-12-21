@@ -28,6 +28,8 @@ void main() {
         'reopen_milestone',
         'set_milestone_target',
         'write_journal_entry',
+        'add_link',
+        'remove_link',
         'notify',
       ]),
     );

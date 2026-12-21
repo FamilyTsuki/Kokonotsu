@@ -100,6 +100,10 @@ Map<String, Object?> linkJson(Link link) {
   return {'id': link.id, 'title': link.title, 'url': link.url};
 }
 
+Map<String, Object?> linkChangeJson(LinkChange change) {
+  return {'project': change.project.name, 'link': linkJson(change.link)};
+}
+
 String? _dateText(DueDate? date) {
   if (date == null) {
     return null;
