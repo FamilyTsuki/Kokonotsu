@@ -2,12 +2,13 @@
 
 Une application pour suivre l'avancement de mes projets, sur téléphone comme sur PC.
 
-Le projet est en tout début de développement : rien n'est encore utilisable.
+Le serveur, l'application (Android, Linux, Web), la CLI et le serveur MCP sont utilisables. Il reste des blocs à ajouter, comme les métriques.
 
-## Fonctionnalités prévues
+## Fonctionnalités
 
 - Suivi de l'avancement de chaque projet.
-- Projets modulaires : chaque projet est composé des blocs dont il a besoin (tâches, étapes, journal, liens, métriques...).
+- Écran « À faire » : les prochaines tâches de tous les projets, les plus urgentes d'abord.
+- Projets modulaires : chaque projet est composé des blocs dont il a besoin (tâches, étapes, journal, liens).
 - Système de plugins pour ajouter de nouveaux blocs sans toucher au cœur.
 - Widget Android pour voir l'état de ses projets depuis l'écran d'accueil.
 - Fonctionne hors ligne, avec synchronisation au retour du réseau.
@@ -28,7 +29,18 @@ Le projet est en tout début de développement : rien n'est encore utilisable.
 
 ## Organisation du dépôt
 
-À venir.
+| Dossier | Contenu |
+| --- | --- |
+| `apps/kokonotsu/` | Application Flutter |
+| `server/` | API REST, connectée à PostgreSQL |
+| `tools/cli/` | Commande `koko` |
+| `tools/mcp/` | Serveur MCP |
+| `packages/` | Code partagé : modèles, client de l'API, synchronisation, et un paquet par bloc |
+| `scripts/` | Lint et publication de l'app Android |
+| `docker/` | Préparation de PostgreSQL au premier démarrage |
+| `docs/` | Architecture et décisions |
+
+Le détail est dans `docs/ARCHITECTURE.md`.
 
 ## Lancer le serveur en local
 
