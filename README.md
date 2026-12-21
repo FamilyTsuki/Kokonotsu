@@ -29,7 +29,18 @@ Le serveur, l'application (Android, Linux, Web), la CLI et le serveur MCP sont u
 
 ## Organisation du dépôt
 
-À venir.
+| Dossier | Contenu |
+| --- | --- |
+| `apps/kokonotsu/` | Application Flutter |
+| `server/` | API REST, connectée à PostgreSQL |
+| `tools/cli/` | Commande `koko` |
+| `tools/mcp/` | Serveur MCP |
+| `packages/` | Code partagé : modèles, client de l'API, synchronisation, et un paquet par bloc |
+| `scripts/` | Lint et publication de l'app Android |
+| `docker/` | Préparation de PostgreSQL au premier démarrage |
+| `docs/` | Architecture et décisions |
+
+Le détail est dans `docs/ARCHITECTURE.md`.
 
 ## Lancer le serveur en local
 
