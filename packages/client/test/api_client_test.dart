@@ -88,6 +88,36 @@ void main() {
     expect(sent, ['ntfy', 'discord']);
   });
 
+  test('renames a project', () async {
+    Object? sentBody;
+    final httpClient = MockClient((request) async {
+      expect(request.method, 'PATCH');
+      expect(request.url.path, '/projects/project-1');
+      sentBody = jsonDecode(request.body);
+      return http.Response(jsonEncode(projectJson('project-1', 'Neuf')), 200);
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    final project = await client.renameProject('project-1', 'Neuf');
+
+    expect(sentBody, {'name': 'Neuf'});
+    expect(project.name, 'Neuf');
+  });
+
+  test('deletes a project', () async {
+    String? deletedPath;
+    final httpClient = MockClient((request) async {
+      expect(request.method, 'DELETE');
+      deletedPath = request.url.path;
+      return http.Response('', 204);
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    await client.deleteProject('project-1');
+
+    expect(deletedPath, '/projects/project-1');
+  });
+
   test('deletes a block', () async {
     String? deletedPath;
     final httpClient = MockClient((request) async {
