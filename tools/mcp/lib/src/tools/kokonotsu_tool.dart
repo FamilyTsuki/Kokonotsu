@@ -45,6 +45,20 @@ class ToolArguments {
     return value;
   }
 
+  /// Entier positif facultatif, ou `null` s'il est absent.
+  int? readOptionalPositiveInt(String name) {
+    final value = _values[name];
+    if (value == null) {
+      return null;
+    }
+    if (value is! int || value < 1) {
+      throw ToolArgumentException(
+        'Argument "$name" doit être un entier positif.',
+      );
+    }
+    return value;
+  }
+
   /// Date `AAAA-MM-JJ` facultative, ou `null` si elle est absente ou vide.
   DueDate? readOptionalDueDate(String name) {
     final text = readOptionalString(name);
