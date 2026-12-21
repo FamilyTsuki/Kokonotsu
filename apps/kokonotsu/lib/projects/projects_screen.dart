@@ -7,6 +7,7 @@ import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
+import 'project_dialogs.dart';
 import 'project_overview.dart';
 import 'project_screen.dart';
 import 'project_tile.dart';
@@ -73,6 +74,59 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     }
     await widget.controller.writeJournalEntry(overview.project.id, draft);
     _showMessage('Note ajoutée à « ${overview.project.name} »');
+  }
+
+  Future<void> _renameProject(ProjectOverview overview) async {
+    final newName = await askProjectNewName(context, overview.project.name);
+    if (newName == null) {
+      return;
+    }
+    await widget.controller.renameProject(overview.project, newName);
+    _reopenRenamedProject(overview.project.id);
+  }
+
+  /// Rouvre le projet ouvert à côté de la liste s'il vient d'être renommé,
+  /// pour que son écran montre le nouveau nom.
+  void _reopenRenamedProject(String projectId) {
+    final selectedProject = _selectedProject;
+    if (!mounted || selectedProject == null) {
+      return;
+    }
+    if (selectedProject.project.id != projectId) {
+      return;
+    }
+    for (final overview in widget.controller.projects) {
+      if (overview.project.id == projectId) {
+        _selectProject(overview);
+      }
+    }
+  }
+
+  Future<void> _deleteProject(ProjectOverview overview) async {
+    final confirmed = await confirmProjectDeletion(
+      context,
+      overview.project.name,
+    );
+    if (!confirmed) {
+      return;
+    }
+    _closeProjectIfSelected(overview.project.id);
+    await widget.controller.deleteProject(overview.project);
+    _showMessage('Projet « ${overview.project.name} » supprimé');
+  }
+
+  void _closeProjectIfSelected(String projectId) {
+    final selectedProject = _selectedProject;
+    if (selectedProject == null) {
+      return;
+    }
+    if (selectedProject.project.id != projectId) {
+      return;
+    }
+    setState(() {
+      _selectedProject = null;
+    });
+    selectedProject.dispose();
   }
 
   void _showMessage(String message) {
@@ -238,12 +292,22 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         _writeNote(overview);
       }
 
+      void rename() {
+        _renameProject(overview);
+      }
+
+      void delete() {
+        _deleteProject(overview);
+      }
+
       tiles.add(
         ProjectTile(
           overview: overview,
           onTap: open,
           onAddTask: addTask,
           onWriteNote: writeNote,
+          onRename: rename,
+          onDelete: delete,
           selected: _isSelected(overview),
         ),
       );
