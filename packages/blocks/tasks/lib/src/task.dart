@@ -67,6 +67,10 @@ class Task {
     return Task(id: id, title: title, done: newDone, due: due);
   }
 
+  Task withTitle(String newTitle) {
+    return Task(id: id, title: newTitle, done: done, due: due);
+  }
+
   Task withDue(DueDate? newDue) {
     return Task(id: id, title: title, done: done, due: newDue);
   }

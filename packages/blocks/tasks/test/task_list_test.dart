@@ -181,4 +181,32 @@ void main() {
 
     expect(list.tasks.single.due, const DueDate(2026, 12, 20));
   });
+
+  test('renaming a task keeps its state and due date', () {
+    const list = TaskList([
+      Task(id: '1', title: 'CLI', done: true, due: DueDate(2026, 12, 20)),
+      Task(id: '2', title: 'MCP', done: false),
+    ]);
+
+    final renamed = list.withTaskTitle('1', 'CLI koko');
+
+    expect(renamed.tasks.first.title, 'CLI koko');
+    expect(renamed.tasks.first.done, isTrue);
+    expect(renamed.tasks.first.due, const DueDate(2026, 12, 20));
+    expect(renamed.tasks.last.title, 'MCP');
+  });
+
+  test('removes a task and keeps the others in order', () {
+    const list = TaskList([
+      Task(id: '1', title: 'CLI', done: false),
+      Task(id: '2', title: 'MCP', done: false),
+      Task(id: '3', title: 'App', done: false),
+    ]);
+
+    final remaining = list.withoutTask('2');
+
+    expect(remaining.tasks, hasLength(2));
+    expect(remaining.tasks.first.id, '1');
+    expect(remaining.tasks.last.id, '3');
+  });
 }
