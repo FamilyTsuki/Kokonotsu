@@ -49,6 +49,30 @@ class Project {
     return deletedAt != null;
   }
 
+  /// Même projet avec le nom [newName], changé à [changedAt].
+  Project withName(String newName, DateTime changedAt) {
+    return Project(
+      id: id,
+      name: newName,
+      createdAt: createdAt,
+      updatedAt: changedAt,
+      deletedAt: deletedAt,
+      nameUpdatedAt: changedAt,
+    );
+  }
+
+  /// Même projet, supprimé à [deletedAt]. La date du nom est gardée.
+  Project delete(DateTime deletedAt) {
+    return Project(
+      id: id,
+      name: name,
+      createdAt: createdAt,
+      updatedAt: deletedAt,
+      deletedAt: deletedAt,
+      nameUpdatedAt: nameUpdatedAt,
+    );
+  }
+
   Map<String, Object?> toJson() {
     return {
       _idKey: id,
