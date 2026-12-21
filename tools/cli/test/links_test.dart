@@ -59,4 +59,22 @@ void main() {
 
     expect(run.exitCode, usageExitCode);
   });
+
+  test('shows the links of a project', () async {
+    final server = FakeServer();
+    final projectId = server.addProject('Kokonotsu');
+    server.addLinksBlock(projectId, [
+      {'id': '1', 'title': 'Dépôt', 'url': 'https://github.com'},
+    ]);
+
+    final run = await runAgainst(server, ['show', 'Kokonotsu']);
+
+    expect(
+      run.output,
+      'Kokonotsu : —\n'
+      'Aucune tâche.\n'
+      'Liens :\n'
+      '1  Dépôt  https://github.com\n',
+    );
+  });
 }
