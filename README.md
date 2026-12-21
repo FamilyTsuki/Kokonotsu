@@ -2,12 +2,13 @@
 
 Une application pour suivre l'avancement de mes projets, sur téléphone comme sur PC.
 
-Le projet est en tout début de développement : rien n'est encore utilisable.
+Le serveur, l'application (Android, Linux, Web), la CLI et le serveur MCP sont utilisables. Il reste des blocs à ajouter, comme les métriques.
 
-## Fonctionnalités prévues
+## Fonctionnalités
 
 - Suivi de l'avancement de chaque projet.
-- Projets modulaires : chaque projet est composé des blocs dont il a besoin (tâches, étapes, journal, liens, métriques...).
+- Écran « À faire » : les prochaines tâches de tous les projets, les plus urgentes d'abord.
+- Projets modulaires : chaque projet est composé des blocs dont il a besoin (tâches, étapes, journal, liens).
 - Système de plugins pour ajouter de nouveaux blocs sans toucher au cœur.
 - Widget Android pour voir l'état de ses projets depuis l'écran d'accueil.
 - Fonctionne hors ligne, avec synchronisation au retour du réseau.
