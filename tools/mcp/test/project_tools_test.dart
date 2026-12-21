@@ -26,6 +26,8 @@ void main() {
         'complete_task',
         'reopen_task',
         'set_task_due',
+        'rename_task',
+        'remove_task',
         'add_milestone',
         'reach_milestone',
         'reopen_milestone',

@@ -9,6 +9,7 @@ import 'tools/next_task_tools.dart';
 import 'tools/notification_tools.dart';
 import 'tools/project_management_tools.dart';
 import 'tools/project_tools.dart';
+import 'tools/task_edit_tools.dart';
 import 'tools/task_tools.dart';
 
 const _serverName = 'kokonotsu';
@@ -34,6 +35,7 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
     _registerAll(buildProjectTools(actions));
     _registerAll(buildProjectManagementTools(actions));
     _registerAll(buildTaskTools(actions));
+    _registerAll(buildTaskEditTools(actions));
     _registerAll(buildNextTaskTools(actions));
     _registerAll(buildMilestoneTools(actions));
     _registerAll(buildJournalTools(actions));
