@@ -5,8 +5,9 @@ import 'project_overview.dart';
 
 const _progressBarSpacing = 8.0;
 
-/// Ligne d'un projet dans la liste : son nom, son avancement et un menu pour
-/// ajouter une tâche ou une note sans ouvrir le projet.
+/// Ligne d'un projet dans la liste : son nom, son avancement, un menu pour
+/// ajouter une tâche ou une note sans ouvrir le projet, et un menu pour le
+/// renommer ou le supprimer.
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
@@ -14,6 +15,8 @@ class ProjectTile extends StatelessWidget {
     required this.onTap,
     required this.onAddTask,
     required this.onWriteNote,
+    required this.onRename,
+    required this.onDelete,
     this.selected = false,
   });
 
@@ -21,6 +24,8 @@ class ProjectTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onAddTask;
   final VoidCallback onWriteNote;
+  final VoidCallback onRename;
+  final VoidCallback onDelete;
 
   /// Projet ouvert à côté de la liste, sur un grand écran.
   final bool selected;
@@ -38,6 +43,7 @@ class ProjectTile extends StatelessWidget {
         children: [
           Text(formatProgress(overview.progress)),
           _buildQuickAddMenu(),
+          _buildProjectMenu(),
         ],
       ),
       selected: selected,
@@ -82,6 +88,42 @@ class ProjectTile extends StatelessWidget {
     );
   }
 
+  Widget _buildProjectMenu() {
+    void handleChoice(_ProjectChoice choice) {
+      switch (choice) {
+        case _ProjectChoice.rename:
+          onRename();
+        case _ProjectChoice.delete:
+          onDelete();
+      }
+    }
+
+    List<PopupMenuEntry<_ProjectChoice>> buildMenu(BuildContext context) {
+      return const [
+        PopupMenuItem(
+          value: _ProjectChoice.rename,
+          child: ListTile(
+            leading: Icon(Icons.drive_file_rename_outline),
+            title: Text('Renommer'),
+          ),
+        ),
+        PopupMenuItem(
+          value: _ProjectChoice.delete,
+          child: ListTile(
+            leading: Icon(Icons.delete_outline),
+            title: Text('Supprimer'),
+          ),
+        ),
+      ];
+    }
+
+    return PopupMenuButton<_ProjectChoice>(
+      tooltip: 'Options du projet',
+      onSelected: handleChoice,
+      itemBuilder: buildMenu,
+    );
+  }
+
   double _progressBarValue() {
     final progress = overview.progress;
     if (progress == null) {
@@ -92,3 +134,5 @@ class ProjectTile extends StatelessWidget {
 }
 
 enum _QuickAddChoice { task, note }
+
+enum _ProjectChoice { rename, delete }

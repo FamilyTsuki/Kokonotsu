@@ -60,4 +60,35 @@ void main() {
 
     expect(Project.fromJson(json).nameUpdatedAt, updatedAt);
   });
+
+  test('a new name is dated when it changes', () {
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+
+    final renamed = project.withName('Kokonotsu 2', updatedAt);
+
+    expect(renamed.name, 'Kokonotsu 2');
+    expect(renamed.nameUpdatedAt, updatedAt);
+    expect(renamed.updatedAt, updatedAt);
+    expect(renamed.createdAt, createdAt);
+  });
+
+  test('a deleted project keeps the date of its name', () {
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+
+    final deleted = project.delete(updatedAt);
+
+    expect(deleted.isDeleted, isTrue);
+    expect(deleted.deletedAt, updatedAt);
+    expect(deleted.nameUpdatedAt, createdAt);
+  });
 }

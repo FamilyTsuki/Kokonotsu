@@ -125,4 +125,32 @@ void main() {
     final entries = (journal['data']! as Map)['entries']! as List;
     expect((entries.single as Map)['title'], 'Idée');
   });
+
+  test('renaming a project sends the new name', () async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    final controller = buildController(server);
+    await controller.load();
+
+    await controller.renameProject(
+      controller.projects.single.project,
+      'Suivi des projets',
+    );
+
+    expect(controller.projects.single.project.name, 'Suivi des projets');
+    expect(server.projects.single['name'], 'Suivi des projets');
+  });
+
+  test('deleting a project removes it from the list and the server', () async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    server.addProject('GLaDOS');
+    final controller = buildController(server);
+    await controller.load();
+
+    await controller.deleteProject(controller.projects.last.project);
+
+    expect(controller.projects.single.project.name, 'Kokonotsu');
+    expect(server.projects.last['deleted_at'], isNotNull);
+  });
 }
