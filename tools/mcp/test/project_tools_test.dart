@@ -21,6 +21,7 @@ void main() {
         'create_project',
         'rename_project',
         'delete_project',
+        'get_next_tasks',
         'add_task',
         'complete_task',
         'reopen_task',

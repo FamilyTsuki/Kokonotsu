@@ -60,6 +60,14 @@ Map<String, Object?> taskJson(Task task) {
   };
 }
 
+Map<String, Object?> openTaskJson(OpenTask openTask) {
+  return {
+    'project': openTask.project.name,
+    'project_id': openTask.project.id,
+    'task': taskJson(openTask.task),
+  };
+}
+
 Map<String, Object?> taskChangeJson(TaskChange change) {
   return {'project': change.project.name, 'task': taskJson(change.task)};
 }
