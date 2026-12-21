@@ -1,5 +1,6 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
+import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
@@ -11,7 +12,8 @@ class ProjectSummary {
   final double? progress;
 }
 
-/// Un projet, son avancement, ses tâches, ses étapes et son journal.
+/// Un projet, son avancement, ses tâches, ses étapes, son journal et ses
+/// liens.
 class ProjectDetails {
   const ProjectDetails({
     required this.project,
@@ -19,6 +21,7 @@ class ProjectDetails {
     required this.tasks,
     required this.milestones,
     required this.journal,
+    required this.links,
   });
 
   final Project project;
@@ -28,6 +31,9 @@ class ProjectDetails {
 
   /// Notes du journal, de la plus récente à la plus ancienne.
   final List<JournalEntry> journal;
+
+  /// Liens utiles, dans l'ordre où ils ont été ajoutés.
+  final List<Link> links;
 }
 
 /// Une tâche qui vient d'être ajoutée ou modifiée.
@@ -52,4 +58,12 @@ class JournalEntryChange {
 
   final Project project;
   final JournalEntry entry;
+}
+
+/// Un lien qui vient d'être ajouté ou supprimé.
+class LinkChange {
+  const LinkChange({required this.project, required this.link});
+
+  final Project project;
+  final Link link;
 }
