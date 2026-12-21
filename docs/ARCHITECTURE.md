@@ -20,6 +20,7 @@ packages/
     tasks/            Bloc tâches
     milestones/       Bloc étapes
     journal/          Bloc journal
+    links/            Bloc liens
 docs/                 Documentation
 ```
 
@@ -69,6 +70,8 @@ Au démarrage, l'application et le serveur enregistrent les blocs disponibles da
 Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. Ce qu'ils ont en commun, comme les dates sans heure (`DueDate`), se trouve dans `packages/core/`, pour qu'un bloc ne dépende jamais d'un autre. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
 
 L'application propose d'ajouter tous les types du registre. Pour qu'un nouveau type s'affiche, il suffit de brancher sa vue dans `apps/kokonotsu/lib/blocks/block_body.dart` ; le cadre commun (nom, avancement, retrait) est fourni par `BlockFrame`.
+
+Le bloc liens ouvre les adresses sans paquet externe : `xdg-open` sur Linux, une intent Android passée par le canal `kokonotsu/links`, et `window.open` sur le web.
 
 Les plugins sont compilés avec l'application. Android ne permet pas de charger du code Dart téléchargé après coup.
 
