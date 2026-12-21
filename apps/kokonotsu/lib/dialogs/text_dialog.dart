@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Demande un texte d'une ligne. Renvoie le texte sans espaces autour, ou
-/// `null` si l'utilisateur annule.
+/// Demande un texte d'une ligne, prérempli avec [initialText]. Renvoie le
+/// texte sans espaces autour, ou `null` si l'utilisateur annule.
 Future<String?> askText(
   BuildContext context, {
   required String dialogTitle,
   required String fieldLabel,
   required String confirmLabel,
+  String initialText = '',
 }) {
   Widget buildDialog(BuildContext context) {
     return _TextDialog(
       dialogTitle: dialogTitle,
       fieldLabel: fieldLabel,
       confirmLabel: confirmLabel,
+      initialText: initialText,
     );
   }
 
@@ -24,11 +26,13 @@ class _TextDialog extends StatefulWidget {
     required this.dialogTitle,
     required this.fieldLabel,
     required this.confirmLabel,
+    required this.initialText,
   });
 
   final String dialogTitle;
   final String fieldLabel;
   final String confirmLabel;
+  final String initialText;
 
   @override
   State<_TextDialog> createState() {
@@ -37,7 +41,7 @@ class _TextDialog extends StatefulWidget {
 }
 
 class _TextDialogState extends State<_TextDialog> {
-  final _textController = TextEditingController();
+  late final _textController = TextEditingController(text: widget.initialText);
 
   @override
   void dispose() {
