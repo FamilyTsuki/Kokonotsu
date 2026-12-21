@@ -97,7 +97,7 @@ class FakeServer {
       return _sync(jsonDecode(request.body) as Map<String, Object?>);
     }
     if (request.method == 'GET' && request.url.path == '/projects') {
-      return _json(projects, 200);
+      return _json(_activeProjects(), 200);
     }
     if (request.method == 'POST' && request.url.path == '/projects') {
       final body = jsonDecode(request.body) as Map;
@@ -119,6 +119,9 @@ class FakeServer {
     if (request.method == 'POST' && segments.length == 3) {
       return _createBlock(segments[1], jsonDecode(request.body) as Map);
     }
+    if (segments.first == 'projects' && segments.length == 2) {
+      return _changeProject(request.method, segments[1], request.body);
+    }
     if (request.method == 'DELETE' && segments.first == 'blocks') {
       _removeBlock(segments[1]);
       return http.Response('', 204);
@@ -130,6 +133,35 @@ class FakeServer {
       return _json(block, 200);
     }
     return _json({'error': 'Not found.'}, 404);
+  }
+
+  List<Map<String, Object?>> _activeProjects() {
+    final active = <Map<String, Object?>>[];
+    for (final project in projects) {
+      if (project['deleted_at'] == null) {
+        active.add(project);
+      }
+    }
+    return active;
+  }
+
+  /// Renomme (`PATCH`) ou supprime (`DELETE`) un projet.
+  http.Response _changeProject(String method, String id, String body) {
+    Map<String, Object?>? project;
+    for (final candidate in _activeProjects()) {
+      if (candidate['id'] == id) {
+        project = candidate;
+      }
+    }
+    if (project == null) {
+      return _json({'error': 'Project "$id" does not exist.'}, 404);
+    }
+    if (method == 'DELETE') {
+      project['deleted_at'] = '2026-12-14T10:00:00.000Z';
+      return http.Response('', 204);
+    }
+    project['name'] = (jsonDecode(body) as Map)['name'];
+    return _json(project, 200);
   }
 
   /// Les notifications reçues, numérotées à partir de 1 dans l'ordre d'envoi.
