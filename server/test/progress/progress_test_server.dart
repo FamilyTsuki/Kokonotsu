@@ -1,11 +1,7 @@
 import 'dart:convert';
 
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
-import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
-import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
@@ -15,11 +11,7 @@ final fixedTime = DateTime.utc(2026, 12, 14, 9);
 /// Serveur de test avec un projet « Kokonotsu » et les routes d'avancement.
 class ProgressTestServer {
   ProgressTestServer() {
-    final registry = BlockRegistry();
-    registry.register(const TasksBlockType());
-    registry.register(const MilestonesBlockType());
-    registry.register(const JournalBlockType());
-    registry.register(const LinksBlockType());
+    final registry = buildServerBlockRegistry(serverBlocks);
     final projectBlocks = ProjectBlocks(
       projectRepository: projectRepository,
       blockRepository: blockRepository,
@@ -31,10 +23,7 @@ class ProgressTestServer {
       projectBlocks: projectBlocks,
       registry: registry,
     ).register(router);
-    TaskRoutes(projectBlocks).register(router);
-    MilestoneRoutes(projectBlocks).register(router);
-    JournalRoutes(projectBlocks).register(router);
-    LinkRoutes(projectBlocks).register(router);
+    registerServerBlockRoutes(router, projectBlocks, serverBlocks);
     handler = router.call;
   }
 

@@ -2,11 +2,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:kokonotsu_core/kokonotsu_core.dart';
-import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
-import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
-import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
-import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
@@ -37,11 +33,7 @@ Future<void> main() async {
 
   final projectRepository = PostgresProjectRepository(pool);
   final blockRepository = PostgresBlockRepository(pool);
-  final blockRegistry = BlockRegistry();
-  blockRegistry.register(const TasksBlockType());
-  blockRegistry.register(const MilestonesBlockType());
-  blockRegistry.register(const JournalBlockType());
-  blockRegistry.register(const LinksBlockType());
+  final blockRegistry = buildServerBlockRegistry(serverBlocks);
 
   final notificationInbox = PostgresNotificationInbox(pool);
   final notifier = Notifier([
@@ -84,10 +76,7 @@ Future<void> main() async {
     projectBlocks: projectBlocks,
     registry: blockRegistry,
   ).register(router);
-  TaskRoutes(projectBlocks).register(router);
-  MilestoneRoutes(projectBlocks).register(router);
-  JournalRoutes(projectBlocks).register(router);
-  LinkRoutes(projectBlocks).register(router);
+  registerServerBlockRoutes(router, projectBlocks, serverBlocks);
   final webhookRepository = PostgresWebhookRepository(pool);
   WebhookRoutes(
     repository: webhookRepository,
