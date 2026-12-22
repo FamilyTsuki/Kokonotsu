@@ -7,6 +7,11 @@ const kindLabels = {
   NoteKind.idea: 'Idée',
   NoteKind.task: 'Tâche',
 };
+const kindIcons = {
+  NoteKind.note: Icons.sticky_note_2_outlined,
+  NoteKind.idea: Icons.lightbulb_outline,
+  NoteKind.task: Icons.check_box_outlined,
+};
 const _inbox = '';
 const _spacing = SizedBox(height: 16);
 
@@ -48,6 +53,28 @@ class _NoteDialogState extends State<NoteDialog> {
         .pop<NoteDraft>((text: text, kind: _kind, projectId: project));
   }
 
+  void _chooseKind(Set<NoteKind> kinds) {
+    setState(() {
+      _kind = kinds.single;
+    });
+  }
+
+  Widget _buildKindChoice() {
+    final segments = <ButtonSegment<NoteKind>>[];
+    for (final entry in kindLabels.entries) {
+      segments.add(ButtonSegment(value: entry.key, label: Text(entry.value)));
+    }
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<NoteKind>(
+        segments: segments,
+        selected: {_kind},
+        showSelectedIcon: false,
+        onSelectionChanged: _chooseKind,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final projects = {_inbox: inboxLabel, ...widget.projects};
@@ -69,15 +96,7 @@ class _NoteDialogState extends State<NoteDialog> {
               ),
             ),
             _spacing,
-            DropdownButtonFormField<NoteKind>(
-              initialValue: _kind,
-              decoration: const InputDecoration(labelText: 'Type'),
-              items: [
-                for (final entry in kindLabels.entries)
-                  DropdownMenuItem(value: entry.key, child: Text(entry.value)),
-              ],
-              onChanged: (value) => _kind = value!,
-            ),
+            _buildKindChoice(),
             _spacing,
             DropdownButtonFormField<String>(
               isExpanded: true,
