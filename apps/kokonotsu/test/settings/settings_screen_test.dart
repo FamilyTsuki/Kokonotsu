@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/app.dart';
+import 'package:kokonotsu/app_version.dart';
 import 'package:kokonotsu/auth/session.dart';
 import 'package:kokonotsu/settings/settings_screen.dart';
 import 'package:kokonotsu/storage/app_data.dart';
@@ -20,7 +21,7 @@ void main() {
     await openSettings(tester, FakeServer());
 
     expect(find.text('http://localhost:8080'), findsOneWidget);
-    expect(find.textContaining('Kokonotsu 0.1.0'), findsOneWidget);
+    expect(find.textContaining('Kokonotsu ${appVersion.name}'), findsOneWidget);
   });
 
   testWidgets('syncs when asked', (tester) async {
