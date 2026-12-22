@@ -17,6 +17,7 @@ import 'storage/drift_local_store.dart';
 import 'storage/local_changes.dart';
 import 'storage/open_local_database.dart';
 import 'sync/syncer.dart';
+import 'theme/theme_choice_store.dart';
 import 'updates/update_controller.dart';
 import 'updates/update_installer.dart';
 import 'widget/background_refresh.dart';
@@ -45,7 +46,13 @@ Future<void> main() async {
     watchDesktopNotifications(data);
   }
 
-  runApp(KokonotsuApp(data: data, widgetPublisher: widgetPublisher));
+  runApp(
+    KokonotsuApp(
+      data: data,
+      widgetPublisher: widgetPublisher,
+      themeChoiceStore: const SecureThemeChoiceStore(FlutterSecureStorage()),
+    ),
+  );
 }
 
 /// Affiche sur le bureau les notifications du serveur, après chaque synchro.
