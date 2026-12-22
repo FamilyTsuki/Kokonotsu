@@ -66,4 +66,103 @@ void main() {
     expect(find.byTooltip('Choisir une échéance'), findsOneWidget);
     expect(find.byTooltip('Enlever l\'échéance'), findsNothing);
   });
+  testWidgets('renames a task from its menu', (tester) async {
+    Map<String, Object?>? savedData;
+    Future<void> saveData(Map<String, Object?> data) async {
+      savedData = data;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TasksBlockView(
+            block: tasksBlock([
+              {'id': '1', 'title': 'CLI', 'done': false},
+            ]),
+            onDataChanged: saveData,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Options de la tâche'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Renommer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'CLI en Dart');
+    await tester.tap(find.widgetWithText(FilledButton, 'Renommer'));
+    await tester.pumpAndSettle();
+
+    expect(savedData, {
+      'tasks': [
+        {'id': '1', 'title': 'CLI en Dart', 'done': false},
+      ],
+    });
+  });
+
+  testWidgets('removes a task after confirmation', (tester) async {
+    Map<String, Object?>? savedData;
+    Future<void> saveData(Map<String, Object?> data) async {
+      savedData = data;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TasksBlockView(
+            block: tasksBlock([
+              {'id': '1', 'title': 'CLI', 'done': false},
+              {'id': '2', 'title': 'MCP', 'done': true},
+            ]),
+            onDataChanged: saveData,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Options de la tâche').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Supprimer la tâche « CLI » ?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
+    await tester.pumpAndSettle();
+
+    expect(savedData, {
+      'tasks': [
+        {'id': '2', 'title': 'MCP', 'done': true},
+      ],
+    });
+  });
+
+  testWidgets('keeps the task when the removal is cancelled', (tester) async {
+    Map<String, Object?>? savedData;
+    Future<void> saveData(Map<String, Object?> data) async {
+      savedData = data;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TasksBlockView(
+            block: tasksBlock([
+              {'id': '1', 'title': 'CLI', 'done': false},
+            ]),
+            onDataChanged: saveData,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Options de la tâche'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+
+    expect(savedData, isNull);
+  });
 }

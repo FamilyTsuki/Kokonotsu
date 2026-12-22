@@ -27,6 +27,7 @@ class TaskRoutes {
     router.post('/projects/<projectId>/tasks', _addTask);
     router.get('/projects/<projectId>/tasks/<taskId>', _readTask);
     router.patch('/projects/<projectId>/tasks/<taskId>', _updateTask);
+    router.delete('/projects/<projectId>/tasks/<taskId>', _deleteTask);
   }
 
   Future<Response> _listTasks(Request request, String projectId) {
@@ -83,7 +84,7 @@ class TaskRoutes {
       _requireTask(taskList, taskId);
 
       final body = await readRequestObject(request);
-      requireOneOf(body, [_doneField, _dueField]);
+      requireOneOf(body, [_titleField, _doneField, _dueField]);
       final updatedList = _applyChanges(taskList, taskId, body);
       await projectBlocks.saveData(block, updatedList.toData());
       return jsonResponse(
@@ -95,12 +96,35 @@ class TaskRoutes {
     return respondWithErrors(handle);
   }
 
+  Future<Response> _deleteTask(
+    Request request,
+    String projectId,
+    String taskId,
+  ) {
+    Future<Response> handle() async {
+      final block = await _requireTasksBlock(projectId);
+      final taskList = TaskList.fromData(block.data);
+      _requireTask(taskList, taskId);
+      await projectBlocks.saveData(
+        block,
+        taskList.withoutTask(taskId).toData(),
+      );
+      return Response(HttpStatus.noContent);
+    }
+
+    return respondWithErrors(handle);
+  }
+
   TaskList _applyChanges(
     TaskList taskList,
     String taskId,
     Map<String, Object?> body,
   ) {
     var updatedList = taskList;
+    if (body.containsKey(_titleField)) {
+      final title = readRequiredText(body, _titleField);
+      updatedList = updatedList.withTaskTitle(taskId, title);
+    }
     final done = readOptionalBool(body, _doneField);
     if (done != null) {
       updatedList = updatedList.withTaskDone(taskId, done: done);

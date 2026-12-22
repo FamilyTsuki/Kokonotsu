@@ -222,7 +222,8 @@ Les tâches, étapes et notes ajoutées par ces routes vont dans le premier bloc
 | `GET` | `/projects/<id>/tasks` | Lister les tâches d'un projet |
 | `POST` | `/projects/<id>/tasks` | Ajouter une tâche (`{"title": "...", "due": "AAAA-MM-JJ"}`) |
 | `GET` | `/projects/<id>/tasks/<id>` | Lire une tâche |
-| `PATCH` | `/projects/<id>/tasks/<id>` | Cocher une tâche ou changer son échéance (`{"done": true, "due": null}`) |
+| `PATCH` | `/projects/<id>/tasks/<id>` | Renommer une tâche, la cocher ou changer son échéance (`{"title": "...", "done": true, "due": null}`) |
+| `DELETE` | `/projects/<id>/tasks/<id>` | Supprimer une tâche |
 | `GET` | `/projects/<id>/milestones` | Lister les étapes d'un projet |
 | `POST` | `/projects/<id>/milestones` | Ajouter une étape (`{"title": "...", "target": "AAAA-MM-JJ"}`) |
 | `GET` | `/projects/<id>/milestones/<id>` | Lire une étape |
@@ -309,6 +310,8 @@ dart pub global activate --source path tools/cli
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
 | `koko task undo <projet> <id>` | Remettre une tâche à faire |
 | `koko task due <projet> <id> <date\|aucune>` | Changer ou enlever l'échéance d'une tâche |
+| `koko task rename <projet> <id> <titre>` | Renommer une tâche |
+| `koko task remove <projet> <id>` | Supprimer une tâche |
 | `koko milestone add [--target <date>] <projet> <titre>` | Ajouter une étape, avec une date cible si besoin |
 | `koko milestone reach <projet> <id>` | Marquer une étape comme atteinte |
 | `koko milestone reopen <projet> <id>` | Remettre une étape à atteindre |
@@ -322,7 +325,7 @@ Un projet se désigne par son id ou par son nom, sans tenir compte des majuscule
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `get_next_tasks`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `get_next_tasks`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `rename_task`, `remove_task`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
 
 Il se lance en local et parle par stdio. Le compiler une fois :
 
