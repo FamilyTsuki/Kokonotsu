@@ -4,11 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import '../blocks/block_body.dart';
 import '../blocks/block_dialogs.dart';
 import '../blocks/block_frame.dart';
+import '../forest/forest_sheet.dart';
 import '../layout/screen_layout.dart';
 import '../sync/sync_problem_banner.dart';
+import 'block_tabs.dart';
 import 'project_controller.dart';
+import 'project_hero.dart';
 
-/// Écran d'un projet : ses blocs, les uns sous les autres.
+const _panelGap = 24.0;
+const _backButtonPadding = EdgeInsets.all(4);
+const _backButtonRadius = 24.0;
+const _widePanelPadding = EdgeInsets.all(32);
+const _compactPanelPadding = EdgeInsets.all(20);
+const _compactPagePadding = EdgeInsets.fromLTRB(16, 0, 16, 16);
+const _widePagePadding = EdgeInsets.only(bottom: 24);
+
+/// Écran d'un projet sur une feuille : son galet, son avancement et un
+/// onglet par bloc.
 class ProjectScreen extends StatefulWidget {
   const ProjectScreen({
     super.key,
@@ -28,6 +40,9 @@ class ProjectScreen extends StatefulWidget {
 }
 
 class _ProjectScreenState extends State<ProjectScreen> {
+  /// Bloc affiché. Par défaut, le premier.
+  String? _selectedBlockId;
+
   @override
   void initState() {
     super.initState();
@@ -42,51 +57,102 @@ class _ProjectScreenState extends State<ProjectScreen> {
     await widget.controller.addBlock(type.id);
   }
 
+  void _selectBlock(Block block) {
+    setState(() {
+      _selectedBlockId = block.id;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.controller.project.name)),
+      appBar: _buildAppBar(context),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: _buildBody,
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addBlock,
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter un bloc'),
+    );
+  }
+
+  /// Barre avec le retour, seulement quand l'écran a été ouvert par-dessus
+  /// la liste.
+  PreferredSizeWidget? _buildAppBar(BuildContext context) {
+    if (!Navigator.of(context).canPop()) {
+      return null;
+    }
+    return AppBar(
+      leading: const Padding(
+        padding: _backButtonPadding,
+        child: ForestSheet(
+          shape: BorderRadius.all(Radius.circular(_backButtonRadius)),
+          padding: EdgeInsets.zero,
+          child: BackButton(),
+        ),
       ),
     );
   }
 
   Widget _buildBody(BuildContext context, Widget? child) {
     final controller = widget.controller;
-    return withSyncProblem(controller.syncProblem, _buildBlocks());
+    var pagePadding = _widePagePadding;
+    var panelPadding = _widePanelPadding;
+    if (!isWideLayout(context)) {
+      pagePadding = _compactPagePadding;
+      panelPadding = _compactPanelPadding;
+    }
+    return withSyncProblem(
+      controller.syncProblem,
+      SingleChildScrollView(
+        padding: pagePadding,
+        child: ForestSheet(padding: panelPadding, child: _buildPanel()),
+      ),
+    );
   }
 
-  Widget _buildBlocks() {
+  Widget _buildPanel() {
     final controller = widget.controller;
     if (!controller.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (controller.blocks.isEmpty) {
-      return const Center(child: Text('Aucun bloc dans ce projet.'));
-    }
-    Widget buildList(BuildContext context, BoxConstraints constraints) {
-      return ListView(
-        padding: readableListPadding(constraints.maxWidth),
-        children: _buildBlockViews(),
-      );
-    }
-
-    return LayoutBuilder(builder: buildList);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _panelGap,
+      children: [
+        ProjectHero(
+          project: controller.project,
+          progress: computeProjectProgress(controller.blocks, widget.registry),
+        ),
+        BlockTabs(
+          blocks: controller.blocks,
+          registry: widget.registry,
+          selectedBlockId: _selectedBlock()?.id,
+          onSelect: _selectBlock,
+          onAddBlock: _addBlock,
+        ),
+        _buildSelectedBlock(),
+      ],
+    );
   }
 
-  List<Widget> _buildBlockViews() {
-    final views = <Widget>[];
-    for (final block in widget.controller.blocks) {
-      views.add(_buildBlockView(block));
+  Block? _selectedBlock() {
+    final blocks = widget.controller.blocks;
+    for (final block in blocks) {
+      if (block.id == _selectedBlockId) {
+        return block;
+      }
     }
-    return views;
+    if (blocks.isEmpty) {
+      return null;
+    }
+    return blocks.first;
+  }
+
+  Widget _buildSelectedBlock() {
+    final block = _selectedBlock();
+    if (block == null) {
+      return const Text('Aucun bloc dans ce projet.');
+    }
+    return _buildBlockView(block);
   }
 
   Widget _buildBlockView(Block block) {

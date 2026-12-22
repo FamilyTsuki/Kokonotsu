@@ -1,7 +1,7 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _padding = 16.0;
+const _headerGap = 8.0;
 
 /// Cadre commun à tous les blocs : nom, avancement et menu pour le retirer.
 class BlockFrame extends StatelessWidget {
@@ -22,14 +22,10 @@ class BlockFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(_padding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_buildHeader(context), child],
-        ),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _headerGap,
+      children: [_buildHeader(context), child],
     );
   }
 
@@ -50,7 +46,7 @@ class BlockFrame extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(_title(), style: Theme.of(context).textTheme.titleMedium),
+          child: Text(_title(), style: Theme.of(context).textTheme.titleLarge),
         ),
         PopupMenuButton<_BlockMenuChoice>(
           tooltip: 'Options du bloc',
