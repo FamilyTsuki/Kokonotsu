@@ -53,6 +53,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".dev"
+        }
+
         release {
             if (releaseKeyPropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
