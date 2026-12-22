@@ -14,6 +14,19 @@ Future<void> applyServerChanges(LocalStore store, SyncResponse response) async {
   for (final block in response.blocks) {
     await _applyBlock(store, block);
   }
+  for (final note in response.notes) {
+    await _applyNote(store, note);
+  }
+}
+
+Future<void> _applyNote(LocalStore store, Note fromServer) async {
+  final local = await store.findNote(fromServer.id);
+  if (local == null || !await store.isNotePending(fromServer.id)) {
+    await store.saveNote(fromServer, pending: false);
+    return;
+  }
+  final merge = mergeNote(fromServer, local);
+  await store.saveNote(merge.value, pending: true);
 }
 
 Future<void> _applyProject(LocalStore store, Project fromServer) async {
