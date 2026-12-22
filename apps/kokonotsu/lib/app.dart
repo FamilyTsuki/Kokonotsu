@@ -6,6 +6,7 @@ import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
 import 'storage/app_data.dart';
 import 'sync/sync_timer.dart';
+import 'theme/forest_background.dart';
 import 'theme/forest_theme.dart';
 import 'widget/widget_publisher.dart';
 
@@ -67,11 +68,17 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Kokonotsu',
+      debugShowCheckedModeBanner: false,
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       themeMode: ThemeMode.system,
+      builder: _paintForest,
       home: ListenableBuilder(listenable: widget.session, builder: _buildHome),
     );
+  }
+
+  Widget _paintForest(BuildContext context, Widget? child) {
+    return ForestBackground(child: child ?? const SizedBox.shrink());
   }
 
   Widget _buildHome(BuildContext context, Widget? child) {
