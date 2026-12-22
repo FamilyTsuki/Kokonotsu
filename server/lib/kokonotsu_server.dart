@@ -31,6 +31,7 @@ export 'src/database/migrations.dart';
 export 'src/in_memory_project_repository.dart';
 export 'src/json_http.dart';
 export 'src/note_repository.dart';
+export 'src/note_routes.dart';
 export 'src/notifications/discord_channel.dart';
 export 'src/notifications/in_memory_notification_inbox.dart';
 export 'src/notifications/inbox_channel.dart';

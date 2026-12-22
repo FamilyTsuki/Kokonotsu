@@ -94,6 +94,7 @@ Future<void> main() async {
     store: FileReleaseStore(readReleasesDirectory()),
     now: currentUtcTime,
   ).register(router);
+  NoteRoutes(pool).register(router);
   postgresSyncRoutes(pool, blockRegistry).register(router);
 
   final handler = const Pipeline()
