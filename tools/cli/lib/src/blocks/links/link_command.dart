@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import '../koko_context.dart';
+import '../../koko_context.dart';
 import 'link_add_command.dart';
 import 'link_remove_command.dart';
 

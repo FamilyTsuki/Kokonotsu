@@ -1,4 +1,4 @@
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko task due <projet> <id> <date|aucune>` : change l'échéance d'une tâche.
 class TaskDueCommand extends KokoCommand {
