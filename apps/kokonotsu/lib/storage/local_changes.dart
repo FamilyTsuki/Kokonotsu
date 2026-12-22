@@ -17,6 +17,21 @@ class LocalChanges {
   final String Function() generateId;
   final DateTime Function() now;
 
+  Future<Note> createNote(
+    String text, {
+    String? projectId,
+    NoteKind kind = NoteKind.note,
+  }) async {
+    final note = Note.create(
+      text: text,
+      projectId: projectId,
+      kind: kind,
+      now: now(),
+    );
+    await store.saveNote(note, pending: true);
+    return note;
+  }
+
   Future<Project> createProject(String name) async {
     final createdAt = now();
     final project = Project(

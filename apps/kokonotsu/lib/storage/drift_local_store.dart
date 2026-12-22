@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
+import 'drift_notes.dart';
 import 'local_database.dart';
 import 'local_store.dart';
 
+const _notesCursorRowId = 1;
 const _cursorRowId = 0;
 const _initialChangeNumber = 0;
 
@@ -14,6 +16,35 @@ class DriftLocalStore implements LocalStore {
   DriftLocalStore(this._database);
 
   final LocalDatabase _database;
+  late final _notes = DriftNotes(_database);
+
+  @override
+  Future<void> transaction(Future<void> Function() action) =>
+      _database.transaction(action);
+
+  @override
+  Future<List<Note>> listNotes() => _notes.list();
+
+  @override
+  Future<Note?> findNote(String id) => _notes.find(id);
+
+  @override
+  Future<bool> isNotePending(String id) async =>
+      (await _notes.row(id))?.pending ?? false;
+
+  @override
+  Future<void> saveNote(Note note, {required bool pending}) {
+    return transaction(() async {
+      final id = note.projectId.value;
+      if (id != null) {
+        final deletedAt = (await findProject(id))?.deletedAt;
+        if (deletedAt != null) {
+          note = note.detachFromProject(deletedAt);
+        }
+      }
+      await _notes.save(note, pending: pending);
+    });
+  }
 
   @override
   Future<List<Project>> listProjects() async {
@@ -81,16 +112,22 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
-  Future<void> saveProject(Project project, {required bool pending}) async {
-    await _database
-        .into(_database.localProjects)
-        .insertOnConflictUpdate(
-          LocalProjectsCompanion.insert(
-            id: project.id,
-            content: jsonEncode(project.toJson()),
-            pending: pending,
-          ),
-        );
+  Future<void> saveProject(Project project, {required bool pending}) {
+    return transaction(() async {
+      await _database
+          .into(_database.localProjects)
+          .insertOnConflictUpdate(
+            LocalProjectsCompanion.insert(
+              id: project.id,
+              content: jsonEncode(project.toJson()),
+              pending: pending,
+            ),
+          );
+      final deletedAt = project.deletedAt;
+      if (deletedAt != null) {
+        await _notes.detachFromProject(project.id, deletedAt);
+      }
+    });
   }
 
   @override
@@ -108,7 +145,10 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
-  Future<PendingChanges> listPendingChanges() async {
+  Future<PendingChanges> listPendingChanges() =>
+      _database.transaction(_readPending);
+
+  Future<PendingChanges> _readPending() async {
     final projectQuery = _database.select(_database.localProjects);
     projectQuery.where(_isPendingProject);
     final projects = <Project>[];
@@ -122,11 +162,16 @@ class DriftLocalStore implements LocalStore {
     for (final row in await blockQuery.get()) {
       blocks.add(_readBlock(row.content));
     }
-    return PendingChanges(projects: projects, blocks: blocks);
+    return PendingChanges(
+      projects: projects,
+      blocks: blocks,
+      notes: await _notes.list(pendingOnly: true),
+    );
   }
 
   @override
   Future<void> markSent(PendingChanges sent) async {
+    await _notes.markSent(sent.notes);
     for (final project in sent.projects) {
       final update = _database.update(_database.localProjects);
       update.where(_hasProjectContent(project));
@@ -140,8 +185,14 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
-  Future<int> readChangeNumber() async {
+  Future<int> readChangeNumber() => _readCursor(_cursorRowId);
+
+  @override
+  Future<int> readNotesChangeNumber() => _readCursor(_notesCursorRowId);
+
+  Future<int> _readCursor(int id) async {
     final query = _database.select(_database.syncCursors);
+    query.where((table) => table.id.equals(id));
     final row = await query.getSingleOrNull();
     if (row == null) {
       return _initialChangeNumber;
@@ -150,12 +201,19 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
-  Future<void> saveChangeNumber(int changeNumber) async {
+  Future<void> saveChangeNumber(int changeNumber) =>
+      _saveCursor(_cursorRowId, changeNumber);
+
+  @override
+  Future<void> saveNotesChangeNumber(int changeNumber) =>
+      _saveCursor(_notesCursorRowId, changeNumber);
+
+  Future<void> _saveCursor(int id, int changeNumber) async {
     await _database
         .into(_database.syncCursors)
         .insertOnConflictUpdate(
           SyncCursorsCompanion.insert(
-            id: const Value(_cursorRowId),
+            id: Value(id),
             changeNumber: changeNumber,
           ),
         );

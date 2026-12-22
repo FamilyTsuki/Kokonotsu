@@ -1,5 +1,7 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
+const _notesKey = 'notes';
+const _notesSinceKey = 'notes_since';
 const _sinceKey = 'since';
 const _changeNumberKey = 'change_number';
 const _projectsKey = 'projects';
@@ -10,8 +12,11 @@ const _blocksKey = 'blocks';
 class SyncRequest {
   const SyncRequest({
     required this.since,
+    this.notesSince,
     required this.projects,
     required this.blocks,
+    this.notes = const [],
+    this.supportsNotes = true,
   });
 
   factory SyncRequest.fromJson(Map<String, Object?> json) {
@@ -21,22 +26,34 @@ class SyncRequest {
         'Field "$_sinceKey" must be a positive integer.',
       );
     }
+    final notesSince = json[_notesSinceKey] ?? since;
+    if (notesSince is! int || notesSince < 0) {
+      throw const FormatException('Invalid notes cursor.');
+    }
     return SyncRequest(
+      notesSince: notesSince,
       since: since,
       projects: _readItems(json, _projectsKey, Project.fromJson),
+      supportsNotes: json.containsKey(_notesKey),
+      notes: _readNotes(json),
       blocks: _readItems(json, _blocksKey, Block.fromJson),
     );
   }
 
   final int since;
+  final int? notesSince;
   final List<Project> projects;
   final List<Block> blocks;
+  final List<Note> notes;
+  final bool supportsNotes;
 
   Map<String, Object?> toJson() {
     return {
       _sinceKey: since,
+      if (supportsNotes) _notesSinceKey: notesSince ?? since,
       _projectsKey: _writeProjects(projects),
       _blocksKey: _writeBlocks(blocks),
+      if (supportsNotes) _notesKey: [for (final note in notes) note.toJson()],
     };
   }
 }
@@ -48,6 +65,8 @@ class SyncResponse {
     required this.changeNumber,
     required this.projects,
     required this.blocks,
+    this.notes = const [],
+    this.supportsNotes = true,
   });
 
   factory SyncResponse.fromJson(Map<String, Object?> json) {
@@ -60,6 +79,8 @@ class SyncResponse {
     return SyncResponse(
       changeNumber: changeNumber,
       projects: _readItems(json, _projectsKey, Project.fromJson),
+      supportsNotes: json.containsKey(_notesKey),
+      notes: _readNotes(json),
       blocks: _readItems(json, _blocksKey, Block.fromJson),
     );
   }
@@ -67,12 +88,15 @@ class SyncResponse {
   final int changeNumber;
   final List<Project> projects;
   final List<Block> blocks;
+  final List<Note> notes;
+  final bool supportsNotes;
 
   Map<String, Object?> toJson() {
     return {
       _changeNumberKey: changeNumber,
       _projectsKey: _writeProjects(projects),
       _blocksKey: _writeBlocks(blocks),
+      if (supportsNotes) _notesKey: [for (final note in notes) note.toJson()],
     };
   }
 }
@@ -127,4 +151,11 @@ List<Map<String, Object?>> _writeBlocks(List<Block> blocks) {
     blocksJson.add(block.toJson());
   }
   return blocksJson;
+}
+
+List<Note> _readNotes(Map<String, Object?> json) {
+  if (!json.containsKey(_notesKey)) {
+    return const [];
+  }
+  return _readItems(json, _notesKey, Note.fromJson);
 }

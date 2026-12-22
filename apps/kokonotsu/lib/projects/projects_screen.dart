@@ -5,6 +5,7 @@ import '../dialogs/text_dialog.dart';
 import '../layout/screen_layout.dart';
 import '../next_tasks/next_tasks_controller.dart';
 import '../next_tasks/next_tasks_screen.dart';
+import '../notes/notes_screen.dart';
 import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
@@ -186,6 +187,14 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await widget.controller.load();
   }
 
+  Future<void> _openNotes() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => NotesScreen(data: widget.controller.data),
+      ),
+    );
+  }
+
   Future<void> _openNextTasks() async {
     final nextTasksController = NextTasksController(
       data: widget.controller.data,
@@ -256,6 +265,11 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       appBar: AppBar(
         title: const Text('Projets'),
         actions: [
+          IconButton(
+            tooltip: 'Notes',
+            icon: const Icon(Icons.sticky_note_2_outlined),
+            onPressed: _openNotes,
+          ),
           IconButton(
             tooltip: 'À faire',
             icon: const Icon(Icons.checklist),

@@ -73,10 +73,21 @@ class Syncer extends ChangeNotifier {
       since: await store.readChangeNumber(),
       projects: pending.projects,
       blocks: pending.blocks,
+      notes: pending.notes,
+      notesSince: await store.readNotesChangeNumber(),
     );
     final response = await session.apiClient.sync(request);
-    await store.markSent(pending);
-    await applyServerChanges(store, response);
-    await store.saveChangeNumber(response.changeNumber);
+    await store.transaction(() async {
+      if (response.supportsNotes) {
+        await store.markSent(pending);
+        await store.saveNotesChangeNumber(response.changeNumber);
+      } else {
+        await store.markSent(
+          PendingChanges(projects: pending.projects, blocks: pending.blocks),
+        );
+      }
+      await applyServerChanges(store, response);
+      await store.saveChangeNumber(response.changeNumber);
+    });
   }
 }

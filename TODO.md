@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 42 / 42 (100 %)
+Avancement : 48 / 50 (96 %)
 
 ## Mise en place
 
@@ -67,3 +67,17 @@ Avancement : 42 / 42 (100 %)
 - [x] Image Docker du serveur
 - [x] Hébergement sur la machine maison
 - [x] Exposition via un tunnel
+
+## Notes
+
+- [x] Stocker et synchroniser chaque note séparément, y compris hors ligne
+- [x] Conserver les archives et récupérer les notes actives après suppression du projet
+- [x] Utiliser la première ligne comme titre dans le journal
+- [x] Ajouter, ranger, modifier, archiver et restaurer des notes
+- [x] Transformer une idée en tâche et pouvoir annuler
+- [x] Exposer les notes via REST, la CLI et MCP
+
+## Conflits hors ligne
+
+- [ ] Lot 1 bis — éviter qu’un ajout de tâche écrase celui d’un autre appareil dans le même bloc
+- [ ] Éviter la même perte dans les blocs étapes, liens et journal

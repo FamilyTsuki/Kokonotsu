@@ -94,15 +94,8 @@ Future<void> main() async {
     store: FileReleaseStore(readReleasesDirectory()),
     now: currentUtcTime,
   ).register(router);
-  SyncRoutes(
-    projectRepository: projectRepository,
-    blockRepository: blockRepository,
-    incomingChanges: IncomingChanges(
-      projectRepository: projectRepository,
-      blockRepository: blockRepository,
-      registry: blockRegistry,
-    ),
-  ).register(router);
+  NoteRoutes(pool).register(router);
+  postgresSyncRoutes(pool, blockRegistry).register(router);
 
   final handler = const Pipeline()
       .addMiddleware(logRequests())

@@ -35,6 +35,9 @@ void main() {
         'write_journal_entry',
         'add_link',
         'remove_link',
+        'add_note',
+        'list_notes',
+        'file_note',
         'notify',
       ]),
     );

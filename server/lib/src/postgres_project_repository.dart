@@ -1,6 +1,7 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:postgres/postgres.dart';
 
+import 'postgres_note_repository.dart';
 import 'project_repository.dart';
 import 'sync/changes.dart';
 
@@ -43,13 +44,13 @@ const _upsertProject = '''
 
 /// Stockage des projets dans PostgreSQL.
 class PostgresProjectRepository implements ProjectRepository {
-  PostgresProjectRepository(this._pool);
+  PostgresProjectRepository(this._session);
 
-  final Pool<void> _pool;
+  final Session _session;
 
   @override
   Future<List<Project>> listProjects() async {
-    final result = await _pool.execute(_selectAllProjects);
+    final result = await _session.execute(_selectAllProjects);
     final projects = <Project>[];
     for (final row in result) {
       projects.add(_projectFromRow(row));
@@ -59,7 +60,7 @@ class PostgresProjectRepository implements ProjectRepository {
 
   @override
   Future<Project?> findProject(String id) async {
-    final result = await _pool.execute(
+    final result = await _session.execute(
       Sql.named(_selectProjectById),
       parameters: {_idColumn: id},
     );
@@ -71,7 +72,14 @@ class PostgresProjectRepository implements ProjectRepository {
 
   @override
   Future<void> saveProject(Project project) async {
-    await _pool.execute(
+    final session = _session;
+    if (project.isDeleted && session is Pool<void>) {
+      await session.runTx(
+        (tx) => PostgresProjectRepository(tx).saveProject(project),
+      );
+      return;
+    }
+    await session.execute(
       Sql.named(_upsertProject),
       parameters: {
         _idColumn: project.id,
@@ -85,11 +93,16 @@ class PostgresProjectRepository implements ProjectRepository {
         ),
       },
     );
+    final deletedAt = project.deletedAt;
+    if (deletedAt != null) {
+      await PostgresNoteRepository(session)
+          .detachFromProject(project.id, deletedAt);
+    }
   }
 
   @override
   Future<Changes<Project>> listProjectsChangedSince(int changeNumber) async {
-    final result = await _pool.execute(
+    final result = await _session.execute(
       Sql.named(_selectProjectsChangedSince),
       parameters: {_sinceParameter: changeNumber},
     );

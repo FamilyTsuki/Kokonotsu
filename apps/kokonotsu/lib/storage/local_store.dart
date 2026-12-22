@@ -1,22 +1,35 @@
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-/// Projets et blocs changés sur l'appareil et pas encore envoyés au serveur.
+/// Éléments changés sur l'appareil et pas encore envoyés au serveur.
 class PendingChanges {
-  const PendingChanges({required this.projects, required this.blocks});
+  const PendingChanges({
+    required this.projects,
+    required this.blocks,
+    this.notes = const [],
+  });
 
   final List<Project> projects;
   final List<Block> blocks;
+  final List<Note> notes;
 
   bool get isEmpty {
-    return projects.isEmpty && blocks.isEmpty;
+    return projects.isEmpty && blocks.isEmpty && notes.isEmpty;
   }
 }
 
-/// Copie locale des projets et des blocs, lue et écrite par l'app.
+/// Copie locale des projets, blocs et notes, lue et écrite par l'app.
 ///
 /// Un élément « en attente » a été changé sur l'appareil et doit encore être
 /// envoyé au serveur.
 abstract class LocalStore {
+  Future<void> transaction(Future<void> Function() action);
+  Future<List<Note>> listNotes();
+  Future<Note?> findNote(String id);
+  Future<bool> isNotePending(String id);
+  Future<void> saveNote(Note note, {required bool pending});
+  Future<int> readNotesChangeNumber();
+  Future<void> saveNotesChangeNumber(int changeNumber);
+
   /// Projets non supprimés, du plus ancien au plus récent.
   Future<List<Project>> listProjects();
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 const _initialDataByType = <String, Map<String, Object?>>{
   'tasks': {'tasks': <Object?>[]},
@@ -12,6 +13,7 @@ const _initialDataByType = <String, Map<String, Object?>>{
 
 /// Faux serveur en mémoire qui répond comme l'API Kokonotsu.
 class FakeServer {
+  final notes = <String, Note>{};
   final List<Map<String, Object?>> projects = [];
   final Map<String, List<Map<String, Object?>>> blocksByProject = {};
   final List<Map<String, Object?>> notifications = [];
@@ -90,6 +92,9 @@ class FakeServer {
       return _json({'error': 'Invalid token.'}, 401);
     }
     final segments = request.url.pathSegments;
+    if (segments.first == 'notes') {
+      return _noteRequest(request);
+    }
     if (request.method == 'POST' && request.url.path == '/auth/logout') {
       return http.Response('', 204);
     }
@@ -133,6 +138,43 @@ class FakeServer {
       return _json(block, 200);
     }
     return _json({'error': 'Not found.'}, 404);
+  }
+
+  http.Response _noteRequest(http.Request request) {
+    if (request.method == 'GET') {
+      final query = request.url.queryParameters;
+      final results = <Map<String, Object?>>[];
+      for (final note in notes.values) {
+        if (query.containsKey('project_id') &&
+            query['project_id'] != note.projectId.value) {
+          continue;
+        }
+        if (query.containsKey('status') &&
+            query['status'] != note.status.value.name) {
+          continue;
+        }
+        results.add(note.toJson());
+      }
+      return _json(results, 200);
+    }
+    final body = jsonDecode(request.body) as Map;
+    final id = body['project_id'] as String?;
+    if (request.method == 'POST') {
+      final note = Note.create(
+        text: body['text'] as String,
+        projectId: id,
+        kind: NoteKind.values.byName(body['kind'] as String),
+      );
+      notes[note.id] = note;
+      return _json(note.toJson(), 201);
+    }
+    final existing = notes[request.url.pathSegments.last];
+    if (existing == null) {
+      return _json({'error': 'Note not found.'}, 404);
+    }
+    final filed = existing.file(id, DateTime.now());
+    notes[filed.id] = filed;
+    return _json(filed.toJson(), 200);
   }
 
   List<Map<String, Object?>> _activeProjects() {
@@ -189,6 +231,10 @@ class FakeServer {
     for (final block in body['blocks'] as List) {
       _storeBlock(block as Map<String, Object?>);
     }
+    for (final item in body['notes'] as List? ?? const []) {
+      final note = Note.fromJson(item as Map<String, Object?>);
+      notes[note.id] = note;
+    }
     final allBlocks = <Map<String, Object?>>[];
     for (final blocks in blocksByProject.values) {
       allBlocks.addAll(blocks);
@@ -197,6 +243,7 @@ class FakeServer {
       'change_number': syncRequests.length,
       'projects': projects,
       'blocks': allBlocks,
+      'notes': [for (final note in notes.values) note.toJson()],
     }, 200);
   }
 

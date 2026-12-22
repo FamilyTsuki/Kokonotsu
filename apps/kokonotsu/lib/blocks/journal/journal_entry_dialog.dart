@@ -5,7 +5,7 @@ import 'journal_entry_draft.dart';
 const _textLines = 5;
 
 /// Demande le titre et le texte d'une note. Renvoie `null` si l'utilisateur
-/// annule ou laisse le titre vide.
+/// annule ou laisse les deux champs vides.
 Future<JournalEntryDraft?> askJournalEntry(
   BuildContext context, {
   required String dialogTitle,
@@ -56,14 +56,16 @@ class _JournalEntryDialogState extends State<_JournalEntryDialog> {
   }
 
   void _save() {
-    final title = _titleController.text.trim();
+    final text = _textController.text.trim();
+    var title = _titleController.text.trim();
+    if (title.isEmpty && text.isNotEmpty) {
+      title = text.split('\n').first.trim();
+    }
     if (title.isEmpty) {
       Navigator.of(context).pop();
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(JournalEntryDraft(title: title, text: _textController.text.trim()));
+    Navigator.of(context).pop(JournalEntryDraft(title: title, text: text));
   }
 
   @override

@@ -54,13 +54,13 @@ const _upsertBlock = '''
 
 /// Stockage des blocs dans PostgreSQL.
 class PostgresBlockRepository implements BlockRepository {
-  PostgresBlockRepository(this._pool);
+  PostgresBlockRepository(this._session);
 
-  final Pool<void> _pool;
+  final Session _session;
 
   @override
   Future<Block?> findBlock(String id) async {
-    final result = await _pool.execute(
+    final result = await _session.execute(
       Sql.named(_selectBlockById),
       parameters: {_idColumn: id},
     );
@@ -72,7 +72,7 @@ class PostgresBlockRepository implements BlockRepository {
 
   @override
   Future<List<Block>> listActiveBlocks(String projectId) async {
-    final result = await _pool.execute(
+    final result = await _session.execute(
       Sql.named(_selectActiveBlocks),
       parameters: {_projectIdColumn: projectId},
     );
@@ -85,7 +85,7 @@ class PostgresBlockRepository implements BlockRepository {
 
   @override
   Future<void> saveBlock(Block block) async {
-    await _pool.execute(
+    await _session.execute(
       Sql.named(_upsertBlock),
       parameters: {
         _idColumn: block.id,
@@ -107,7 +107,7 @@ class PostgresBlockRepository implements BlockRepository {
 
   @override
   Future<Changes<Block>> listBlocksChangedSince(int changeNumber) async {
-    final result = await _pool.execute(
+    final result = await _session.execute(
       Sql.named(_selectBlocksChangedSince),
       parameters: {_sinceParameter: changeNumber},
     );

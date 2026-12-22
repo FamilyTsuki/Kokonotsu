@@ -107,4 +107,16 @@ const migrations = [
     version: 8,
     sql: "ALTER TABLE webhooks ADD COLUMN format text NOT NULL DEFAULT 'plain'",
   ),
+  Migration(
+    version: 9,
+    sql: '''
+      CREATE TABLE notes (
+        id uuid PRIMARY KEY,
+        content jsonb NOT NULL,
+        change_number bigint NOT NULL DEFAULT nextval('change_numbers')
+      );
+      CREATE INDEX notes_change_number_index ON notes (change_number);
+      CREATE INDEX notes_project_index ON notes ((content->>'project_id'));
+    ''',
+  ),
 ];

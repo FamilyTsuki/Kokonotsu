@@ -104,7 +104,7 @@ Une suppression est enregistrée comme une marque de suppression, pas comme un e
 
 La fusion se trouve dans `packages/sync/`, en Dart pur, pour que le serveur et l'application appliquent exactement la même règle.
 
-Le serveur donne un numéro croissant à chaque écriture d'un projet ou d'un bloc (`change_number`, une séquence PostgreSQL commune aux deux tables). Un appareil retient le dernier numéro reçu plutôt qu'une date, ce qui évite les soucis d'horloge entre appareils.
+Le serveur donne un numéro croissant à chaque écriture d’un projet, d’un bloc ou d’une note (`change_number`, une séquence PostgreSQL commune aux trois tables). Un appareil retient le dernier numéro reçu plutôt qu'une date, ce qui évite les soucis d'horloge entre appareils.
 
 Déroulement d'une synchronisation (`POST /sync`) :
 
@@ -121,6 +121,14 @@ Côté application (`apps/kokonotsu/lib/storage/` et `lib/sync/`) :
 - Sur Android, une tâche `workmanager` synchronise aussi la copie locale toutes les 15 minutes, app fermée, puis met le widget à jour avec cette copie.
 - La base est rangée dans le dossier de données de l'app (`~/.local/share/com.familytsuki.kokonotsu/` sous Linux).
 - Quand le serveur renvoie un élément encore en attente sur l'appareil, les deux versions sont fusionnées avec la même règle, et l'élément reste en attente pour le prochain envoi.
+
+### Notes
+
+Chaque note possède un UUID v4 et sa propre ligne JSON dans SQLite et PostgreSQL. Chaque champ modifiable a son horodatage. La suppression d’une note est définitive pour la fusion. L’archivage est un changement d’état réversible. Lors de la suppression d’un projet, ses notes perdent leur rattachement. Les archives restent archivées. Le serveur applique aussi cette règle aux notes reçues après la suppression.
+
+Les clients récents envoient `notes` et `notes_since` à `POST /sync`. Le second curseur commence à zéro après la migration SQLite pour récupérer les notes antérieures à la mise à jour. Les anciens clients continuent de recevoir uniquement les projets, les blocs et `change_number`. PostgreSQL sérialise les échanges dans une transaction pour éviter que le curseur dépasse une écriture en cours.
+
+La création de la tâche et l’archivage de l’idée partagent une transaction locale. La lecture des éléments en attente est elle aussi transactionnelle. Le bloc tâches reste synchronisé en entier, comme les étapes, les liens et le journal. Deux ajouts hors ligne au même bloc peuvent donc encore se remplacer.
 
 ## Authentification
 

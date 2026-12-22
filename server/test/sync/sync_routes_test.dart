@@ -17,15 +17,13 @@ class SyncServer {
     final registry = BlockRegistry();
     registry.register(const TasksBlockType());
     final router = Router();
-    SyncRoutes(
+    final changes = IncomingChanges(
       projectRepository: projects,
       blockRepository: blocks,
-      incomingChanges: IncomingChanges(
-        projectRepository: projects,
-        blockRepository: blocks,
-        registry: registry,
-      ),
-    ).register(router);
+      noteRepository: _LegacyNotes(),
+      registry: registry,
+    );
+    SyncRoutes((exchange) => exchange(changes)).register(router);
     handler = router.call;
   }
 
@@ -170,4 +168,16 @@ void main() {
 
     expect(response.statusCode, HttpStatus.badRequest);
   });
+}
+
+class _LegacyNotes implements NoteRepository {
+  @override
+  Future<Note?> findNote(String id) => throw UnsupportedError('Legacy sync');
+
+  @override
+  Future<void> saveNote(Note note) => throw UnsupportedError('Legacy sync');
+
+  @override
+  Future<Changes<Note>> listNotesChangedSince(int number) =>
+      throw UnsupportedError('Legacy sync');
 }
