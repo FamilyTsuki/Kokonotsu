@@ -13,7 +13,7 @@ class DeleteCommand extends KokoCommand {
 
   @override
   String get description {
-    return 'Supprime un projet et tout son contenu.';
+    return 'Supprime le projet et ses blocs, en conservant les notes.';
   }
 
   @override
