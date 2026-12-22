@@ -63,13 +63,32 @@ Un type de bloc est un paquet Dart dans `packages/blocks/`. Il implémente l'int
 - son identifiant de type (`tasks`, `journal`...)
 - la lecture et l'écriture de ses données JSON
 - le calcul de son avancement
-- les actions qu'il expose à l'API, à la CLI et au MCP
 
-Au démarrage, l'application et le serveur enregistrent les blocs disponibles dans un registre. Ajouter un bloc revient à créer un paquet et à l'enregistrer : le cœur ne change pas.
+Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. Ce qu'ils ont en commun, comme les dates sans heure (`DueDate`), se trouve dans `packages/core/`, pour qu'un bloc ne dépende jamais d'un autre.
 
-Ces paquets ne contiennent que du Dart pur, sans Flutter, pour que le serveur puisse s'en servir lui aussi. Ce qu'ils ont en commun, comme les dates sans heure (`DueDate`), se trouve dans `packages/core/`, pour qu'un bloc ne dépende jamais d'un autre. L'affichage de chaque bloc se trouve dans l'application, dans `apps/kokonotsu/lib/blocks/<nom>/`.
+Chaque programme a son propre contrat de bloc et une seule liste de blocs. Un bloc qui n'est pas dans la liste d'un programme y est inconnu ; il n'y a rien d'autre à brancher.
 
-L'application propose d'ajouter tous les types du registre. Pour qu'un nouveau type s'affiche, il suffit de brancher sa vue dans `apps/kokonotsu/lib/blocks/block_body.dart` ; le cadre commun (nom, avancement, retrait) est fourni par `BlockFrame`.
+| Programme | Contrat | Liste | Ce que le bloc apporte |
+| --- | --- | --- | --- |
+| Serveur | `ServerBlock` | `serverBlocks` (`server/lib/src/block_types/server_blocks.dart`) | Son type et ses routes |
+| Application | `AppBlock` | `appBlocks` (`apps/kokonotsu/lib/blocks/app_blocks.dart`) | Son type et sa vue |
+| CLI | `CliBlock` | `cliBlocks` (`tools/cli/lib/src/cli_blocks.dart`) | Son type, ses commandes et sa partie de `koko show` |
+| MCP | `McpBlock` | `mcpBlocks` (`tools/mcp/lib/src/mcp_blocks.dart`) | Son type, ses outils et sa partie de `get_project` |
+
+Dans chaque programme, ce qui appartient à un bloc est rangé dans un dossier à son nom : `server/lib/src/block_types/<nom>/`, `apps/kokonotsu/lib/blocks/<nom>/`, `tools/cli/lib/src/blocks/<nom>/` et `tools/mcp/lib/src/blocks/<nom>/`. Le registre de chaque programme est construit à partir de sa liste. Le cadre commun d'un bloc dans l'app (nom, avancement, retrait) est fourni par `BlockFrame`.
+
+`ProjectDetails`, dans `packages/actions/`, garde les blocs du projet tels quels. Chaque type a sa fonction de lecture (`readTasks`, `readLinks`...), utilisée par la CLI et le MCP.
+
+### Ajouter un bloc
+
+1. Créer le paquet `packages/blocks/<nom>/` avec son `BlockType`, ses données et ses tests.
+2. Serveur : créer `server/lib/src/block_types/<nom>/` avec ses routes et son `ServerBlock`, puis l'ajouter à `serverBlocks`.
+3. Application : créer `apps/kokonotsu/lib/blocks/<nom>/` avec sa vue et son `AppBlock`, puis l'ajouter à `appBlocks`.
+4. Actions : ajouter ce que la CLI et le MCP peuvent faire sur le bloc dans `packages/actions/`.
+5. CLI et MCP : créer le dossier du bloc avec son `CliBlock` et son `McpBlock`, puis les ajouter à `cliBlocks` et `mcpBlocks`.
+6. Ajouter le paquet aux dépendances des programmes qui s'en servent et au workspace.
+
+Une étape peut être sautée : un bloc sans `CliBlock` n'a simplement pas de commande dans `koko`.
 
 Le bloc liens ouvre les adresses sans paquet externe : `xdg-open` sur Linux, une intent Android passée par le canal `kokonotsu/links`, et `window.open` sur le web.
 
