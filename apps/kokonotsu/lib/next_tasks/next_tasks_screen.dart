@@ -2,7 +2,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../layout/screen_layout.dart';
+import '../forest/forest_panel_page.dart';
 import '../sync/sync_problem_banner.dart';
 import 'next_tasks_controller.dart';
 import 'open_task_tile.dart';
@@ -48,7 +48,6 @@ class _NextTasksScreenState extends State<NextTasksScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('À faire')),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: _buildBody,
@@ -66,22 +65,24 @@ class _NextTasksScreenState extends State<NextTasksScreen> {
     if (!controller.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
+    var rows = _buildTiles();
     if (controller.openTasks.isEmpty) {
-      return const Center(child: Text('Rien à faire.'));
+      rows = [const Text('Rien à faire.')];
     }
-    return RefreshIndicator(
+    return ForestPanelPage(
+      title: 'À faire',
       onRefresh: controller.load,
-      child: ListView(
-        padding: readableListPadding(MediaQuery.sizeOf(context).width),
-        children: _buildTiles(),
-      ),
+      children: rows,
     );
   }
 
   List<Widget> _buildTiles() {
     final today = DueDate.fromDateTime(DateTime.now());
     final tiles = <Widget>[];
-    for (final openTask in widget.controller.openTasks) {
+    final openTasks = widget.controller.openTasks;
+    for (var position = 0; position < openTasks.length; position++) {
+      final openTask = openTasks[position];
+
       void markDone() {
         _markDone(openTask);
       }
@@ -90,6 +91,7 @@ class _NextTasksScreenState extends State<NextTasksScreen> {
         OpenTaskTile(
           key: ValueKey('${openTask.block.id}/${openTask.task.id}'),
           openTask: openTask,
+          position: position,
           today: today,
           onDone: markDone,
         ),

@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../layout/screen_layout.dart';
+import '../forest/forest_panel_page.dart';
+import '../forest/forest_slip.dart';
 import '../storage/app_data.dart';
 import '../sync/sync_problem_banner.dart';
 import 'idea_conversion.dart';
@@ -159,82 +160,115 @@ class _NotesScreenState extends State<NotesScreen> {
     await _refresh();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_archives ? 'Archives' : 'Notes'),
-        actions: [
-          IconButton(
-            tooltip: _archives ? 'Notes actives' : 'Archives',
-            icon: Icon(
-              _archives ? Icons.sticky_note_2_outlined : Icons.archive_outlined,
-            ),
-            onPressed: () => setState(() => _archives = !_archives),
-          ),
-        ],
-      ),
-      body: withSyncProblem(data.syncer.problem, _list()),
-      floatingActionButton: _archives
-          ? null
-          : FloatingActionButton(
-              tooltip: 'Nouvelle note',
-              onPressed: _edit,
-              child: const Icon(Icons.add),
-            ),
-    );
+  void _toggleArchives() {
+    setState(() {
+      _archives = !_archives;
+    });
   }
 
-  Widget _list() {
-    final notes = _notes;
-    if (notes == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final rows = <Widget>[];
-    for (final note in notes) {
-      if ((note.status.value == NoteStatus.archived) == _archives) {
-        rows.add(_tile(note));
-      }
-    }
-    if (rows.isEmpty) {
-      return Center(
-        child: Text(
-          _archives ? 'Aucune note archivée.' : 'Aucune note pour le moment.',
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(body: withSyncProblem(data.syncer.problem, _buildPage()));
+  }
+
+  Widget _buildPage() {
+    var title = 'Notes';
+    var archivesTooltip = 'Archives';
+    var archivesIcon = Icons.archive_outlined;
+    final actions = <Widget>[];
+    if (_archives) {
+      title = 'Archives';
+      archivesTooltip = 'Notes actives';
+      archivesIcon = Icons.sticky_note_2_outlined;
+    } else {
+      actions.add(
+        IconButton(
+          tooltip: 'Nouvelle note',
+          icon: const Icon(Icons.add),
+          onPressed: _edit,
         ),
       );
     }
-    return ListView(
-      padding: readableListPadding(MediaQuery.sizeOf(context).width),
-      children: [...rows, const SizedBox(height: 80)],
+    actions.add(
+      IconButton(
+        tooltip: archivesTooltip,
+        icon: Icon(archivesIcon),
+        onPressed: _toggleArchives,
+      ),
+    );
+    return ForestPanelPage(
+      title: title,
+      actions: actions,
+      onRefresh: _refresh,
+      children: _buildRows(),
     );
   }
 
-  Widget _tile(Note note) {
-    final project = _projects[note.projectId.value] ?? inboxLabel;
+  List<Widget> _buildRows() {
+    final notes = _notes;
+    if (notes == null) {
+      return const [Center(child: CircularProgressIndicator())];
+    }
+    final rows = <Widget>[];
+    for (final note in notes) {
+      final archived = note.status.value == NoteStatus.archived;
+      if (archived == _archives) {
+        rows.add(_tile(note, rows.length));
+      }
+    }
+    if (rows.isNotEmpty) {
+      return rows;
+    }
+    if (_archives) {
+      return const [Text('Aucune note archivée.')];
+    }
+    return const [Text('Aucune note pour le moment.')];
+  }
+
+  Widget _tile(Note note, int position) {
+    var project = inboxLabel;
+    final projectName = _projects[note.projectId.value];
+    if (projectName != null) {
+      project = projectName;
+    }
     final canConvert =
         note.kind.value == NoteKind.idea &&
         note.status.value == NoteStatus.filed;
-    return ListTile(
-      title: Text(note.text.value),
-      subtitle: Text('${kindLabels[note.kind.value]} · $project'),
-      onTap: _archives ? null : () => _edit(note),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (canConvert)
-            IconButton(
-              tooltip: 'Transformer en tâche',
-              icon: const Icon(Icons.add_task),
-              onPressed: () => _convert(note),
-            ),
-          IconButton(
-            tooltip: _archives ? 'Restaurer' : 'Archiver',
-            icon: Icon(
-              _archives ? Icons.unarchive_outlined : Icons.archive_outlined,
-            ),
-            onPressed: () => _toggleArchive(note),
-          ),
-        ],
+    var archiveTooltip = 'Archiver';
+    var archiveIcon = Icons.archive_outlined;
+    VoidCallback? edit;
+    if (_archives) {
+      archiveTooltip = 'Restaurer';
+      archiveIcon = Icons.unarchive_outlined;
+    } else {
+      edit = () => _edit(note);
+    }
+    final buttons = <Widget>[];
+    if (canConvert) {
+      buttons.add(
+        IconButton(
+          tooltip: 'Transformer en tâche',
+          icon: const Icon(Icons.add_task),
+          onPressed: () => _convert(note),
+        ),
+      );
+    }
+    buttons.add(
+      IconButton(
+        tooltip: archiveTooltip,
+        icon: Icon(archiveIcon),
+        onPressed: () => _toggleArchive(note),
+      ),
+    );
+    return ForestSlip(
+      position: position,
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(kindIcons[note.kind.value]),
+        title: Text(note.text.value),
+        subtitle: Text('${kindLabels[note.kind.value]} · $project'),
+        onTap: edit,
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: buttons),
       ),
     );
   }

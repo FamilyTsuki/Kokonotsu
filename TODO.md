@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 48 / 50 (96 %)
+Avancement : 53 / 56 (95 %)
 
 ## Mise en place
 
@@ -76,6 +76,15 @@ Avancement : 48 / 50 (96 %)
 - [x] Ajouter, ranger, modifier, archiver et restaurer des notes
 - [x] Transformer une idée en tâche et pouvoir annuler
 - [x] Exposer les notes via REST, la CLI et MCP
+
+## Apparence
+
+- [x] Fonds peints de la clairière, de jour et de nuit
+- [x] Navigation en haut sur PC, en bas sur téléphone, avec le bouton Écrire
+- [x] Projets sur des cartes, avec leurs tâches faites et leur avancement
+- [x] Projet ouvert sur une feuille, avec son galet et un onglet par bloc
+- [x] Choisir le thème clair ou sombre depuis l'app
+- [ ] Widget Android aux couleurs de la clairière
 
 ## Conflits hors ligne
 

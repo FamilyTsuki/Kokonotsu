@@ -104,9 +104,19 @@ Après une modification des tables locales (`lib/storage/local_database.dart`), 
 dart run build_runner build
 ```
 
+## Apparence
+
+L'app est posée sur une forêt peinte : une clairière au soleil en thème clair, une grotte au clair de lune en thème sombre. Elle suit le thème du système jusqu'à ce qu'on touche le bouton lune ou soleil de l'en-tête. Le choix est gardé dans le trousseau, à côté de la session.
+
+La barre de navigation (Projets, À faire, Notes, Écrire) est en haut sur un PC et en bas sur un téléphone. Écrire ouvre une nouvelle note depuis n'importe quel écran.
+
+Un projet ouvert montre un galet moussu qui grandit avec l'avancement, puis un onglet par bloc. Un projet fini fleurit en bonsaï.
+
+Les peintures et la planche de galets sont dans `apps/kokonotsu/assets/forest`, les polices Fraunces et Nunito et leurs licences dans `apps/kokonotsu/assets/fonts`.
+
 ## Notes et journal
 
-L’icône Notes de l’écran Projets ouvre les notes actives. Avec +, saisir le texte et choisir éventuellement un type et un projet. Sans projet, la note reste dans la boîte de réception. Toucher une note pour la modifier ou la ranger. Le bouton Archives donne accès aux notes archivées et permet de les restaurer.
+Le bouton Notes de la barre de navigation ouvre les notes actives. Avec +, saisir le texte et choisir éventuellement un type et un projet. Sans projet, la note reste dans la boîte de réception. Toucher une note pour la modifier ou la ranger. Le bouton Archives donne accès aux notes archivées et permet de les restaurer.
 
 Sur une idée rangée, « Transformer en tâche » ajoute le texte au premier bloc tâches du projet et archive l’idée. « Annuler » retire la tâche et restaure l’idée. Si le projet est supprimé, les notes actives reviennent dans la boîte de réception et les archives restent archivées.
 

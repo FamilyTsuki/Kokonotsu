@@ -2,6 +2,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../forest/forest_slip.dart';
 import '../dates/date_buttons.dart';
 import '../dates/date_label.dart';
 
@@ -16,9 +17,13 @@ class TaskRow extends StatelessWidget {
     required this.onDueChanged,
     required this.onRename,
     required this.onRemove,
+    this.position = 0,
   });
 
   final Task task;
+
+  /// Place de la tâche dans sa liste, pour alterner la forme des lignes.
+  final int position;
   final DueDate today;
   final VoidCallback onToggle;
   final void Function(DueDate? due) onDueChanged;
@@ -31,25 +36,28 @@ class TaskRow extends StatelessWidget {
       onToggle();
     }
 
-    return CheckboxListTile(
-      value: task.done,
-      title: Text(task.title),
-      subtitle: _buildDueLabel(context),
-      onChanged: toggle,
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: EdgeInsets.zero,
-      secondary: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DateButtons(
-            date: task.due,
-            today: today,
-            pickTooltip: 'Choisir une échéance',
-            removeTooltip: 'Enlever l\'échéance',
-            onDateChanged: onDueChanged,
-          ),
-          _buildTaskMenu(),
-        ],
+    return ForestSlip(
+      position: position,
+      child: CheckboxListTile(
+        value: task.done,
+        title: Text(task.title),
+        subtitle: _buildDueLabel(context),
+        onChanged: toggle,
+        controlAffinity: ListTileControlAffinity.leading,
+        contentPadding: EdgeInsets.zero,
+        secondary: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DateButtons(
+              date: task.due,
+              today: today,
+              pickTooltip: 'Choisir une échéance',
+              removeTooltip: 'Enlever l\'échéance',
+              onDateChanged: onDueChanged,
+            ),
+            _buildTaskMenu(),
+          ],
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/app.dart';
 import 'package:kokonotsu/auth/session.dart';
+import 'package:kokonotsu/projects/project_tile.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
@@ -61,7 +62,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Kokonotsu'), findsOneWidget);
+    expect(find.widgetWithText(ProjectTile, 'Kokonotsu'), findsOneWidget);
     expect(find.text('50 %'), findsOneWidget);
   });
 
@@ -80,7 +81,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Kokonotsu'));
+    await tester.tap(find.widgetWithText(ProjectTile, 'Kokonotsu'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();

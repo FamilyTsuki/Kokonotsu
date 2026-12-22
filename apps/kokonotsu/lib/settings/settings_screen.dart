@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../api/api_error_message.dart';
 import '../app_version.dart';
 import '../blocks/dates/date_label.dart';
+import '../forest/forest_panel_page.dart';
 import '../storage/app_data.dart';
 import '../sync/syncer.dart';
 import '../updates/update_tile.dart';
@@ -69,8 +70,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Réglages')),
-      body: ListenableBuilder(listenable: _syncer, builder: _buildSettings),
+      appBar: AppBar(),
+      body: Padding(
+        padding: _pagePadding,
+        child: ListenableBuilder(listenable: _syncer, builder: _buildSettings),
+      ),
     );
   }
 
@@ -107,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (updates != null) {
       tiles.add(UpdateTile(controller: updates));
     }
-    return ListView(children: tiles);
+    return ForestPanelPage(title: 'Réglages', children: tiles);
   }
 
   Widget? _buildSyncIndicator() {
@@ -135,7 +139,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
 const _indicatorSize = 20.0;
 const _indicatorStroke = 2.0;
-const _sectionPadding = EdgeInsets.fromLTRB(16, 24, 16, 8);
+const _sectionPadding = EdgeInsets.fromLTRB(0, 16, 0, 4);
+const _pagePadding = EdgeInsets.symmetric(horizontal: 16);
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.title);

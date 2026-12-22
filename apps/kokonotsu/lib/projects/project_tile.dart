@@ -1,17 +1,26 @@
-import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../forest/forest_progress.dart';
+import '../forest/forest_sheet.dart';
+import '../layout/screen_layout.dart';
+import '../theme/forest_palette.dart';
 import 'project_overview.dart';
 
-const _progressBarSpacing = 8.0;
+const _cardPadding = EdgeInsets.fromLTRB(25, 15, 12, 15);
+const _compactCardPadding = EdgeInsets.fromLTRB(19, 12, 6, 12);
+const _nameGap = 6.0;
+const _tallyGap = 12.0;
+const _tallyWidth = 112.0;
+const _quickAddSize = 46.0;
 
-/// Ligne d'un projet dans la liste : son nom, son avancement, un menu pour
-/// ajouter une tâche ou une note sans ouvrir le projet, et un menu pour le
-/// renommer ou le supprimer.
+/// Carte d'un projet dans la liste : son nom, ses tâches faites, son
+/// avancement, un bouton pour ajouter une tâche ou une note sans ouvrir le
+/// projet, et un menu pour le renommer ou le supprimer.
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
     required this.overview,
+    required this.position,
     required this.onTap,
     required this.onAddTask,
     required this.onWriteNote,
@@ -21,6 +30,9 @@ class ProjectTile extends StatelessWidget {
   });
 
   final ProjectOverview overview;
+
+  /// Place du projet dans la liste, pour varier la forme des cartes.
+  final int position;
   final VoidCallback onTap;
   final VoidCallback onAddTask;
   final VoidCallback onWriteNote;
@@ -32,26 +44,59 @@ class ProjectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(overview.project.name),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: _progressBarSpacing),
-        child: LinearProgressIndicator(value: _progressBarValue()),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+    var padding = _cardPadding;
+    if (!isWideLayout(context)) {
+      padding = _compactCardPadding;
+    }
+    return ForestSheet(
+      shape: SheetShape.cardAt(position),
+      padding: padding,
+      color: _cardColor(context),
+      onTap: onTap,
+      child: Row(
         children: [
-          Text(formatProgress(overview.progress)),
-          _buildQuickAddMenu(),
+          Expanded(child: _buildSummary(context)),
+          _buildQuickAddMenu(context),
           _buildProjectMenu(),
         ],
       ),
-      selected: selected,
-      onTap: onTap,
     );
   }
 
-  Widget _buildQuickAddMenu() {
+  Color? _cardColor(BuildContext context) {
+    if (!selected) {
+      return null;
+    }
+    return ForestPalette.of(context).surface;
+  }
+
+  Widget _buildSummary(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    var nameStyle = textTheme.headlineSmall;
+    if (!isWideLayout(context)) {
+      nameStyle = textTheme.titleLarge;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _nameGap,
+      children: [
+        Text(overview.project.name, style: nameStyle),
+        Row(
+          spacing: _tallyGap,
+          children: [
+            SizedBox(
+              width: _tallyWidth,
+              child: Text(overview.tasks.label, style: textTheme.labelMedium),
+            ),
+            Expanded(child: ForestProgress(progress: overview.progress)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickAddMenu(BuildContext context) {
+    final palette = ForestPalette.of(context);
     void handleChoice(_QuickAddChoice choice) {
       switch (choice) {
         case _QuickAddChoice.task:
@@ -82,9 +127,18 @@ class ProjectTile extends StatelessWidget {
 
     return PopupMenuButton<_QuickAddChoice>(
       tooltip: 'Ajout rapide',
-      icon: const Icon(Icons.add_circle_outline),
       onSelected: handleChoice,
       itemBuilder: buildMenu,
+      child: Container(
+        width: _quickAddSize,
+        height: _quickAddSize,
+        decoration: BoxDecoration(
+          color: palette.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: palette.line),
+        ),
+        child: Icon(Icons.add, color: palette.accent),
+      ),
     );
   }
 
@@ -122,14 +176,6 @@ class ProjectTile extends StatelessWidget {
       onSelected: handleChoice,
       itemBuilder: buildMenu,
     );
-  }
-
-  double _progressBarValue() {
-    final progress = overview.progress;
-    if (progress == null) {
-      return 0;
-    }
-    return progress;
   }
 }
 

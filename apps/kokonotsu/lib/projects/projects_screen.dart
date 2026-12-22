@@ -2,11 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../blocks/journal/journal_entry_dialog.dart';
 import '../dialogs/text_dialog.dart';
+import '../forest/forest_heading.dart';
 import '../layout/screen_layout.dart';
-import '../next_tasks/next_tasks_controller.dart';
-import '../next_tasks/next_tasks_screen.dart';
-import '../notes/notes_screen.dart';
-import '../settings/settings_screen.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
@@ -29,7 +26,12 @@ class ProjectsScreen extends StatefulWidget {
   }
 }
 
-const _listPaneWidth = 360.0;
+const _listWidth = 590.0;
+const _listWidthBesideProject = 440.0;
+const _paneGap = 48.0;
+const _headingGap = 22.0;
+const _cardGap = 16.0;
+const _listBottomSpace = 24.0;
 
 class _ProjectsScreenState extends State<ProjectsScreen> {
   /// Projet ouvert à côté de la liste, sur un grand écran.
@@ -39,7 +41,6 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
   void initState() {
     super.initState();
     widget.controller.load();
-    widget.controller.data.updates?.check();
   }
 
   @override
@@ -187,110 +188,61 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     await widget.controller.load();
   }
 
-  Future<void> _openNotes() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (context) => NotesScreen(data: widget.controller.data),
-      ),
-    );
-  }
-
-  Future<void> _openNextTasks() async {
-    final nextTasksController = NextTasksController(
-      data: widget.controller.data,
-    );
-
-    Widget buildNextTasksScreen(BuildContext context) {
-      return NextTasksScreen(controller: nextTasksController);
-    }
-
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: buildNextTasksScreen));
-    nextTasksController.dispose();
-    await widget.controller.load();
-  }
-
-  Future<void> _openSettings() async {
-    Widget buildSettingsScreen(BuildContext context) {
-      return SettingsScreen(data: widget.controller.data);
-    }
-
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: buildSettingsScreen));
-  }
-
   @override
   Widget build(BuildContext context) {
+    return Scaffold(body: _buildLayout());
+  }
+
+  Widget _buildLayout() {
     if (!isWideLayout(context)) {
-      return _buildListScaffold();
+      return _buildList(compact: true);
+    }
+    final selectedProject = _selectedProject;
+    if (selectedProject == null) {
+      return Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(width: _listWidth, child: _buildList(compact: false)),
+      );
     }
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: _paneGap,
       children: [
-        SizedBox(width: _listPaneWidth, child: _buildListScaffold()),
-        const VerticalDivider(width: 1),
-        Expanded(child: _buildSelectedProject()),
+        SizedBox(
+          width: _listWidthBesideProject,
+          child: _buildList(compact: false),
+        ),
+        Expanded(child: _buildProjectScreen(selectedProject)),
       ],
     );
   }
 
-  /// Icône des réglages, marquée d'un point quand une mise à jour attend.
-  Widget _buildSettingsIcon() {
-    final updates = widget.controller.data.updates;
-    if (updates == null) {
-      return const Icon(Icons.settings_outlined);
-    }
-
-    Widget buildIcon(BuildContext context, Widget? child) {
-      return Badge(
-        isLabelVisible: updates.hasUpdate,
-        child: const Icon(Icons.settings_outlined),
-      );
-    }
-
-    return ListenableBuilder(listenable: updates, builder: buildIcon);
-  }
-
-  Widget _buildSelectedProject() {
-    final selectedProject = _selectedProject;
-    if (selectedProject == null) {
-      return const Scaffold(
-        body: Center(child: Text('Choisis un projet dans la liste.')),
-      );
-    }
-    return _buildProjectScreen(selectedProject);
-  }
-
-  Widget _buildListScaffold() {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Projets'),
-        actions: [
-          IconButton(
-            tooltip: 'Notes',
-            icon: const Icon(Icons.sticky_note_2_outlined),
-            onPressed: _openNotes,
+  Widget _buildList({required bool compact}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ForestHeading(
+          title: 'Mes projets',
+          compact: compact,
+          actions: [
+            Tooltip(
+              message: 'Nouveau projet',
+              child: FilledButton.icon(
+                onPressed: _createProject,
+                icon: const Icon(Icons.add),
+                label: const Text('Projet'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: _headingGap),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: _buildBody,
           ),
-          IconButton(
-            tooltip: 'À faire',
-            icon: const Icon(Icons.checklist),
-            onPressed: _openNextTasks,
-          ),
-          IconButton(
-            tooltip: 'Réglages',
-            icon: _buildSettingsIcon(),
-            onPressed: _openSettings,
-          ),
-        ],
-      ),
-      body: ListenableBuilder(
-        listenable: widget.controller,
-        builder: _buildBody,
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Nouveau projet',
-        onPressed: _createProject,
-        child: const Icon(Icons.add),
-      ),
+        ),
+      ],
     );
   }
 
@@ -309,13 +261,19 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
     }
     return RefreshIndicator(
       onRefresh: controller.load,
-      child: ListView(children: _buildTiles()),
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: _listBottomSpace),
+        children: _buildTiles(),
+      ),
     );
   }
 
   List<Widget> _buildTiles() {
     final tiles = <Widget>[];
-    for (final overview in widget.controller.projects) {
+    final projects = widget.controller.projects;
+    for (var position = 0; position < projects.length; position++) {
+      final overview = projects[position];
+
       void open() {
         _openProject(overview);
       }
@@ -336,9 +294,13 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         _deleteProject(overview);
       }
 
+      if (position > 0) {
+        tiles.add(const SizedBox(height: _cardGap));
+      }
       tiles.add(
         ProjectTile(
           overview: overview,
+          position: position,
           onTap: open,
           onAddTask: addTask,
           onWriteNote: writeNote,

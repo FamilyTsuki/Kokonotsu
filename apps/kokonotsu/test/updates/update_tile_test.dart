@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kokonotsu/home/home_shell.dart';
 import 'package:kokonotsu/projects/projects_controller.dart';
-import 'package:kokonotsu/projects/projects_screen.dart';
 import 'package:kokonotsu/settings/settings_screen.dart';
+import 'package:kokonotsu/theme/theme_choice.dart';
 import 'package:kokonotsu/updates/update_controller.dart';
 import 'package:kokonotsu/widget/widget_publisher.dart';
 import 'package:kokonotsu_client/testing.dart';
@@ -89,7 +90,12 @@ void main() {
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(home: ProjectsScreen(controller: controller)),
+      MaterialApp(
+        home: HomeShell(
+          projectsController: controller,
+          themeChoice: ThemeChoice(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 
