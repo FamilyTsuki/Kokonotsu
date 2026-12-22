@@ -1,6 +1,6 @@
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 
-import 'date_json.dart';
+import '../../progress/date_json.dart';
 
 Map<String, Object?> milestoneJson(Milestone milestone) {
   return {

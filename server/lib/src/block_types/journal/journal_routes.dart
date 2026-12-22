@@ -4,11 +4,11 @@ import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
-import '../json_http.dart';
+import '../../json_http.dart';
+import '../../progress/project_blocks.dart';
+import '../../progress/request_errors.dart';
+import '../../progress/request_fields.dart';
 import 'journal_entry_json.dart';
-import 'project_blocks.dart';
-import 'request_errors.dart';
-import 'request_fields.dart';
 
 const _titleField = 'title';
 const _textField = 'text';
