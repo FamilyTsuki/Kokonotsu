@@ -1,9 +1,9 @@
 import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'json_views.dart';
-import 'kokonotsu_tool.dart';
-import 'project_tools.dart';
+import '../../tools/kokonotsu_tool.dart';
+import '../../tools/project_tools.dart';
+import 'journal_entry_json.dart';
 
 const entryTitleArgument = 'title';
 const entryTextArgument = 'text';

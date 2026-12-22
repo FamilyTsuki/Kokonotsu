@@ -1,6 +1,11 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:kokonotsu_client/testing.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
+import 'package:kokonotsu_journal_block/kokonotsu_journal_block.dart';
+import 'package:kokonotsu_links_block/kokonotsu_links_block.dart';
+import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
+import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 /// Actions branchées sur le faux serveur.
 ProjectActions buildActions(FakeServer server) {
@@ -8,7 +13,16 @@ ProjectActions buildActions(FakeServer server) {
     baseUrl: Uri.parse('http://localhost:8080'),
     httpClient: server.client,
   );
-  return ProjectActions(apiClient: apiClient, registry: buildBlockRegistry());
+  return ProjectActions(apiClient: apiClient, registry: _buildRegistry());
+}
+
+BlockRegistry _buildRegistry() {
+  final registry = BlockRegistry();
+  registry.register(const TasksBlockType());
+  registry.register(const MilestonesBlockType());
+  registry.register(const JournalBlockType());
+  registry.register(const LinksBlockType());
+  return registry;
 }
 
 /// Tâches du premier bloc d'un projet du faux serveur.

@@ -29,7 +29,7 @@ Future<void> main() async {
     stdioChannel(input: stdin, output: stdout),
     actions: ProjectActions(
       apiClient: apiClient,
-      registry: buildBlockRegistry(),
+      registry: buildMcpBlockRegistry(mcpBlocks),
     ),
   );
   await server.done;

@@ -1,8 +1,8 @@
 import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'json_views.dart';
 import 'kokonotsu_tool.dart';
+import 'open_task_json.dart';
 
 const limitArgument = 'limit';
 
