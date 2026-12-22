@@ -52,11 +52,11 @@ class DriftNotes {
         );
   }
 
-  Future<void> returnToInbox(String projectId, DateTime deletedAt) async {
+  Future<void> detachFromProject(String projectId, DateTime deletedAt) async {
     final query = database.select(database.localNotes);
     query.where((table) => table.projectId.equals(projectId));
     for (final row in await query.get()) {
-      await save(_read(row).returnToInbox(deletedAt), pending: row.pending);
+      await save(_read(row).detachFromProject(deletedAt), pending: row.pending);
     }
   }
 

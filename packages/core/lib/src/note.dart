@@ -98,7 +98,21 @@ class Note {
     );
   }
 
-  Note returnToInbox(DateTime deletedAt) {
+  Note file(String? project, DateTime date) {
+    var target = NoteStatus.inbox;
+    if (project != null) {
+      target = NoteStatus.filed;
+    }
+    return copyWith(
+      projectId: NoteField(project, date),
+      status: NoteField(target, date),
+    );
+  }
+
+  Note archive(DateTime date) =>
+      copyWith(status: NoteField(NoteStatus.archived, date));
+
+  Note detachFromProject(DateTime deletedAt) {
     DateTime latest(DateTime date) {
       if (date.isAfter(deletedAt)) {
         return date;
@@ -106,9 +120,13 @@ class Note {
       return deletedAt;
     }
 
+    var detachedStatus = status;
+    if (status.value != NoteStatus.archived) {
+      detachedStatus = NoteField(NoteStatus.inbox, status.updatedAt);
+    }
     return copyWith(
       projectId: NoteField(null, latest(projectId.updatedAt)),
-      status: NoteField(NoteStatus.inbox, latest(status.updatedAt)),
+      status: detachedStatus,
     );
   }
 

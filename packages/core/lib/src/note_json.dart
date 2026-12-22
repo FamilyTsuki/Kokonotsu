@@ -14,9 +14,11 @@ final _uuid = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
 );
 
+bool isNoteId(String value) => _uuid.hasMatch(value);
+
 Note _readNote(Map<String, Object?> json) {
   final id = json[_id] as String;
-  if (!_uuid.hasMatch(id)) {
+  if (!isNoteId(id)) {
     throw const FormatException('Invalid note UUID.');
   }
   DateTime date(String key) => readDate(json['${key}_updated_at']).toUtc();

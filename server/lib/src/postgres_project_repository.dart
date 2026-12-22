@@ -96,7 +96,7 @@ class PostgresProjectRepository implements ProjectRepository {
     final deletedAt = project.deletedAt;
     if (deletedAt != null) {
       await PostgresNoteRepository(session)
-          .returnToInbox(project.id, deletedAt);
+          .detachFromProject(project.id, deletedAt);
     }
   }
 

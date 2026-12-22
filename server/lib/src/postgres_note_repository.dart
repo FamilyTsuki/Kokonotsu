@@ -59,13 +59,13 @@ class PostgresNoteRepository implements NoteRepository {
     return Changes(notes, number);
   }
 
-  Future<void> returnToInbox(String projectId, DateTime deletedAt) async {
+  Future<void> detachFromProject(String projectId, DateTime deletedAt) async {
     final rows = await _session.execute(
       Sql.named(_byProject),
       parameters: {'id': projectId},
     );
     for (final row in rows) {
-      await saveNote(_read(row).returnToInbox(deletedAt));
+      await saveNote(_read(row).detachFromProject(deletedAt));
     }
   }
 

@@ -39,7 +39,7 @@ class DriftLocalStore implements LocalStore {
       if (id != null) {
         final deletedAt = (await findProject(id))?.deletedAt;
         if (deletedAt != null) {
-          note = note.returnToInbox(deletedAt);
+          note = note.detachFromProject(deletedAt);
         }
       }
       await _notes.save(note, pending: pending);
@@ -125,7 +125,7 @@ class DriftLocalStore implements LocalStore {
           );
       final deletedAt = project.deletedAt;
       if (deletedAt != null) {
-        await _notes.returnToInbox(project.id, deletedAt);
+        await _notes.detachFromProject(project.id, deletedAt);
       }
     });
   }

@@ -69,7 +69,7 @@ class IncomingChanges {
       final project = await projectRepository.findProject(projectId);
       final deletedAt = project?.deletedAt;
       if (deletedAt != null) {
-        note = note.returnToInbox(deletedAt);
+        note = note.detachFromProject(deletedAt);
       }
     }
     await noteRepository.saveNote(note);
