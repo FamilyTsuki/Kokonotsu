@@ -3,17 +3,17 @@ import 'package:http/http.dart' as http;
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_client/kokonotsu_client.dart';
 
+import 'blocks/journal/journal_command.dart';
+import 'blocks/links/link_command.dart';
+import 'blocks/milestones/milestone_command.dart';
+import 'blocks/tasks/task_command.dart';
 import 'commands/create_command.dart';
 import 'commands/delete_command.dart';
-import 'commands/journal_command.dart';
-import 'commands/link_command.dart';
-import 'commands/milestone_command.dart';
 import 'commands/next_command.dart';
 import 'commands/notify_command.dart';
 import 'commands/projects_command.dart';
 import 'commands/rename_command.dart';
 import 'commands/show_command.dart';
-import 'commands/task_command.dart';
 import 'koko_context.dart';
 
 const successExitCode = 0;

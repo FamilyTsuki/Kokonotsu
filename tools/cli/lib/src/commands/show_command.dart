@@ -3,9 +3,9 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_milestones_block/kokonotsu_milestones_block.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
-import 'journal_output.dart';
+import '../blocks/journal/journal_output.dart';
+import '../blocks/links/links_output.dart';
 import 'koko_command.dart';
-import 'links_output.dart';
 
 const _doneMark = '[x]';
 const _todoMark = '[ ]';

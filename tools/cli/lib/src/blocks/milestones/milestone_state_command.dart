@@ -1,6 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko milestone reach|reopen <projet> <id>` : valide une étape ou la rouvre.
 class MilestoneStateCommand extends KokoCommand {

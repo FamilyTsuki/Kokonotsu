@@ -1,7 +1,7 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 const _targetOption = 'target';
 

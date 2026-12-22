@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import '../koko_context.dart';
+import '../../koko_context.dart';
 import 'milestone_add_command.dart';
 import 'milestone_state_command.dart';
 import 'milestone_target_command.dart';

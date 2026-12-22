@@ -1,4 +1,4 @@
-import 'koko_command.dart';
+import '../../commands/koko_command.dart';
 
 /// `koko task done|undo <projet> <id>` : marque une tâche faite ou à faire.
 class TaskStateCommand extends KokoCommand {

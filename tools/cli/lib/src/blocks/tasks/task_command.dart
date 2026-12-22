@@ -1,6 +1,6 @@
 import 'package:args/command_runner.dart';
 
-import '../koko_context.dart';
+import '../../koko_context.dart';
 import 'task_add_command.dart';
 import 'task_due_command.dart';
 import 'task_remove_command.dart';
