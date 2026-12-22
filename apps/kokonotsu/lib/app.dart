@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth/login_screen.dart';
 import 'auth/session.dart';
+import 'home/home_shell.dart';
 import 'projects/projects_controller.dart';
-import 'projects/projects_screen.dart';
 import 'storage/app_data.dart';
 import 'sync/sync_timer.dart';
 import 'theme/forest_background.dart';
@@ -103,7 +103,10 @@ class _KokonotsuAppState extends State<KokonotsuApp> {
       case SessionStatus.signedOut:
         return LoginScreen(session: widget.session);
       case SessionStatus.signedIn:
-        return ProjectsScreen(controller: _projectsController);
+        return HomeShell(
+          projectsController: _projectsController,
+          themeChoice: _themeChoice,
+        );
     }
   }
 }

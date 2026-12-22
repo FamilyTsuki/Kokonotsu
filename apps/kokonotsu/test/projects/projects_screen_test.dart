@@ -51,12 +51,12 @@ void main() {
     server.addProject('Jardin');
     await openProjectsScreen(tester, server, desktopSize);
 
-    expect(find.text('Choisis un projet dans la liste.'), findsOneWidget);
+    expect(find.byType(ProjectScreen), findsNothing);
 
     await tester.tap(find.text('Jardin'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Projets'), findsOneWidget);
+    expect(find.text('Mes projets'), findsOneWidget);
     expect(find.byType(ProjectScreen), findsOneWidget);
     expect(find.text('Jardin'), findsNWidgets(2));
     expect(find.byType(BackButton), findsNothing);
