@@ -12,8 +12,13 @@ class KokoRun {
   final String errors;
 }
 
-/// Lance `koko` avec [arguments] contre le faux serveur.
-Future<KokoRun> runAgainst(FakeServer server, List<String> arguments) async {
+/// Lance `koko` avec [arguments] contre le faux serveur, avec les [blocks]
+/// donnés.
+Future<KokoRun> runAgainst(
+  FakeServer server,
+  List<String> arguments, {
+  List<CliBlock> blocks = cliBlocks,
+}) async {
   final output = StringBuffer();
   final errors = StringBuffer();
 
@@ -23,7 +28,10 @@ Future<KokoRun> runAgainst(FakeServer server, List<String> arguments) async {
       httpClient: server.client,
     );
     apiClient.token = 'koko_test';
-    return ProjectActions(apiClient: apiClient, registry: buildBlockRegistry());
+    return ProjectActions(
+      apiClient: apiClient,
+      registry: buildCliBlockRegistry(blocks),
+    );
   }
 
   final exitCode = await runKoko(
@@ -31,6 +39,7 @@ Future<KokoRun> runAgainst(FakeServer server, List<String> arguments) async {
     connect: connect,
     output: output,
     errors: errors,
+    blocks: blocks,
   );
   return KokoRun(exitCode, output.toString(), errors.toString());
 }
