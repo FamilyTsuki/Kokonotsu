@@ -23,7 +23,17 @@ class LocalBlocks extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Dernier numéro de changement reçu du serveur, sur une seule ligne.
+class LocalNotes extends Table {
+  TextColumn get id => text()();
+  TextColumn get projectId => text().nullable()();
+  TextColumn get content => text()();
+  BoolColumn get pending => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Dernier numéro reçu pour les projets et blocs, puis pour les notes.
 class SyncCursors extends Table {
   IntColumn get id => integer()();
   IntColumn get changeNumber => integer()();
@@ -42,19 +52,25 @@ class SeenNotifications extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-const _firstSchemaVersion = 1;
+const _notesSchemaVersion = 3;
 const _seenNotificationsSchemaVersion = 2;
 
 /// Base SQLite de l'appareil.
 @DriftDatabase(
-  tables: [LocalProjects, LocalBlocks, SyncCursors, SeenNotifications],
+  tables: [
+    LocalProjects,
+    LocalBlocks,
+    SyncCursors,
+    SeenNotifications,
+    LocalNotes,
+  ],
 )
 class LocalDatabase extends _$LocalDatabase {
   LocalDatabase(super.executor);
 
   @override
   int get schemaVersion {
-    return _seenNotificationsSchemaVersion;
+    return _notesSchemaVersion;
   }
 
   @override
@@ -63,8 +79,11 @@ class LocalDatabase extends _$LocalDatabase {
   }
 
   Future<void> _upgrade(Migrator migrator, int from, int to) async {
-    if (from == _firstSchemaVersion) {
+    if (from < _seenNotificationsSchemaVersion) {
       await migrator.createTable(seenNotifications);
+    }
+    if (from < _notesSchemaVersion) {
+      await migrator.createTable(localNotes);
     }
   }
 }
