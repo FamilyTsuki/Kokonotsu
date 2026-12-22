@@ -17,3 +17,12 @@ Block requireTasksBlock(List<Block> blocks, Project project) {
   }
   return block;
 }
+
+/// Tâches du premier bloc tâches parmi [blocks], ou une liste vide.
+List<Task> readTasks(List<Block> blocks) {
+  final block = findTasksBlock(blocks);
+  if (block == null) {
+    return [];
+  }
+  return TaskList.fromData(block.data).tasks;
+}
