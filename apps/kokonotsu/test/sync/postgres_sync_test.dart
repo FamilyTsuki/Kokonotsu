@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kokonotsu/notes/idea_conversion.dart';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
@@ -58,6 +59,51 @@ void main() {
           expect((await device.store.listPendingChanges()).isEmpty, isTrue);
         }
         _verify((await phone.api.sync(_fullSync)).notes, project.id, expected);
+      },
+    );
+
+    test(
+      'une archive reste archivée après suppression, même hors ligne',
+      () async {
+        final original = await phone.changes.createNote(
+          'Classée',
+          projectId: project.id,
+        );
+        final archived = original.copyWith(
+          status: NoteField(NoteStatus.archived, DateTime.now()),
+        );
+        await phone.store.saveNote(archived, pending: true);
+        await phone.sync();
+        await desktop.sync();
+        final offline = await desktop.changes.createNote(
+          'Locale',
+          projectId: project.id,
+        );
+        await desktop.store.saveNote(
+          offline.copyWith(
+            status: NoteField(NoteStatus.archived, DateTime.now()),
+          ),
+          pending: true,
+        );
+        await phone.changes.deleteProject(project);
+        expect(
+          (await phone.store.listNotes()).single.status.value,
+          NoteStatus.archived,
+        );
+        await phone.sync();
+        await desktop.sync();
+        await phone.sync();
+        for (final notes in [
+          await desktop.store.listNotes(),
+          await phone.store.listNotes(),
+          (await phone.api.sync(_fullSync)).notes,
+        ]) {
+          expect(notes, hasLength(2));
+          for (final note in notes) {
+            expect(note.projectId.value, isNull);
+            expect(note.status.value, NoteStatus.archived);
+          }
+        }
       },
     );
 
@@ -127,6 +173,37 @@ void main() {
         expect(
           (await phone.api.sync(_fullSync)).notes.single.isDeleted,
           isTrue,
+        );
+      },
+    );
+
+    test(
+      'la conversion puis son annulation se propagent aux deux appareils',
+      () async {
+        final idea = await phone.changes.createNote(
+          'Acheter du pain',
+          kind: NoteKind.idea,
+          projectId: project.id,
+        );
+        final result = (await phone.changes.convertIdea(idea.id))!;
+        await phone.sync();
+        await desktop.sync();
+        final block = (await desktop.store.listBlocks(project.id)).single;
+        expect(
+          TaskList.fromData(block.data).tasks.single.title,
+          idea.text.value,
+        );
+        expect(
+          (await desktop.store.listNotes()).single.status.value,
+          NoteStatus.archived,
+        );
+        expect(await phone.changes.undoConversion(result), isTrue);
+        await phone.sync();
+        await desktop.sync();
+        expect(await desktop.store.listBlocks(project.id), isEmpty);
+        expect(
+          (await desktop.store.listNotes()).single.status.value,
+          NoteStatus.filed,
         );
       },
     );
