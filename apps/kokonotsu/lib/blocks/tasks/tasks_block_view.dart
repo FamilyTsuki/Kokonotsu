@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'task_dialogs.dart';
 import 'task_row.dart';
 
+const _fieldGap = 12.0;
+
 /// Contenu d'un bloc tâches : cases à cocher, ajout, renommage et
 /// suppression de tâche.
 class TasksBlockView extends StatefulWidget {
@@ -81,6 +83,7 @@ class _TasksBlockViewState extends State<TasksBlockView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ..._buildTaskRows(_taskList),
+        const SizedBox(height: _fieldGap),
         TextField(
           controller: _newTaskController,
           decoration: const InputDecoration(hintText: 'Nouvelle tâche'),
@@ -93,7 +96,10 @@ class _TasksBlockViewState extends State<TasksBlockView> {
   List<Widget> _buildTaskRows(TaskList taskList) {
     final today = DueDate.fromDateTime(DateTime.now());
     final rows = <Widget>[];
-    for (final task in taskList.tasks) {
+    final tasks = taskList.tasks;
+    for (var position = 0; position < tasks.length; position++) {
+      final task = tasks[position];
+
       void toggle() {
         _toggleTask(task.id);
       }
@@ -113,6 +119,7 @@ class _TasksBlockViewState extends State<TasksBlockView> {
       rows.add(
         TaskRow(
           task: task,
+          position: position,
           today: today,
           onToggle: toggle,
           onDueChanged: changeDue,
