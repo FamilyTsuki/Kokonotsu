@@ -3,6 +3,7 @@ import 'package:kokonotsu_client/kokonotsu_client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../api/api_error_message.dart';
+import '../forest/forest_sheet.dart';
 import 'session.dart';
 
 const _formMaxWidth = 360.0;
@@ -85,10 +86,12 @@ class _LoginScreenState extends State<LoginScreen> {
           constraints: const BoxConstraints(maxWidth: _formMaxWidth),
           child: Padding(
             padding: const EdgeInsets.all(_spacing),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _buildFormChildren(context),
+            child: ForestSheet(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _buildFormChildren(context),
+              ),
             ),
           ),
         ),
