@@ -31,8 +31,8 @@ Future<bool> confirmProjectDeletion(
     return AlertDialog(
       title: Text('Supprimer « $projectName » ?'),
       content: const Text(
-        'Ses tâches, étapes, notes et liens seront supprimés avec lui, '
-        'sur tous les appareils.',
+        'Ses tâches, étapes, liens et son journal seront supprimés. '
+        'Les notes reviendront dans la boîte de réception. Les archives resteront archivées.',
       ),
       actions: [
         TextButton(onPressed: cancel, child: const Text('Annuler')),
