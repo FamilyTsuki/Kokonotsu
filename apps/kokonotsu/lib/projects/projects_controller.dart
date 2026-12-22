@@ -9,6 +9,7 @@ import '../widget/widget_publisher.dart';
 import '../widget/widget_summary.dart';
 import 'loaded_project.dart';
 import 'project_overview.dart';
+import 'task_tally.dart';
 
 /// Liste des projets affichée sur l'écran principal, lue dans la copie locale.
 class ProjectsController extends ChangeNotifier {
@@ -110,7 +111,11 @@ class ProjectsController extends ChangeNotifier {
     for (final loaded in loadedProjects) {
       final progress = computeProjectProgress(loaded.blocks, data.registry);
       overviews.add(
-        ProjectOverview(project: loaded.project, progress: progress),
+        ProjectOverview(
+          project: loaded.project,
+          progress: progress,
+          tasks: TaskTally.fromBlocks(loaded.blocks),
+        ),
       );
     }
     return overviews;
