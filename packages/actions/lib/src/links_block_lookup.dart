@@ -7,3 +7,12 @@ import 'block_lookup.dart';
 Block? findLinksBlock(List<Block> blocks) {
   return findBlockOfType(blocks, const LinksBlockType().id);
 }
+
+/// Liens du premier bloc liens parmi [blocks], ou une liste vide.
+List<Link> readLinks(List<Block> blocks) {
+  final block = findLinksBlock(blocks);
+  if (block == null) {
+    return [];
+  }
+  return LinkList.fromData(block.data).links;
+}
