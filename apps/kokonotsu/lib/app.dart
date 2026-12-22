@@ -6,7 +6,7 @@ import 'projects/projects_controller.dart';
 import 'projects/projects_screen.dart';
 import 'storage/app_data.dart';
 import 'sync/sync_timer.dart';
-import 'theme.dart';
+import 'theme/forest_theme.dart';
 import 'widget/widget_publisher.dart';
 
 /// Racine de l'app : connexion, puis liste des projets.
