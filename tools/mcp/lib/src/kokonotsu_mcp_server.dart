@@ -5,6 +5,7 @@ import 'mcp_block.dart';
 import 'mcp_blocks.dart';
 import 'tools/kokonotsu_tool.dart';
 import 'tools/next_task_tools.dart';
+import 'tools/note_tools.dart';
 import 'tools/notification_tools.dart';
 import 'tools/project_management_tools.dart';
 import 'tools/project_tools.dart';
@@ -36,6 +37,7 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
     _registerAll(buildProjectTools(actions, blocks));
     _registerAll(buildProjectManagementTools(actions));
     _registerAll(buildNextTaskTools(actions));
+    _registerAll(buildNoteTools(actions));
     _registerAll(buildNotificationTools(actions.apiClient));
     for (final block in blocks) {
       _registerAll(block.buildTools(actions));

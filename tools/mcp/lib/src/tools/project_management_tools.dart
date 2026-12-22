@@ -42,8 +42,8 @@ List<KokonotsuTool> buildProjectManagementTools(ProjectActions actions) {
       definition: Tool(
         name: 'delete_project',
         description:
-            'Supprime un projet et tout son contenu (tâches, étapes, '
-            'journal, liens). À utiliser seulement quand on le demande.',
+            'Supprime un projet et ses blocs (tâches, étapes, '
+            'journal, liens). Les notes sont conservées. À utiliser seulement quand on le demande.',
         inputSchema: Schema.object(
           properties: {projectArgument: projectReferenceSchema()},
           required: [projectArgument],
