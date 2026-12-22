@@ -145,7 +145,10 @@ class DriftLocalStore implements LocalStore {
   }
 
   @override
-  Future<PendingChanges> listPendingChanges() async {
+  Future<PendingChanges> listPendingChanges() =>
+      _database.transaction(_readPending);
+
+  Future<PendingChanges> _readPending() async {
     final projectQuery = _database.select(_database.localProjects);
     projectQuery.where(_isPendingProject);
     final projects = <Project>[];
