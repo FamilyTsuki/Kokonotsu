@@ -94,7 +94,22 @@ void main() {
     expect(entry.text, 'Route de synchro finie');
   });
 
-  testWidgets('an entry without title is not written', (tester) async {
+  testWidgets('le titre reprend la première ligne sans perdre le texte', (
+    tester,
+  ) async {
+    final saved = await showJournal(tester, []);
+    await tester.tap(find.text('Écrire une note'));
+    await tester.pumpAndSettle();
+    const text = 'Première ligne\nLa suite';
+    await tester.enterText(find.widgetWithText(TextField, 'Texte'), text);
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+    final entry = saved.journal!.entries.single;
+    expect(entry.title, 'Première ligne');
+    expect(entry.text, text);
+  });
+
+  testWidgets('an empty entry is not written', (tester) async {
     final saved = await showJournal(tester, []);
 
     await tester.tap(find.text('Écrire une note'));
