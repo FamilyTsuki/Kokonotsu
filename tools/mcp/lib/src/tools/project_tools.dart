@@ -1,14 +1,19 @@
 import 'package:dart_mcp/server.dart';
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
+import '../mcp_block.dart';
 import 'kokonotsu_tool.dart';
 import 'project_json.dart';
 
 const projectArgument = 'project';
 const nameArgument = 'name';
 
-/// Outils pour lire et créer des projets.
-List<KokonotsuTool> buildProjectTools(ProjectActions actions) {
+/// Outils pour lire et créer des projets. `get_project` donne le contenu de
+/// chacun des [blocks].
+List<KokonotsuTool> buildProjectTools(
+  ProjectActions actions,
+  List<McpBlock> blocks,
+) {
   Future<Object?> listProjects(ToolArguments arguments) async {
     final views = <Map<String, Object?>>[];
     for (final summary in await actions.listProjects()) {
@@ -21,7 +26,7 @@ List<KokonotsuTool> buildProjectTools(ProjectActions actions) {
     final details = await actions.getProject(
       arguments.readString(projectArgument),
     );
-    return projectDetailsJson(details);
+    return projectDetailsJson(details, blocks);
   }
 
   Future<Object?> createProject(ToolArguments arguments) async {

@@ -1,9 +1,6 @@
 import 'package:kokonotsu_actions/kokonotsu_actions.dart';
 
-import '../blocks/journal/journal_entry_json.dart';
-import '../blocks/links/link_json.dart';
-import '../blocks/milestones/milestone_json.dart';
-import '../blocks/tasks/task_json.dart';
+import '../mcp_block.dart';
 
 const _percentFactor = 100;
 
@@ -23,30 +20,18 @@ Map<String, Object?> projectSummaryJson(ProjectSummary summary) {
   };
 }
 
-Map<String, Object?> projectDetailsJson(ProjectDetails details) {
-  final tasks = <Map<String, Object?>>[];
-  for (final task in readTasks(details.blocks)) {
-    tasks.add(taskJson(task));
-  }
-  final milestones = <Map<String, Object?>>[];
-  for (final milestone in readMilestones(details.blocks)) {
-    milestones.add(milestoneJson(milestone));
-  }
-  final journal = <Map<String, Object?>>[];
-  for (final entry in readJournal(details.blocks)) {
-    journal.add(journalEntryJson(entry));
-  }
-  final links = <Map<String, Object?>>[];
-  for (final link in readLinks(details.blocks)) {
-    links.add(linkJson(link));
-  }
-  return {
+/// Le projet, son avancement, puis le contenu de chacun des [blocks].
+Map<String, Object?> projectDetailsJson(
+  ProjectDetails details,
+  List<McpBlock> blocks,
+) {
+  final json = <String, Object?>{
     'id': details.project.id,
     'name': details.project.name,
     'progress_percent': progressPercent(details.progress),
-    'tasks': tasks,
-    'milestones': milestones,
-    'links': links,
-    'journal': journal,
   };
+  for (final block in blocks) {
+    json[block.detailsKey] = block.detailsJson(details.blocks);
+  }
+  return json;
 }
