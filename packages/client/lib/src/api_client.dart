@@ -8,6 +8,8 @@ import 'android_release_info.dart';
 import 'api_exception.dart';
 import 'notification_feed.dart';
 
+part 'note_client.dart';
+
 const _firstErrorStatus = 400;
 const _notFoundStatus = 404;
 const _androidReleasePath = '/app/android';
