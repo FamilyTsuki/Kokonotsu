@@ -9,6 +9,7 @@ export 'src/links_block_lookup.dart';
 export 'src/milestone_actions.dart';
 export 'src/milestones_block_lookup.dart';
 export 'src/next_task_actions.dart';
+export 'src/note_actions.dart';
 export 'src/project_actions.dart';
 export 'src/project_details.dart';
 export 'src/project_management_actions.dart';
