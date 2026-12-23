@@ -11,34 +11,42 @@ const _createdAtColumn = 'created_at';
 const _updatedAtColumn = 'updated_at';
 const _deletedAtColumn = 'deleted_at';
 const _nameUpdatedAtColumn = 'name_updated_at';
+const _descriptionColumn = 'description';
+const _descriptionUpdatedAtColumn = 'description_updated_at';
 const _changeNumberColumn = 'change_number';
 const _sinceParameter = 'since';
 
 const _selectAllProjects = '''
-  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at
+  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at,
+    description, description_updated_at
   FROM projects
   ORDER BY created_at
 ''';
 const _selectProjectById = '''
-  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at
+  SELECT id, name, created_at, updated_at, deleted_at, name_updated_at,
+    description, description_updated_at
   FROM projects
   WHERE id = @id
 ''';
 const _selectProjectsChangedSince = '''
   SELECT id, name, created_at, updated_at, deleted_at, name_updated_at,
-    change_number
+    description, description_updated_at, change_number
   FROM projects
   WHERE change_number > @since
   ORDER BY change_number
 ''';
 const _upsertProject = '''
-  INSERT INTO projects (id, name, created_at, updated_at, deleted_at, name_updated_at)
-  VALUES (@id, @name, @created_at, @updated_at, @deleted_at, @name_updated_at)
+  INSERT INTO projects (id, name, created_at, updated_at, deleted_at,
+    name_updated_at, description, description_updated_at)
+  VALUES (@id, @name, @created_at, @updated_at, @deleted_at,
+    @name_updated_at, @description, @description_updated_at)
   ON CONFLICT (id) DO UPDATE SET
     name = EXCLUDED.name,
     updated_at = EXCLUDED.updated_at,
     deleted_at = EXCLUDED.deleted_at,
     name_updated_at = EXCLUDED.name_updated_at,
+    description = EXCLUDED.description,
+    description_updated_at = EXCLUDED.description_updated_at,
     change_number = nextval('change_numbers')
 ''';
 
@@ -91,6 +99,11 @@ class PostgresProjectRepository implements ProjectRepository {
           Type.timestampTz,
           project.nameUpdatedAt,
         ),
+        _descriptionColumn: project.description,
+        _descriptionUpdatedAtColumn: TypedValue(
+          Type.timestampTz,
+          project.descriptionUpdatedAt,
+        ),
       },
     );
     final deletedAt = project.deletedAt;
@@ -124,6 +137,8 @@ class PostgresProjectRepository implements ProjectRepository {
       updatedAt: columns[_updatedAtColumn] as DateTime,
       deletedAt: columns[_deletedAtColumn] as DateTime?,
       nameUpdatedAt: columns[_nameUpdatedAtColumn] as DateTime,
+      description: columns[_descriptionColumn] as String,
+      descriptionUpdatedAt: columns[_descriptionUpdatedAtColumn] as DateTime,
     );
   }
 }

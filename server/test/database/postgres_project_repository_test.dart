@@ -65,6 +65,21 @@ void main() {
       expect(project?.nameUpdatedAt, renamedAt);
     });
 
+    test('keeps the description and its date', () async {
+      final describedAt = DateTime.utc(2026, 12, 3);
+      await repository.saveProject(
+        buildProject(
+          'project-1',
+          'Kokonotsu',
+        ).withDescription('Suivi\nde projets', describedAt),
+      );
+
+      final project = await repository.findProject('project-1');
+
+      expect(project?.description, 'Suivi\nde projets');
+      expect(project?.descriptionUpdatedAt, describedAt);
+    });
+
     test('lists the projects changed after a number', () async {
       await repository.saveProject(buildProject('project-1', 'Kokonotsu'));
       final before = await repository.listProjectsChangedSince(0);
