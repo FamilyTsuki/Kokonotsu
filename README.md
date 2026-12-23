@@ -122,6 +122,18 @@ Sur une idée rangée, « Transformer en tâche » ajoute le texte au premier bl
 
 Le journal reste l’historique du projet, alimenté aussi par les webhooks. Dans sa fenêtre de saisie, la première ligne sert de titre si le titre est vide.
 
+## Installer l'app sur Linux
+
+```sh
+cd apps/kokonotsu
+flutter build linux --release
+mkdir -p ~/.local/opt/kokonotsu ~/.local/share/icons/hicolor/256x256/apps
+rsync -a --delete build/linux/x64/release/bundle/ ~/.local/opt/kokonotsu/
+cp linux/icons/kokonotsu.png ~/.local/share/icons/hicolor/256x256/apps/
+```
+
+Le fichier `~/.local/share/applications/kokonotsu.desktop` lance `~/.local/opt/kokonotsu/kokonotsu` avec `Icon=kokonotsu` et `StartupWMClass=com.familytsuki.kokonotsu`. Après une mise à jour du code, refaire les deux premières commandes : l'app lancée depuis le menu ne suit pas `flutter run`.
+
 ## Installer l'app sur Android sans câble
 
 Le serveur garde la dernière version de l'app. Le téléphone l'installe et la met à jour par le réseau.
