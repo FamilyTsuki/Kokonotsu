@@ -4,11 +4,15 @@ import 'merge.dart';
 
 /// Fusionne [incoming] dans [stored], champ par champ.
 ///
-/// Le nom le plus récent gagne. Une suppression gagne toujours.
+/// Le nom et la description les plus récents gagnent, chacun de son côté.
+/// Une suppression gagne toujours.
 Merge<Project> mergeProject(Project stored, Project incoming) {
   final incomingNameWins = incoming.nameUpdatedAt.isAfter(stored.nameUpdatedAt);
+  final incomingDescriptionWins = incoming.descriptionUpdatedAt.isAfter(
+    stored.descriptionUpdatedAt,
+  );
   final incomingDeletionWins = !stored.isDeleted && incoming.isDeleted;
-  if (!incomingNameWins && !incomingDeletionWins) {
+  if (!incomingNameWins && !incomingDescriptionWins && !incomingDeletionWins) {
     return Merge(stored, changed: false);
   }
 
@@ -17,6 +21,13 @@ Merge<Project> mergeProject(Project stored, Project incoming) {
   if (incomingNameWins) {
     name = incoming.name;
     nameUpdatedAt = incoming.nameUpdatedAt;
+  }
+
+  var description = stored.description;
+  var descriptionUpdatedAt = stored.descriptionUpdatedAt;
+  if (incomingDescriptionWins) {
+    description = incoming.description;
+    descriptionUpdatedAt = incoming.descriptionUpdatedAt;
   }
 
   var deletedAt = stored.deletedAt;
@@ -31,6 +42,8 @@ Merge<Project> mergeProject(Project stored, Project incoming) {
     updatedAt: latestOf(stored.updatedAt, incoming.updatedAt),
     deletedAt: deletedAt,
     nameUpdatedAt: nameUpdatedAt,
+    description: description,
+    descriptionUpdatedAt: descriptionUpdatedAt,
   );
   return Merge(merged, changed: true);
 }
