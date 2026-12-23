@@ -22,6 +22,43 @@ class ToolArguments {
 
   final Map<String, Object?> _values;
 
+  void checkKeys(Set<String> allowed) {
+    for (final key in _values.keys) {
+      if (!allowed.contains(key)) {
+        throw ToolArgumentException('Champ inconnu « $key ».');
+      }
+    }
+  }
+
+  bool readFlag(String name) {
+    if (!_values.containsKey(name)) {
+      return false;
+    }
+    final value = _values[name];
+    if (value is! bool) {
+      throw ToolArgumentException('Argument "$name" doit être un booléen.');
+    }
+    return value;
+  }
+
+  List<ToolArguments> readObjects(String name) {
+    if (!_values.containsKey(name)) {
+      return const [];
+    }
+    final values = _values[name];
+    if (values is! List) {
+      throw ToolArgumentException('Argument "$name" doit être une liste.');
+    }
+    final items = <ToolArguments>[];
+    for (final value in values) {
+      if (value is! Map<String, Object?>) {
+        throw ToolArgumentException('Objet attendu dans "$name".');
+      }
+      items.add(ToolArguments(value));
+    }
+    return items;
+  }
+
   String readString(String name) {
     final value = _values[name];
     if (value is! String || value.isEmpty) {
