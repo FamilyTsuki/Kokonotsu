@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 54 / 57 (95 %)
+Avancement : 55 / 58 (95 %)
 
 ## Mise en place
 
@@ -54,6 +54,7 @@ Avancement : 54 / 57 (95 %)
 - [x] CLI en Dart
 - [x] Serveur MCP
 - [x] Préparer puis créer un projet avec ses tâches, étapes et notes via MCP
+- [x] Connecteur MCP distant avec consentement OAuth et PKCE
 
 ## Notifications
 

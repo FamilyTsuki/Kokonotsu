@@ -381,6 +381,40 @@ claude mcp add kokonotsu -e KOKONOTSU_TOKEN=koko_... -- ~/.local/bin/kokonotsu_m
 
 Comme pour la CLI, `KOKONOTSU_SERVER_URL` change l'adresse du serveur.
 
+### Connecter Claude sur Android et le Web
+
+Le serveur expose les mêmes outils sur `/mcp` en HTTP avec réponses JSON.
+Docker Compose utilise `https://kokonotsu.tsuki-dev.fr` comme origine publique.
+Pour un autre domaine, définir `KOKONOTSU_MCP_ORIGIN` dans `.env` avec une origine HTTPS sans barre finale.
+Une valeur vide désactive le connecteur. Hors Compose, cette variable doit être définie pour l’activer.
+Le proxy doit transmettre `/mcp`, `/oauth/*` et `/.well-known/oauth-*` au même serveur, sans mise en cache.
+
+1. Dans les [connecteurs de Claude](https://claude.ai/settings/connectors), ajouter un connecteur Web personnalisé.
+2. Saisir `https://kokonotsu.tsuki-dev.fr/mcp` ou l’adresse correspondant au domaine configuré.
+3. Choisir OAuth puis « Votre propre client OAuth ». Utiliser `kokonotsu` comme identifiant et laisser le secret vide.
+4. Sur le domaine Kokonotsu, vérifier les droits et entrer le mot de passe de l’application.
+5. Avec le même compte sur Android, activer le connecteur et demander la liste des projets.
+
+Le client public utilise PKCE S256 et revient exclusivement sur
+`https://claude.ai/api/mcp/auth_callback`. Le serveur émet un code à usage unique
+valable une minute. Les jetons MCP ne donnent aucun accès direct aux routes REST.
+Le connecteur permet de lire, modifier et supprimer des projets et d’envoyer des
+notifications. Activer la confirmation avant chaque écriture dans le client si nécessaire.
+
+Un jeton d’accès dure une heure. Le renouvellement remplace les deux jetons
+et conserve la limite initiale de 30 jours. La révocation par `POST /oauth/revoke`
+invalide les deux jetons. Les sessions restent en mémoire sur une seule instance.
+Après un redémarrage du serveur, reconnecter le compte.
+
+Pour vérifier le déploiement sans identifiants, la première commande doit renvoyer
+la ressource et la seconde un statut 401 avec un en-tête `WWW-Authenticate`
+indiquant le chemin de découverte OAuth.
+
+```sh
+curl -fsS https://kokonotsu.tsuki-dev.fr/.well-known/oauth-protected-resource/mcp
+curl -i https://kokonotsu.tsuki-dev.fr/mcp
+```
+
 ### Créer un projet à partir d’une description
 
 Consigne à enregistrer dans le client MCP connecté à Kokonotsu

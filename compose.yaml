@@ -31,6 +31,7 @@ services:
       KOKONOTSU_DB_PORT: 5432
       KOKONOTSU_HOST: 0.0.0.0
       KOKONOTSU_PORT: 8080
+      KOKONOTSU_MCP_ORIGIN: "${KOKONOTSU_MCP_ORIGIN-https://kokonotsu.tsuki-dev.fr}"
       KOKONOTSU_RELEASES_DIR: /data/releases
       TZ: ${KOKONOTSU_TIMEZONE:-Europe/Paris}
     ports:

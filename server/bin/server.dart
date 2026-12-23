@@ -97,11 +97,18 @@ Future<void> main() async {
   NoteRoutes(pool).register(router);
   postgresSyncRoutes(pool, blockRegistry).register(router);
 
-  final handler = const Pipeline()
+  final rest = const Pipeline()
       .addMiddleware(logRequests())
       .addMiddleware(AccessTokenGuard(tokenRepository).call)
       .addHandler(router.call);
 
+  final handler = withRemoteMcp(
+    origin: Platform.environment[mcpOriginVariable],
+    password: passwordCheck,
+    routes: router.call,
+    rest: rest,
+    now: currentUtcTime,
+  );
   final server = await shelf_io.serve(handler, readAddress(), readPort());
   stdout.writeln(
     'Kokonotsu server listening on http://localhost:${server.port}',
