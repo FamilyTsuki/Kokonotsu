@@ -9,13 +9,15 @@ import 'project_overview.dart';
 const _cardPadding = EdgeInsets.fromLTRB(25, 15, 12, 15);
 const _compactCardPadding = EdgeInsets.fromLTRB(19, 12, 6, 12);
 const _nameGap = 6.0;
+const _descriptionMaxLines = 2;
 const _tallyGap = 12.0;
 const _tallyWidth = 112.0;
 const _quickAddSize = 46.0;
 
-/// Carte d'un projet dans la liste : son nom, ses tâches faites, son
-/// avancement, un bouton pour ajouter une tâche ou une note sans ouvrir le
-/// projet, et un menu pour le renommer ou le supprimer.
+/// Carte d'un projet dans la liste : son nom, le début de sa description,
+/// ses tâches faites, son avancement, un bouton pour ajouter une tâche ou une
+/// note sans ouvrir le projet, et un menu pour le renommer, le décrire ou le
+/// supprimer.
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
     super.key,
@@ -25,6 +27,7 @@ class ProjectTile extends StatelessWidget {
     required this.onAddTask,
     required this.onWriteNote,
     required this.onRename,
+    required this.onDescribe,
     required this.onDelete,
     this.selected = false,
   });
@@ -37,6 +40,7 @@ class ProjectTile extends StatelessWidget {
   final VoidCallback onAddTask;
   final VoidCallback onWriteNote;
   final VoidCallback onRename;
+  final VoidCallback onDescribe;
   final VoidCallback onDelete;
 
   /// Projet ouvert à côté de la liste, sur un grand écran.
@@ -76,21 +80,35 @@ class ProjectTile extends StatelessWidget {
     if (!isWideLayout(context)) {
       nameStyle = textTheme.titleLarge;
     }
+    final children = <Widget>[Text(overview.project.name, style: nameStyle)];
+    final description = overview.project.description;
+    if (description.isNotEmpty) {
+      children.add(
+        Text(
+          description,
+          style: textTheme.bodyMedium,
+          maxLines: _descriptionMaxLines,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+    }
+    children.add(_buildTally(textTheme));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: _nameGap,
+      children: children,
+    );
+  }
+
+  Widget _buildTally(TextTheme textTheme) {
+    return Row(
+      spacing: _tallyGap,
       children: [
-        Text(overview.project.name, style: nameStyle),
-        Row(
-          spacing: _tallyGap,
-          children: [
-            SizedBox(
-              width: _tallyWidth,
-              child: Text(overview.tasks.label, style: textTheme.labelMedium),
-            ),
-            Expanded(child: ForestProgress(progress: overview.progress)),
-          ],
+        SizedBox(
+          width: _tallyWidth,
+          child: Text(overview.tasks.label, style: textTheme.labelMedium),
         ),
+        Expanded(child: ForestProgress(progress: overview.progress)),
       ],
     );
   }
@@ -147,6 +165,8 @@ class ProjectTile extends StatelessWidget {
       switch (choice) {
         case _ProjectChoice.rename:
           onRename();
+        case _ProjectChoice.describe:
+          onDescribe();
         case _ProjectChoice.delete:
           onDelete();
       }
@@ -159,6 +179,13 @@ class ProjectTile extends StatelessWidget {
           child: ListTile(
             leading: Icon(Icons.drive_file_rename_outline),
             title: Text('Renommer'),
+          ),
+        ),
+        PopupMenuItem(
+          value: _ProjectChoice.describe,
+          child: ListTile(
+            leading: Icon(Icons.notes),
+            title: Text('Modifier la description'),
           ),
         ),
         PopupMenuItem(
@@ -181,4 +208,4 @@ class ProjectTile extends StatelessWidget {
 
 enum _QuickAddChoice { task, note }
 
-enum _ProjectChoice { rename, delete }
+enum _ProjectChoice { rename, describe, delete }
