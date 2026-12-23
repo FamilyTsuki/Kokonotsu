@@ -9,6 +9,7 @@ import '../layout/screen_layout.dart';
 import '../sync/sync_problem_banner.dart';
 import 'block_tabs.dart';
 import 'project_controller.dart';
+import 'project_description_dialog.dart';
 import 'project_hero.dart';
 
 const _panelGap = 24.0;
@@ -55,6 +56,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
       return;
     }
     await widget.controller.addBlock(type.id);
+  }
+
+  Future<void> _editDescription() async {
+    final newDescription = await askProjectDescription(
+      context,
+      initialDescription: widget.controller.project.description,
+    );
+    if (newDescription == null) {
+      return;
+    }
+    await widget.controller.describeProject(newDescription);
   }
 
   void _selectBlock(Block block) {
@@ -121,6 +133,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         ProjectHero(
           project: controller.project,
           progress: computeProjectProgress(controller.blocks, widget.registry),
+          onEditDescription: _editDescription,
         ),
         BlockTabs(
           blocks: controller.blocks,

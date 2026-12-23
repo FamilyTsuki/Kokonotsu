@@ -119,4 +119,13 @@ const migrations = [
       CREATE INDEX notes_project_index ON notes ((content->>'project_id'));
     ''',
   ),
+  Migration(
+    version: 10,
+    sql: '''
+      ALTER TABLE projects ADD COLUMN description text NOT NULL DEFAULT '';
+      ALTER TABLE projects ADD COLUMN description_updated_at timestamptz;
+      UPDATE projects SET description_updated_at = created_at;
+      ALTER TABLE projects ALTER COLUMN description_updated_at SET NOT NULL;
+    ''',
+  ),
 ];

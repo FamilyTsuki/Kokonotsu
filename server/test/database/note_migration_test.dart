@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:kokonotsu_sync/kokonotsu_sync.dart';
+import 'package:postgres/postgres.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 import 'package:test/test.dart';
@@ -53,7 +54,7 @@ void main() {
       projects = PostgresProjectRepository(pool);
       blocks = PostgresBlockRepository(pool);
       notes = PostgresNoteRepository(pool);
-      await projects.saveProject(_project);
+      await _saveLegacyProject(pool, _project);
       await blocks.saveBlock(_block);
       await runMigrations(pool, migrations);
       router = Router();
@@ -118,6 +119,22 @@ void main() {
       },
     );
   }, skip: databaseSkipReason(config));
+}
+
+Future<void> _saveLegacyProject(Session session, Project project) async {
+  await session.execute(
+    Sql.named('''
+      INSERT INTO projects (id, name, created_at, updated_at, name_updated_at)
+      VALUES (@id, @name, @created_at, @updated_at, @name_updated_at)
+    '''),
+    parameters: {
+      'id': project.id,
+      'name': project.name,
+      'created_at': TypedValue(Type.timestampTz, project.createdAt),
+      'updated_at': TypedValue(Type.timestampTz, project.updatedAt),
+      'name_updated_at': TypedValue(Type.timestampTz, project.nameUpdatedAt),
+    },
+  );
 }
 
 Future<Map<String, Object?>> _sync(

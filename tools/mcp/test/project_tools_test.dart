@@ -21,6 +21,7 @@ void main() {
         'create_project',
         'create_project_plan',
         'rename_project',
+        'set_project_description',
         'delete_project',
         'get_next_tasks',
         'add_task',
@@ -56,7 +57,12 @@ void main() {
     final result = await callTool(connection, 'list_projects');
 
     expect(resultJson(result), [
-      {'id': projectId, 'name': 'Kokonotsu', 'progress_percent': 50},
+      {
+        'id': projectId,
+        'name': 'Kokonotsu',
+        'description': '',
+        'progress_percent': 50,
+      },
     ]);
   });
 
@@ -75,6 +81,7 @@ void main() {
     expect(resultJson(result), {
       'id': projectId,
       'name': 'Kokonotsu',
+      'description': '',
       'progress_percent': 100,
       'tasks': [
         {'id': '1', 'title': 'Serveur', 'done': true, 'due': null},
@@ -105,6 +112,7 @@ void main() {
     expect(resultJson(result), {
       'id': projectId,
       'name': 'Kokonotsu',
+      'description': '',
       'progress_percent': 0,
       'tasks': <Object?>[],
       'milestones': [
@@ -164,5 +172,21 @@ void main() {
 
     expect(result.isError, isTrue);
     expect(resultText(result), 'Aucun projet « Inconnu ».');
+  });
+
+  test('creates a project with a description', () async {
+    final fakeServer = FakeServer();
+    final connection = await connectTo(fakeServer);
+
+    final result = await callTool(connection, 'create_project', {
+      'name': 'Essai',
+      'description': 'Un projet pour essayer',
+    });
+
+    expect(
+      (resultJson(result) as Map)['description'],
+      'Un projet pour essayer',
+    );
+    expect(fakeServer.projects.single['description'], 'Un projet pour essayer');
   });
 }

@@ -129,4 +129,22 @@ void main() {
     expect(server.syncRequests, isEmpty);
     expect(server.projects, isEmpty);
   });
+
+  test('garde la description du plan', () async {
+    final server = FakeServer();
+    final connection = await connectTo(server);
+
+    final result = await callTool(connection, _tool, {
+      ..._plan,
+      'description': 'Un potager sur le balcon',
+      'confirmed': true,
+    });
+
+    expect(result.isError, isNot(true), reason: resultText(result));
+    expect(
+      (resultJson(result) as Map)['description'],
+      'Un potager sur le balcon',
+    );
+    expect(server.projects.single['description'], 'Un potager sur le balcon');
+  });
 }

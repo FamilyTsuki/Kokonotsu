@@ -124,6 +124,20 @@ void main() {
     expect(await store.isProjectPending(project.id), isTrue);
   });
 
+  test('describing a project saves it as pending', () async {
+    final store = openTestStore();
+    final changes = buildChanges(store);
+    final project = await changes.createProject('Kokonotsu');
+    await store.markSent(await store.listPendingChanges());
+
+    final described = await changes.describeProject(project, '  Suivi  ');
+
+    expect(described.description, 'Suivi');
+    expect(described.descriptionUpdatedAt, changedAt);
+    expect((await store.listProjects()).single.description, 'Suivi');
+    expect(await store.isProjectPending(project.id), isTrue);
+  });
+
   test('a deleted project is hidden and waits to be sent', () async {
     final store = openTestStore();
     final changes = buildChanges(store);

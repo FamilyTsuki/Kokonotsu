@@ -104,6 +104,34 @@ void main() {
     expect(project.name, 'Neuf');
   });
 
+  test('describes a project', () async {
+    Object? sentBody;
+    final httpClient = MockClient((request) async {
+      expect(request.method, 'PATCH');
+      expect(request.url.path, '/projects/project-1');
+      sentBody = jsonDecode(request.body);
+      return http.Response(jsonEncode(projectJson('project-1', 'Koko')), 200);
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    await client.describeProject('project-1', 'Suivi');
+
+    expect(sentBody, {'description': 'Suivi'});
+  });
+
+  test('creates a project with a description', () async {
+    Object? sentBody;
+    final httpClient = MockClient((request) async {
+      sentBody = jsonDecode(request.body);
+      return http.Response(jsonEncode(projectJson('project-1', 'Koko')), 201);
+    });
+    final client = ApiClient(baseUrl: serverUrl, httpClient: httpClient);
+
+    await client.createProject('Koko', description: 'Suivi');
+
+    expect(sentBody, {'name': 'Koko', 'description': 'Suivi'});
+  });
+
   test('deletes a project', () async {
     String? deletedPath;
     final httpClient = MockClient((request) async {

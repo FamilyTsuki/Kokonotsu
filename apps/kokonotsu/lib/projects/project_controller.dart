@@ -10,7 +10,9 @@ class ProjectController extends ChangeNotifier {
   }
 
   final AppData data;
-  final Project project;
+
+  /// Projet affiché, remplacé quand on le modifie depuis cet écran.
+  Project project;
 
   List<Block> blocks = [];
 
@@ -26,6 +28,15 @@ class ProjectController extends ChangeNotifier {
   /// Affiche la copie locale, puis la met à jour avec le serveur.
   Future<void> load() async {
     await _reload();
+    await _syncThenReload();
+  }
+
+  Future<void> describeProject(String newDescription) async {
+    project = await data.changes.describeProject(project, newDescription);
+    if (_disposed) {
+      return;
+    }
+    notifyListeners();
     await _syncThenReload();
   }
 

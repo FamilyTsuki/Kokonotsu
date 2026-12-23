@@ -7,6 +7,7 @@ import '../layout/screen_layout.dart';
 import '../sync/sync_problem_banner.dart';
 import 'new_project_dialog.dart';
 import 'project_controller.dart';
+import 'project_description_dialog.dart';
 import 'project_dialogs.dart';
 import 'project_overview.dart';
 import 'project_screen.dart';
@@ -86,12 +87,24 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
       return;
     }
     await widget.controller.renameProject(overview.project, newName);
-    _reopenRenamedProject(overview.project.id);
+    _reopenChangedProject(overview.project.id);
   }
 
-  /// Rouvre le projet ouvert à côté de la liste s'il vient d'être renommé,
-  /// pour que son écran montre le nouveau nom.
-  void _reopenRenamedProject(String projectId) {
+  Future<void> _describeProject(ProjectOverview overview) async {
+    final newDescription = await askProjectDescription(
+      context,
+      initialDescription: overview.project.description,
+    );
+    if (newDescription == null) {
+      return;
+    }
+    await widget.controller.describeProject(overview.project, newDescription);
+    _reopenChangedProject(overview.project.id);
+  }
+
+  /// Rouvre le projet ouvert à côté de la liste s'il vient d'être modifié,
+  /// pour que son écran montre le changement.
+  void _reopenChangedProject(String projectId) {
     final selectedProject = _selectedProject;
     if (!mounted || selectedProject == null) {
       return;
@@ -290,6 +303,10 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
         _renameProject(overview);
       }
 
+      void describe() {
+        _describeProject(overview);
+      }
+
       void delete() {
         _deleteProject(overview);
       }
@@ -305,6 +322,7 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
           onAddTask: addTask,
           onWriteNote: writeNote,
           onRename: rename,
+          onDescribe: describe,
           onDelete: delete,
           selected: _isSelected(overview),
         ),

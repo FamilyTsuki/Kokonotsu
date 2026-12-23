@@ -48,6 +48,11 @@ class ProjectsController extends ChangeNotifier {
     await load();
   }
 
+  Future<void> describeProject(Project project, String newDescription) async {
+    await data.changes.describeProject(project, newDescription);
+    await load();
+  }
+
   Future<void> deleteProject(Project project) async {
     await data.changes.deleteProject(project);
     await load();

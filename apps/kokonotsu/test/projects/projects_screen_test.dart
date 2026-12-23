@@ -149,6 +149,36 @@ void main() {
     expect(server.projects.single['name'], 'Suivi des projets');
   });
 
+  testWidgets('describes a project from the list', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectsScreen(tester, server, phoneSize);
+
+    await tester.tap(find.byTooltip('Options du projet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Modifier la description'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Suivre mes projets');
+    await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suivre mes projets'), findsOneWidget);
+    expect(server.projects.single['description'], 'Suivre mes projets');
+  });
+
+  testWidgets('the tile shows at most two lines of description', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    server.projects.single['description'] = 'Suivre mes projets';
+    await openProjectsScreen(tester, server, phoneSize);
+
+    final description = tester.widget<Text>(find.text('Suivre mes projets'));
+    expect(description.maxLines, 2);
+    expect(description.overflow, TextOverflow.ellipsis);
+  });
+
   testWidgets('deletes a project after confirmation', (tester) async {
     final server = FakeServer();
     server.addProject('Kokonotsu');

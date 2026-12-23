@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kokonotsu/projects/project_controller.dart';
 import 'package:kokonotsu/projects/project_screen.dart';
 import 'package:kokonotsu_client/testing.dart';
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/test_app.dart';
@@ -110,5 +111,54 @@ void main() {
       find.text('L\'app ne sait pas encore afficher ce bloc.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the hero shows the description under the name', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    server.projects.single['description'] = 'Suivre mes projets';
+    await openProjectScreen(tester, server);
+
+    expect(find.text('Suivre mes projets'), findsOneWidget);
+    expect(find.text('Ajouter une description'), findsNothing);
+  });
+
+  testWidgets('the hero offers to add a description when there is none', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectScreen(tester, server);
+
+    expect(find.text('Ajouter une description'), findsOneWidget);
+  });
+
+  testWidgets('writes the description from the sheet', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectScreen(tester, server);
+
+    await tester.tap(find.text('Ajouter une description'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Suivre mes projets');
+    await tester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suivre mes projets'), findsOneWidget);
+    expect(server.projects.single['description'], 'Suivre mes projets');
+  });
+
+  testWidgets('the description field stops at 2000 characters', (tester) async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+    await openProjectScreen(tester, server);
+
+    await tester.tap(find.text('Ajouter une description'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'a' * 2500);
+    await tester.pump();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, hasLength(maxProjectDescriptionLength));
   });
 }

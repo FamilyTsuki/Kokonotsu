@@ -7,6 +7,7 @@ import 'project_json.dart';
 
 const projectArgument = 'project';
 const nameArgument = 'name';
+const descriptionArgument = 'description';
 
 /// Outils pour lire et créer des projets. `get_project` donne le contenu de
 /// chacun des [blocks].
@@ -32,8 +33,13 @@ List<KokonotsuTool> buildProjectTools(
   Future<Object?> createProject(ToolArguments arguments) async {
     final project = await actions.createProject(
       arguments.readString(nameArgument),
+      description: arguments.readOptionalString(descriptionArgument) ?? '',
     );
-    return {'id': project.id, 'name': project.name};
+    return {
+      'id': project.id,
+      'name': project.name,
+      'description': project.description,
+    };
   }
 
   return [
@@ -66,6 +72,7 @@ List<KokonotsuTool> buildProjectTools(
         inputSchema: Schema.object(
           properties: {
             nameArgument: Schema.string(description: 'Nom du projet.'),
+            descriptionArgument: projectDescriptionSchema(),
           },
           required: [nameArgument],
         ),
@@ -73,6 +80,15 @@ List<KokonotsuTool> buildProjectTools(
       action: createProject,
     ),
   ];
+}
+
+/// Schéma de l'argument qui donne la description d'un projet.
+Schema projectDescriptionSchema() {
+  return Schema.string(
+    description:
+        'Description du projet : ce qu\'il est, son but. '
+        '2000 caractères au plus.',
+  );
 }
 
 /// Schéma de l'argument qui désigne un projet.

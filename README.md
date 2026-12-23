@@ -340,6 +340,7 @@ dart pub global activate --source path tools/cli
 | `koko show <projet>` | Afficher l'avancement, les tâches, les étapes, les liens et le journal d'un projet |
 | `koko create <nom>` | Créer un projet |
 | `koko rename <projet> <nouveau nom>` | Renommer un projet |
+| `koko describe <projet> <texte\|->` | Écrire la description d'un projet, `-` pour l'effacer |
 | `koko delete <projet>` | Supprimer un projet et ses blocs, conserver ses notes |
 | `koko task add [--due <date>] <projet> <titre>` | Ajouter une tâche, avec une échéance `AAAA-MM-JJ` si besoin |
 | `koko task done <projet> <id>` | Marquer une tâche comme faite |
@@ -363,7 +364,7 @@ Un projet se désigne par son id ou par son nom, sans tenir compte des majuscule
 
 ## Brancher une IA avec MCP
 
-Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `get_next_tasks`, `create_project`, `rename_project`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `rename_task`, `remove_task`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
+Le serveur MCP donne à une IA des outils pour suivre et mettre à jour les projets : `list_projects`, `get_project`, `get_next_tasks`, `create_project`, `rename_project`, `set_project_description`, `delete_project`, `add_task`, `complete_task`, `reopen_task`, `set_task_due`, `rename_task`, `remove_task`, `add_milestone`, `reach_milestone`, `reopen_milestone`, `set_milestone_target`, `write_journal_entry`, `add_link`, `remove_link`, et `notify` pour m'envoyer un message.
 
 Les outils `add_note` (texte `text`, options `project` et `kind`), `list_notes` (filtres `project` et `status`) et `file_note` (`id` et `project`) utilisent les notes indépendantes du journal.
 

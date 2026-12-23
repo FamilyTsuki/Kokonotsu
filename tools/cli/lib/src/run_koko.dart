@@ -7,6 +7,7 @@ import 'cli_block.dart';
 import 'cli_blocks.dart';
 import 'commands/create_command.dart';
 import 'commands/delete_command.dart';
+import 'commands/describe_command.dart';
 import 'commands/next_command.dart';
 import 'commands/note_command.dart';
 import 'commands/notify_command.dart';
@@ -66,6 +67,7 @@ CommandRunner<void> _buildRunner(KokoContext context, List<CliBlock> blocks) {
   runner.addCommand(NoteCommand(context));
   runner.addCommand(CreateCommand(context));
   runner.addCommand(RenameCommand(context));
+  runner.addCommand(DescribeCommand(context));
   runner.addCommand(DeleteCommand(context));
   runner.addCommand(NotifyCommand(context));
   for (final block in blocks) {

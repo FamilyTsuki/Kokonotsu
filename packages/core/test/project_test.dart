@@ -91,4 +91,80 @@ void main() {
     expect(deleted.deletedAt, updatedAt);
     expect(deleted.nameUpdatedAt, createdAt);
   });
+
+  test('an old project without description reads as empty', () {
+    final project = Project.fromJson({
+      'id': 'project-1',
+      'name': 'Kokonotsu',
+      'created_at': createdAt.toIso8601String(),
+      'updated_at': updatedAt.toIso8601String(),
+    });
+
+    expect(project.description, '');
+    expect(project.descriptionUpdatedAt, createdAt);
+  });
+
+  test('a description is trimmed and dated', () {
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    );
+
+    final described = project.withDescription(
+      '  Suivi\nde projets  ',
+      updatedAt,
+    );
+
+    expect(described.description, 'Suivi\nde projets');
+    expect(described.descriptionUpdatedAt, updatedAt);
+    expect(described.updatedAt, updatedAt);
+    expect(described.nameUpdatedAt, createdAt);
+  });
+
+  test('renaming and deleting keep the description and its date', () {
+    final renamedAt = DateTime.utc(2026, 12, 3);
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    ).withDescription('Suivi', updatedAt);
+
+    final renamed = project.withName('Koko', renamedAt);
+    final deleted = renamed.delete(renamedAt);
+
+    expect(renamed.description, 'Suivi');
+    expect(renamed.descriptionUpdatedAt, updatedAt);
+    expect(deleted.description, 'Suivi');
+    expect(deleted.descriptionUpdatedAt, updatedAt);
+  });
+
+  test('keeps the description and its date through json', () {
+    final project = Project(
+      id: 'project-1',
+      name: 'Kokonotsu',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+    ).withDescription('Suivi', updatedAt);
+
+    final restored = Project.fromJson(project.toJson());
+
+    expect(restored.description, 'Suivi');
+    expect(restored.descriptionUpdatedAt, updatedAt);
+  });
+
+  test('a description longer than the limit is an error', () {
+    final tooLong = 'a' * (maxProjectDescriptionLength + 1);
+
+    expect(
+      findProjectDescriptionError('a' * maxProjectDescriptionLength),
+      isNull,
+    );
+    expect(
+      findProjectDescriptionError(tooLong),
+      'Description must be at most 2000 characters.',
+    );
+  });
 }

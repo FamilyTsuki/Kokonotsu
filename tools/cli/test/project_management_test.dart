@@ -41,4 +41,41 @@ void main() {
     expect(run.output, 'Projet supprimé : Kokonotsu\n');
     expect(server.projects.single['deleted_at'], isNotNull);
   });
+
+  test('describes a project with a text of several words', () async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+
+    final run = await runAgainst(server, [
+      'describe',
+      'Kokonotsu',
+      'Suivi',
+      'de',
+      'projets',
+    ]);
+
+    expect(run.exitCode, successExitCode);
+    expect(run.output, 'Description de Kokonotsu mise à jour.\n');
+    expect(server.projects.single['description'], 'Suivi de projets');
+  });
+
+  test('a dash clears the description', () async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+
+    final run = await runAgainst(server, ['describe', 'Kokonotsu', '-']);
+
+    expect(run.exitCode, successExitCode);
+    expect(run.output, 'Description de Kokonotsu vidée.\n');
+    expect(server.projects.single['description'], '');
+  });
+
+  test('needs a description', () async {
+    final server = FakeServer();
+    server.addProject('Kokonotsu');
+
+    final run = await runAgainst(server, ['describe', 'Kokonotsu']);
+
+    expect(run.exitCode, usageExitCode);
+  });
 }

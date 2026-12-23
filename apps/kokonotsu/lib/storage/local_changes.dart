@@ -51,6 +51,16 @@ class LocalChanges {
     return renamedProject;
   }
 
+  /// Donne au projet la description [newDescription], sans espaces autour.
+  Future<Project> describeProject(
+    Project project,
+    String newDescription,
+  ) async {
+    final describedProject = project.withDescription(newDescription, now());
+    await store.saveProject(describedProject, pending: true);
+    return describedProject;
+  }
+
   /// Supprime le projet. Il reste dans la copie locale, marqué supprimé,
   /// jusqu'à ce que le serveur l'ait reçu.
   Future<void> deleteProject(Project project) async {

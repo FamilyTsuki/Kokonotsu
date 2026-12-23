@@ -6,6 +6,8 @@ const _createdAtKey = 'created_at';
 const _updatedAtKey = 'updated_at';
 const _nameUpdatedAtKey = 'name_updated_at';
 const _deletedAtKey = 'deleted_at';
+const _descriptionKey = 'description';
+const _descriptionUpdatedAtKey = 'description_updated_at';
 
 /// Projet suivi.
 class Project {
@@ -16,6 +18,8 @@ class Project {
     required this.updatedAt,
     this.deletedAt,
     this._nameUpdatedAt,
+    this.description = '',
+    this._descriptionUpdatedAt,
   });
 
   factory Project.fromJson(Map<String, Object?> json) {
@@ -26,7 +30,17 @@ class Project {
       updatedAt: readDate(json[_updatedAtKey]),
       deletedAt: readOptionalDate(json[_deletedAtKey]),
       nameUpdatedAt: readOptionalDate(json[_nameUpdatedAtKey]),
+      description: _readDescription(json),
+      descriptionUpdatedAt: readOptionalDate(json[_descriptionUpdatedAtKey]),
     );
+  }
+
+  static String _readDescription(Map<String, Object?> json) {
+    final description = json[_descriptionKey];
+    if (description is String) {
+      return description;
+    }
+    return '';
   }
 
   final String id;
@@ -36,11 +50,25 @@ class Project {
   final DateTime? deletedAt;
   final DateTime? _nameUpdatedAt;
 
+  /// Texte libre qui dit ce qu'est le projet, vide s'il n'y en a pas.
+  final String description;
+  final DateTime? _descriptionUpdatedAt;
+
   /// Date du dernier changement du nom, [updatedAt] si elle n'est pas connue.
   DateTime get nameUpdatedAt {
     final date = _nameUpdatedAt;
     if (date == null) {
       return updatedAt;
+    }
+    return date;
+  }
+
+  /// Date du dernier changement de la description, [createdAt] si elle n'est
+  /// pas connue : un ancien appareil ne peut pas effacer une description.
+  DateTime get descriptionUpdatedAt {
+    final date = _descriptionUpdatedAt;
+    if (date == null) {
+      return createdAt;
     }
     return date;
   }
@@ -58,10 +86,28 @@ class Project {
       updatedAt: changedAt,
       deletedAt: deletedAt,
       nameUpdatedAt: changedAt,
+      description: description,
+      descriptionUpdatedAt: descriptionUpdatedAt,
     );
   }
 
-  /// Même projet, supprimé à [deletedAt]. La date du nom est gardée.
+  /// Même projet avec la description [newDescription], sans espaces autour,
+  /// changée à [changedAt].
+  Project withDescription(String newDescription, DateTime changedAt) {
+    return Project(
+      id: id,
+      name: name,
+      createdAt: createdAt,
+      updatedAt: changedAt,
+      deletedAt: deletedAt,
+      nameUpdatedAt: nameUpdatedAt,
+      description: newDescription.trim(),
+      descriptionUpdatedAt: changedAt,
+    );
+  }
+
+  /// Même projet, supprimé à [deletedAt]. Le nom, la description et leurs
+  /// dates sont gardés.
   Project delete(DateTime deletedAt) {
     return Project(
       id: id,
@@ -70,6 +116,8 @@ class Project {
       updatedAt: deletedAt,
       deletedAt: deletedAt,
       nameUpdatedAt: nameUpdatedAt,
+      description: description,
+      descriptionUpdatedAt: descriptionUpdatedAt,
     );
   }
 
@@ -81,6 +129,8 @@ class Project {
       _updatedAtKey: updatedAt.toIso8601String(),
       _deletedAtKey: writeOptionalDate(deletedAt),
       _nameUpdatedAtKey: nameUpdatedAt.toIso8601String(),
+      _descriptionKey: description,
+      _descriptionUpdatedAtKey: descriptionUpdatedAt.toIso8601String(),
     };
   }
 }

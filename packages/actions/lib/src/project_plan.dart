@@ -8,6 +8,7 @@ import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 import 'action_exception.dart';
 import 'milestones_block_lookup.dart';
 import 'project_actions.dart';
+import 'project_description_check.dart';
 import 'tasks_block_lookup.dart';
 
 typedef PlannedNote = ({String text, NoteKind kind});
@@ -18,9 +19,13 @@ class ProjectPlan {
     required this.tasks,
     required this.milestones,
     required this.notes,
+    this.description = '',
   });
 
   final String name;
+
+  /// Description du projet, vide s'il n'y en a pas.
+  final String description;
   final TaskList tasks;
   final MilestoneList milestones;
   final List<PlannedNote> notes;
@@ -85,7 +90,7 @@ extension ProjectPlanActions on ProjectActions {
       name: plan.name,
       createdAt: now,
       updatedAt: now,
-    );
+    ).withDescription(checkProjectDescription(plan.description), now);
     final blocks = plan.buildBlocks(project, registry);
     final notes = [
       for (final item in plan.notes)

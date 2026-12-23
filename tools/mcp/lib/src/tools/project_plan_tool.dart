@@ -9,6 +9,7 @@ import '../blocks/tasks/task_json.dart';
 import 'kokonotsu_tool.dart';
 
 const _name = 'name';
+const _description = 'description';
 const _tasks = 'tasks';
 const _milestones = 'milestones';
 const _notes = 'notes';
@@ -40,6 +41,10 @@ KokonotsuTool buildProjectPlanTool(ProjectActions actions) {
       inputSchema: Schema.object(
         properties: {
           _name: Schema.string(description: 'Nom du nouveau projet.'),
+          _description: Schema.string(
+            description:
+                'Description facultative : ce qu’est le projet, son but.',
+          ),
           _tasks: _entries(_due),
           _milestones: _entries(_target),
           _notes: Schema.list(
@@ -69,6 +74,7 @@ KokonotsuTool buildProjectPlanTool(ProjectActions actions) {
         if (confirmed) 'id': await actions.createProjectPlan(plan),
         'created': confirmed,
         _name: plan.name,
+        _description: plan.description,
         _tasks: [
           for (final task in plan.tasks.tasks)
             if (confirmed)
@@ -117,7 +123,14 @@ PlannedNote _readNote(ToolArguments args) {
 }
 
 ProjectPlan _readPlan(ToolArguments args) {
-  args.checkKeys({_name, _tasks, _milestones, _notes, _confirmed});
+  args.checkKeys({
+    _name,
+    _description,
+    _tasks,
+    _milestones,
+    _notes,
+    _confirmed,
+  });
   final name = _requiredText(args, _name);
   var tasks = const TaskList([]);
   for (final entry in args.readObjects(_tasks)) {
@@ -145,6 +158,7 @@ ProjectPlan _readPlan(ToolArguments args) {
   }
   return ProjectPlan(
     name: name,
+    description: args.readOptionalString(_description) ?? '',
     tasks: tasks,
     milestones: milestones,
     notes: notes,

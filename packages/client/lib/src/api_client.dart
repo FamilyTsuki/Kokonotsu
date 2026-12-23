@@ -19,6 +19,7 @@ const _jsonContentType = 'application/json';
 const _passwordField = 'password';
 const _tokenField = 'token';
 const _nameField = 'name';
+const _descriptionField = 'description';
 const _typeField = 'type';
 const _dataField = 'data';
 const _errorField = 'error';
@@ -57,8 +58,24 @@ class ApiClient {
     return projects;
   }
 
-  Future<Project> createProject(String name) async {
-    final body = await _send('POST', '/projects', body: {_nameField: name});
+  /// Crée un projet, avec sa [description] si elle n'est pas vide.
+  Future<Project> createProject(String name, {String description = ''}) async {
+    final fields = <String, Object?>{_nameField: name};
+    if (description.isNotEmpty) {
+      fields[_descriptionField] = description;
+    }
+    final body = await _send('POST', '/projects', body: fields);
+    return Project.fromJson(body as Map<String, Object?>);
+  }
+
+  /// Donne au projet [projectId] la description [description] (vide pour
+  /// l'effacer).
+  Future<Project> describeProject(String projectId, String description) async {
+    final body = await _send(
+      'PATCH',
+      '/projects/$projectId',
+      body: {_descriptionField: description},
+    );
     return Project.fromJson(body as Map<String, Object?>);
   }
 

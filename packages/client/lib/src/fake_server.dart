@@ -107,6 +107,10 @@ class FakeServer {
     if (request.method == 'POST' && request.url.path == '/projects') {
       final body = jsonDecode(request.body) as Map;
       addProject(body['name'] as String);
+      final description = body['description'];
+      if (description is String) {
+        projects.last['description'] = description;
+      }
       return _json(projects.last, 201);
     }
     if (request.method == 'GET' && request.url.path == '/notifications') {
@@ -187,7 +191,7 @@ class FakeServer {
     return active;
   }
 
-  /// Renomme (`PATCH`) ou supprime (`DELETE`) un projet.
+  /// Renomme ou décrit (`PATCH`), ou supprime (`DELETE`) un projet.
   http.Response _changeProject(String method, String id, String body) {
     Map<String, Object?>? project;
     for (final candidate in _activeProjects()) {
@@ -202,7 +206,12 @@ class FakeServer {
       project['deleted_at'] = '2026-12-14T10:00:00.000Z';
       return http.Response('', 204);
     }
-    project['name'] = (jsonDecode(body) as Map)['name'];
+    final changes = jsonDecode(body) as Map;
+    for (final field in const ['name', 'description']) {
+      if (changes.containsKey(field)) {
+        project[field] = changes[field];
+      }
+    }
     return _json(project, 200);
   }
 

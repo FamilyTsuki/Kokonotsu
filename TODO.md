@@ -1,6 +1,6 @@
 # TODO
 
-Avancement : 55 / 58 (95 %)
+Avancement : 56 / 59 (95 %)
 
 ## Mise en place
 
@@ -27,6 +27,7 @@ Avancement : 55 / 58 (95 %)
 - [x] Écran de connexion
 - [x] Liste des projets
 - [x] Renommer et supprimer un projet
+- [x] Description d'un projet
 - [x] Écran « À faire » : les prochaines tâches de tous les projets
 - [x] Détail d'un projet avec ses blocs
 - [x] Ajout et retrait de blocs sur un projet
