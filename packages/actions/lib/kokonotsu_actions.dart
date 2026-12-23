@@ -13,5 +13,6 @@ export 'src/note_actions.dart';
 export 'src/project_actions.dart';
 export 'src/project_details.dart';
 export 'src/project_management_actions.dart';
+export 'src/project_plan.dart';
 export 'src/task_edit_actions.dart';
 export 'src/tasks_block_lookup.dart';

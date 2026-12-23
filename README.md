@@ -381,6 +381,35 @@ claude mcp add kokonotsu -e KOKONOTSU_TOKEN=koko_... -- ~/.local/bin/kokonotsu_m
 
 Comme pour la CLI, `KOKONOTSU_SERVER_URL` change l'adresse du serveur.
 
+### Créer un projet à partir d’une description
+
+Consigne à enregistrer dans le client MCP connecté à Kokonotsu
+
+> Quand je te décris un nouveau projet, laisse-moi finir et demande-moi les précisions indispensables. Propose un nom, des étapes et des tâches concrètes. Garde mes idées en notes et n’invente aucune échéance.
+>
+> Appelle `create_project_plan` avec `confirmed` à `false`. Montre-moi l’aperçu et attends mon accord explicite. Si je demande des changements, présente le nouvel aperçu. Après mon accord, renvoie le dernier plan à l’identique avec `confirmed` à `true`. Vérifie le résultat avec `get_project` et `list_notes` en utilisant l’identifiant reçu. En cas de doute, vérifie les projets existants avant de réessayer.
+
+Exemple d’aperçu sans écriture
+
+```json
+{
+  "name": "Potager du balcon",
+  "milestones": [{"title": "Bacs installés", "target": "2027-03-15"}],
+  "tasks": [{"title": "Mesurer le balcon", "due": "2027-03-01"}],
+  "notes": [{"text": "Essayer des tomates cerises", "kind": "idea"}],
+  "confirmed": false
+}
+```
+
+Le nom et au moins une tâche, une étape ou une note sont nécessaires.
+Les tâches et les étapes forment deux listes indépendantes. Les dates sont facultatives.
+Les notes acceptent les types `note` (par défaut), `idea` et `task`.
+
+Sans `confirmed`, l’outil renvoie un aperçu. Le client recueille l’accord de
+l’utilisateur. Un appel avec `confirmed` à `true` suffit pour enregistrer le
+projet et son contenu en une transaction, même sans aperçu préalable.
+L’outil vérifie avant l’écriture qu’aucun projet actif ne porte déjà ce nom.
+
 ## Tests
 
 ```sh
