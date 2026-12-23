@@ -8,6 +8,7 @@ import 'json_http.dart';
 import 'project_repository.dart';
 
 const _nameField = 'name';
+const _descriptionField = 'description';
 
 /// Routes de l'API pour les projets.
 class ProjectRoutes {
@@ -25,7 +26,7 @@ class ProjectRoutes {
     router.get('/projects', _listProjects);
     router.get('/projects/<id>', _getProject);
     router.post('/projects', _createProject);
-    router.patch('/projects/<id>', _renameProject);
+    router.patch('/projects/<id>', _changeProject);
     router.delete('/projects/<id>', _deleteProject);
   }
 
@@ -49,43 +50,66 @@ class ProjectRoutes {
   }
 
   Future<Response> _createProject(Request request) async {
-    final nameReading = await _readName(request);
-    final name = nameReading.name;
+    final reading = await _readChanges(request);
+    final changes = reading.changes;
+    if (changes == null) {
+      return reading.error!;
+    }
+    final name = changes.name;
     if (name == null) {
-      return nameReading.error!;
+      return _nameMissing();
     }
 
     final createdAt = now();
-    final project = Project(
+    var project = Project(
       id: generateId(),
       name: name,
       createdAt: createdAt,
       updatedAt: createdAt,
     );
+    final description = changes.description;
+    if (description != null) {
+      project = project.withDescription(description, createdAt);
+    }
     await repository.saveProject(project);
     return jsonResponse(HttpStatus.created, project.toJson());
   }
 
-  Future<Response> _renameProject(Request request, String id) async {
+  Future<Response> _changeProject(Request request, String id) async {
     final project = await _findActiveProject(id);
     if (project == null) {
       return _projectNotFound(id);
     }
-    final nameReading = await _readName(request);
-    final name = nameReading.name;
-    if (name == null) {
-      return nameReading.error!;
+    final reading = await _readChanges(request);
+    final changes = reading.changes;
+    if (changes == null) {
+      return reading.error!;
+    }
+    if (changes.isEmpty) {
+      return errorResponse(
+        HttpStatus.badRequest,
+        'Body must contain "$_nameField" or "$_descriptionField".',
+      );
     }
 
-    final renamedProject = project.withName(name, now());
-    await repository.saveProject(renamedProject);
-    return jsonResponse(HttpStatus.ok, renamedProject.toJson());
+    final changedAt = now();
+    var changedProject = project;
+    final name = changes.name;
+    if (name != null) {
+      changedProject = changedProject.withName(name, changedAt);
+    }
+    final description = changes.description;
+    if (description != null) {
+      changedProject = changedProject.withDescription(description, changedAt);
+    }
+    await repository.saveProject(changedProject);
+    return jsonResponse(HttpStatus.ok, changedProject.toJson());
   }
 
-  Future<_NameReading> _readName(Request request) async {
+  Future<_ChangesReading> _readChanges(Request request) async {
     final body = await readJsonObject(request);
     if (body == null) {
-      return _NameReading.failed(
+      return _ChangesReading.failed(
         errorResponse(
           HttpStatus.badRequest,
           'Request body must be a JSON object.',
@@ -93,16 +117,44 @@ class ProjectRoutes {
       );
     }
 
-    final name = body[_nameField];
-    if (name is! String || name.trim().isEmpty) {
-      return _NameReading.failed(
-        errorResponse(
-          HttpStatus.badRequest,
-          'Field "$_nameField" must be a non-empty string.',
-        ),
-      );
+    String? name;
+    if (body.containsKey(_nameField)) {
+      final rawName = body[_nameField];
+      if (rawName is! String || rawName.trim().isEmpty) {
+        return _ChangesReading.failed(_nameMissing());
+      }
+      name = rawName.trim();
     }
-    return _NameReading.read(name.trim());
+
+    String? description;
+    if (body.containsKey(_descriptionField)) {
+      final rawDescription = body[_descriptionField];
+      if (rawDescription is! String) {
+        return _ChangesReading.failed(
+          errorResponse(
+            HttpStatus.badRequest,
+            'Field "$_descriptionField" must be a string.',
+          ),
+        );
+      }
+      description = rawDescription.trim();
+      final descriptionError = findProjectDescriptionError(description);
+      if (descriptionError != null) {
+        return _ChangesReading.failed(
+          errorResponse(HttpStatus.badRequest, descriptionError),
+        );
+      }
+    }
+    return _ChangesReading.read(
+      _ProjectChanges(name: name, description: description),
+    );
+  }
+
+  Response _nameMissing() {
+    return errorResponse(
+      HttpStatus.badRequest,
+      'Field "$_nameField" must be a non-empty string.',
+    );
   }
 
   Future<Response> _deleteProject(Request request, String id) async {
@@ -131,12 +183,25 @@ class ProjectRoutes {
   }
 }
 
-/// Nom lu dans le corps d'une requête, ou la réponse d'erreur à renvoyer.
-class _NameReading {
-  const _NameReading.read(String this.name) : error = null;
-
-  const _NameReading.failed(Response this.error) : name = null;
+/// Champs d'un projet lus dans le corps d'une requête : `null` quand le
+/// champ est absent.
+class _ProjectChanges {
+  const _ProjectChanges({required this.name, required this.description});
 
   final String? name;
+  final String? description;
+
+  bool get isEmpty {
+    return name == null && description == null;
+  }
+}
+
+/// Changements lus dans une requête, ou la réponse d'erreur à renvoyer.
+class _ChangesReading {
+  const _ChangesReading.read(_ProjectChanges this.changes) : error = null;
+
+  const _ChangesReading.failed(Response this.error) : changes = null;
+
+  final _ProjectChanges? changes;
   final Response? error;
 }

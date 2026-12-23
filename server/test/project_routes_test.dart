@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_server/kokonotsu_server.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
@@ -181,5 +182,104 @@ void main() {
     );
 
     expect(response.statusCode, HttpStatus.notFound);
+  });
+
+  test('creates a project with a description', () async {
+    final handler = buildTestHandler();
+
+    final response = await send(
+      handler,
+      'POST',
+      '/projects',
+      body: {'name': 'Kokonotsu', 'description': '  Suivi  '},
+    );
+
+    expect(response.statusCode, HttpStatus.created);
+    final project = await readJson(response) as Map;
+    expect(project['description'], 'Suivi');
+  });
+
+  test('patch with only a description keeps the name', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'description': 'Suivi de projets'},
+    );
+
+    expect(response.statusCode, HttpStatus.ok);
+    final project = await readJson(response) as Map;
+    expect(project['name'], 'Kokonotsu');
+    expect(project['description'], 'Suivi de projets');
+  });
+
+  test('patch with an empty description clears it', () async {
+    final handler = buildTestHandler();
+    await send(
+      handler,
+      'POST',
+      '/projects',
+      body: {'name': 'Kokonotsu', 'description': 'Suivi'},
+    );
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'description': ''},
+    );
+
+    expect(response.statusCode, HttpStatus.ok);
+    final project = await readJson(response) as Map;
+    expect(project['description'], '');
+  });
+
+  test('patch without name nor description is refused', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: <String, Object?>{},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+    final error = await readJson(response) as Map;
+    expect(error['error'], 'Body must contain "name" or "description".');
+  });
+
+  test('refuses a description that is not a string', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'description': 12},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+  });
+
+  test('refuses a description longer than the limit', () async {
+    final handler = buildTestHandler();
+    await send(handler, 'POST', '/projects', body: {'name': 'Kokonotsu'});
+
+    final response = await send(
+      handler,
+      'PATCH',
+      '/projects/project-1',
+      body: {'description': 'a' * (maxProjectDescriptionLength + 1)},
+    );
+
+    expect(response.statusCode, HttpStatus.badRequest);
+    final error = await readJson(response) as Map;
+    expect(error['error'], 'Description must be at most 2000 characters.');
   });
 }
