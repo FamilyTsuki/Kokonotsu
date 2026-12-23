@@ -17,6 +17,9 @@ const _versionParameter = 'version';
 const _buildParameter = 'build';
 const _apkContentType = 'application/vnd.android.package-archive';
 
+/// Le même chemin sert toutes les versions : un cache garderait l'ancienne.
+const _noStore = 'no-store';
+
 /// Un APK est une archive zip, qui commence par ces octets (« PK\x03\x04 »).
 const _zipSignature = [0x50, 0x4b, 0x03, 0x04];
 
@@ -52,6 +55,7 @@ class ReleaseRoutes {
         HttpHeaders.contentTypeHeader: _apkContentType,
         HttpHeaders.contentLengthHeader: '${release.size}',
         'content-disposition': 'attachment; filename="${release.fileName}"',
+        HttpHeaders.cacheControlHeader: _noStore,
       },
     );
   }
