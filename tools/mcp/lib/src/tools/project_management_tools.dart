@@ -6,7 +6,7 @@ import 'project_tools.dart';
 
 const newNameArgument = 'new_name';
 
-/// Outils pour renommer et supprimer des projets.
+/// Outils pour renommer, décrire et supprimer des projets.
 List<KokonotsuTool> buildProjectManagementTools(ProjectActions actions) {
   Future<Object?> renameProject(ToolArguments arguments) async {
     final project = await actions.renameProject(
@@ -14,6 +14,18 @@ List<KokonotsuTool> buildProjectManagementTools(ProjectActions actions) {
       arguments.readString(newNameArgument),
     );
     return {'id': project.id, 'name': project.name};
+  }
+
+  Future<Object?> describeProject(ToolArguments arguments) async {
+    final project = await actions.describeProject(
+      arguments.readString(projectArgument),
+      arguments.readOptionalString(descriptionArgument) ?? '',
+    );
+    return {
+      'id': project.id,
+      'name': project.name,
+      'description': project.description,
+    };
   }
 
   Future<Object?> deleteProject(ToolArguments arguments) async {
@@ -37,6 +49,22 @@ List<KokonotsuTool> buildProjectManagementTools(ProjectActions actions) {
         ),
       ),
       action: renameProject,
+    ),
+    KokonotsuTool(
+      definition: Tool(
+        name: 'set_project_description',
+        description:
+            'Écrit ou remplace la description d\'un projet : ce qu\'il est, '
+            'son but. Texte vide pour l\'effacer.',
+        inputSchema: Schema.object(
+          properties: {
+            projectArgument: projectReferenceSchema(),
+            descriptionArgument: projectDescriptionSchema(),
+          },
+          required: [projectArgument, descriptionArgument],
+        ),
+      ),
+      action: describeProject,
     ),
     KokonotsuTool(
       definition: Tool(

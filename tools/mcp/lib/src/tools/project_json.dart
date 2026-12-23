@@ -16,6 +16,7 @@ Map<String, Object?> projectSummaryJson(ProjectSummary summary) {
   return {
     'id': summary.project.id,
     'name': summary.project.name,
+    'description': summary.project.description,
     'progress_percent': progressPercent(summary.progress),
   };
 }
@@ -28,6 +29,7 @@ Map<String, Object?> projectDetailsJson(
   final json = <String, Object?>{
     'id': details.project.id,
     'name': details.project.name,
+    'description': details.project.description,
     'progress_percent': progressPercent(details.progress),
   };
   for (final block in blocks) {

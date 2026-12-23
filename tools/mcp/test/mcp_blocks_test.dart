@@ -119,6 +119,7 @@ void main() {
     expect(resultJson(result), {
       'id': projectId,
       'name': 'Kokonotsu',
+      'description': '',
       'progress_percent': null,
       'counter': 3,
     });
