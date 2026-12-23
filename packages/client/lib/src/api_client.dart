@@ -14,6 +14,7 @@ const _firstErrorStatus = 400;
 const _notFoundStatus = 404;
 const _androidReleasePath = '/app/android';
 const _androidApkPath = '/app/android/kokonotsu.apk';
+const _buildQuery = 'build';
 const _jsonContentType = 'application/json';
 const _passwordField = 'password';
 const _tokenField = 'token';
@@ -153,9 +154,12 @@ class ApiClient {
     }
   }
 
-  /// Adresse de l'APK publié, téléchargeable sans token.
-  Uri get androidApkUrl {
-    return baseUrl.resolve(_androidApkPath);
+  /// Adresse de l'APK publié, téléchargeable sans token. Le numéro de build
+  /// donne à chaque version sa propre adresse, pour qu'un cache ne serve
+  /// jamais l'ancien fichier.
+  Uri androidApkUrl(int buildNumber) {
+    final url = baseUrl.resolve(_androidApkPath);
+    return url.replace(queryParameters: {_buildQuery: '$buildNumber'});
   }
 
   Future<Object?> _send(String method, String path, {Object? body}) async {
