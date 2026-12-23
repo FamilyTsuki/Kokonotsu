@@ -30,6 +30,8 @@ export 'src/database/migration_runner.dart';
 export 'src/database/migrations.dart';
 export 'src/in_memory_project_repository.dart';
 export 'src/json_http.dart';
+export 'src/mcp/mcp_http.dart';
+export 'src/mcp/oauth_config.dart' show mcpOriginVariable;
 export 'src/note_repository.dart';
 export 'src/note_routes.dart';
 export 'src/notifications/discord_channel.dart';
