@@ -11,4 +11,7 @@ workspace:
   - packages/blocks/journal
   - packages/blocks/links
   - packages/sync
+  - packages/client
+  - packages/actions
+  - tools/mcp
   - server

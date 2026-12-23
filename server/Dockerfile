@@ -13,10 +13,14 @@ COPY packages/blocks/milestones/pubspec.yaml packages/blocks/milestones/
 COPY packages/blocks/journal/pubspec.yaml packages/blocks/journal/
 COPY packages/blocks/links/pubspec.yaml packages/blocks/links/
 COPY packages/sync/pubspec.yaml packages/sync/
+COPY packages/client/pubspec.yaml packages/client/
+COPY packages/actions/pubspec.yaml packages/actions/
+COPY tools/mcp/pubspec.yaml tools/mcp/
 COPY server/pubspec.yaml server/
 RUN dart pub get --directory=server
 
 COPY packages packages
+COPY tools/mcp tools/mcp
 COPY server server
 RUN dart compile exe server/bin/server.dart -o /workspace/kokonotsu-server
 
