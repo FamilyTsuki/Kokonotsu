@@ -135,6 +135,16 @@ class ApiClient {
     return NotificationFeed.fromJson(body);
   }
 
+  Future<SyncResponse> syncNewProject(
+    Project project,
+    List<Block> blocks,
+    List<Note> notes,
+  ) {
+    return sync(
+      SyncRequest(since: 0, projects: [project], blocks: blocks, notes: notes),
+    );
+  }
+
   /// Envoie les changements de l'appareil et reçoit ceux qu'il n'a pas encore.
   Future<SyncResponse> sync(SyncRequest request) async {
     final body = await _send('POST', '/sync', body: request.toJson());
