@@ -11,9 +11,9 @@ import 'tools/project_management_tools.dart';
 import 'tools/project_plan_tool.dart';
 import 'tools/project_tools.dart';
 
-const _serverName = 'kokonotsu';
-const _serverVersion = '0.1.0';
-const _instructions =
+const mcpServerName = 'kokonotsu';
+const mcpServerVersion = '0.1.0';
+const mcpInstructions =
     'Kokonotsu suit l\'avancement de projets. '
     'Pour un nouveau plan, clarifier les objectifs puis présenter un aperçu '
     'avec create_project_plan. Attendre la validation explicite du plan avant '
@@ -34,25 +34,28 @@ base class KokonotsuMcpServer extends MCPServer with ToolsSupport {
     List<McpBlock> blocks = mcpBlocks,
   }) : super.fromStreamChannel(
          implementation: Implementation(
-           name: _serverName,
-           version: _serverVersion,
+           name: mcpServerName,
+           version: mcpServerVersion,
          ),
-         instructions: _instructions,
+         instructions: mcpInstructions,
        ) {
-    _registerAll(buildProjectTools(actions, blocks));
-    _registerAll([buildProjectPlanTool(actions)]);
-    _registerAll(buildProjectManagementTools(actions));
-    _registerAll(buildNextTaskTools(actions));
-    _registerAll(buildNoteTools(actions));
-    _registerAll(buildNotificationTools(actions.apiClient));
-    for (final block in blocks) {
-      _registerAll(block.buildTools(actions));
-    }
-  }
-
-  void _registerAll(List<KokonotsuTool> tools) {
-    for (final tool in tools) {
+    for (final tool in buildMcpTools(actions, blocks)) {
       registerTool(tool.definition, tool.call);
     }
   }
+}
+
+List<KokonotsuTool> buildMcpTools(
+  ProjectActions actions,
+  List<McpBlock> blocks,
+) {
+  return [
+    ...buildProjectTools(actions, blocks),
+    buildProjectPlanTool(actions),
+    ...buildProjectManagementTools(actions),
+    ...buildNextTaskTools(actions),
+    ...buildNoteTools(actions),
+    ...buildNotificationTools(actions.apiClient),
+    for (final block in blocks) ...block.buildTools(actions),
+  ];
 }
