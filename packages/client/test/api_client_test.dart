@@ -240,8 +240,8 @@ void main() {
     );
 
     expect(
-      client.androidApkUrl.toString(),
-      'https://koko.example.org/app/android/kokonotsu.apk',
+      client.androidApkUrl(3).toString(),
+      'https://koko.example.org/app/android/kokonotsu.apk?build=3',
     );
   });
 }

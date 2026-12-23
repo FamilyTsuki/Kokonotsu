@@ -78,6 +78,16 @@ void main() {
     expect(await response.read().expand((chunk) => chunk).toList(), fakeApk);
   });
 
+  test('forbids caches to keep the apk', () async {
+    final handler = buildHandler(InMemoryReleaseStore());
+    await publish(handler);
+
+    final response = await get(handler, '/app/android/kokonotsu.apk?build=2');
+
+    expect(response.statusCode, HttpStatus.ok);
+    expect(response.headers[HttpHeaders.cacheControlHeader], 'no-store');
+  });
+
   test('refuses a build that is not newer', () async {
     final handler = buildHandler(InMemoryReleaseStore());
     await publish(handler);

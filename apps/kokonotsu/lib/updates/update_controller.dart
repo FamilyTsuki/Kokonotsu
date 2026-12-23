@@ -85,7 +85,7 @@ class UpdateController extends ChangeNotifier {
       );
       await downloadApk(
         httpClient: httpClient,
-        url: apiClient.androidApkUrl,
+        url: apiClient.androidApkUrl(release.buildNumber),
         target: apk,
         expectedSize: release.size,
         onProgress: _setDownloadProgress,
