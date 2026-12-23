@@ -2,9 +2,10 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 
 import 'action_exception.dart';
 import 'project_actions.dart';
+import 'project_description_check.dart';
 import 'project_lookup.dart';
 
-/// Renommage et suppression des projets.
+/// Renommage, description et suppression des projets.
 extension ProjectManagementActions on ProjectActions {
   /// Donne au projet le nom [newName] et le renvoie renommé.
   Future<Project> renameProject(String projectReference, String newName) async {
@@ -14,6 +15,17 @@ extension ProjectManagementActions on ProjectActions {
     }
     final project = await findProject(apiClient, projectReference);
     return apiClient.renameProject(project.id, name);
+  }
+
+  /// Donne au projet la description [newDescription], sans espaces autour,
+  /// et le renvoie. Une description vide efface l'ancienne.
+  Future<Project> describeProject(
+    String projectReference,
+    String newDescription,
+  ) async {
+    final description = checkProjectDescription(newDescription);
+    final project = await findProject(apiClient, projectReference);
+    return apiClient.describeProject(project.id, description);
   }
 
   /// Supprime le projet et renvoie ce qu'il était avant.

@@ -3,6 +3,7 @@ import 'package:kokonotsu_core/kokonotsu_core.dart';
 import 'package:kokonotsu_tasks_block/kokonotsu_tasks_block.dart';
 
 import 'action_exception.dart';
+import 'project_description_check.dart';
 import 'project_details.dart';
 import 'project_lookup.dart';
 import 'tasks_block_lookup.dart';
@@ -34,8 +35,12 @@ class ProjectActions {
     return ProjectDetails(project: project, progress: progress, blocks: blocks);
   }
 
-  Future<Project> createProject(String name) async {
-    return apiClient.createProject(name);
+  /// Crée un projet, avec sa [description] sans espaces autour.
+  Future<Project> createProject(String name, {String description = ''}) async {
+    return apiClient.createProject(
+      name,
+      description: checkProjectDescription(description),
+    );
   }
 
   /// Ajoute une tâche, en créant le bloc tâches si le projet n'en a pas.
